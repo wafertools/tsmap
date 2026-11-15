@@ -286,7 +286,7 @@ export const scenario = {
           callouts: [
             [dlg('button:has-text("Save splits…")'), { badge: 1, pad: 2 }],
             [dlg('button:has-text("Load splits…")'), { badge: 2, pad: 2, nth: 1 }],
-            [dlg('button:has-text("Done")'), { badge: 3, pad: 2 }],
+            [dlg('button:has-text("Apply")'), { badge: 3, pad: 2 }],
           ],
         },
       ],
@@ -294,7 +294,7 @@ export const scenario = {
     {
       id: '17-bin-definitions',
       title: 'Setup ▾ → Bin definitions…: every hard and soft bin with its die count, name, pass flag and colour',
-      steps: [['click', `${DIALOG} button:has-text("Done")`], ['wait', 500], ['click', '#lot-btn'], ['wait', 300], ['click', 'button:has-text("Bin definitions")'], ['wait', 800]],
+      steps: [['click', `${DIALOG} button:has-text("Apply")`], ['wait', 500], ['click', '#lot-btn'], ['wait', 300], ['click', 'button:has-text("Bin definitions")'], ['wait', 800]],
       checks: [isVisible(BIN, 'the Bin definitions window is open')],
       shots: [{ name: 'bin-editor', clip: { target: BIN, pad: 12 } }],
     },

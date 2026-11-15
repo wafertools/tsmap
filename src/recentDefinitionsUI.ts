@@ -90,7 +90,7 @@ export function makeLoadDefinitionsButton(opts: LoadDefinitionsButtonOptions): H
     close = openAnchoredMenu(
       caret,
       {
-        stack: true, minWidth: '280px', maxWidth: '460px',
+        stack: true, minWidth: '280px', maxWidth: '460px', menu: { label: 'Recent definitions files' },
         onClose: () => { close = null; caret.setAttribute('aria-expanded', 'false'); },
       },
       (popup, dismiss) => {

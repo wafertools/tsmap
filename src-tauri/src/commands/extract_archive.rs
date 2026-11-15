@@ -177,6 +177,14 @@ mod tests {
     }
 
     #[test]
+    fn the_sample_lot_zip_extracts_to_its_session_files() {
+        let zip = concat!(env!("CARGO_MANIFEST_DIR"), "/../sample_data/sample-lot.zip");
+        let result = extract_archive(zip.to_string()).unwrap();
+        assert_eq!(result.len(), 5, "one STDF per probe session: {result:?}");
+        for p in &result { assert!(std::fs::metadata(p).unwrap().len() > 0, "{p} is empty"); }
+    }
+
+    #[test]
     fn extracted_files_are_readable() {
         let csv = b"x,y\n0,0\n1,1\n";
         let path = make_zip(&[("ex_readable.csv", csv)]);

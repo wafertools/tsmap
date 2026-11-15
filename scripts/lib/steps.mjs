@@ -319,12 +319,22 @@ async function clickFindingByText(page, textFragment, containerSel = '#map-conta
   const found = await page.evaluate(([sel, filter]) => {
     const root = document.querySelector(sel) ?? document;
     const rows = [...root.querySelectorAll('[data-wmap-finding]')];
-    const row = rows.find(r => {
+    const matches = (r) => {
       if (filter && !r.textContent?.includes(filter)) return false;
       let el = r.parentElement;
       while (el && el !== root) { if (el.style.display === 'none') return false; el = el.parentElement; }
       return true;
-    });
+    };
+    let row = rows.find(matches);
+    // Categories start closed: open the one that holds the row, and leave the others as they are.
+    if (!row) {
+      for (const head of root.querySelectorAll('[data-wmap-category] > button[aria-expanded="false"]')) {
+        head.click();
+        row = [...head.parentElement.querySelectorAll('[data-wmap-finding]')].find(matches);
+        if (row) break;
+        head.click();
+      }
+    }
     if (!row) return false;
     let panel = row.parentElement;
     while (panel) { const oy = getComputedStyle(panel).overflowY; if (oy === 'auto' || oy === 'scroll') break; panel = panel.parentElement; }
@@ -389,16 +399,18 @@ async function openWmapDropdown(page, btnAriaLabel, highlightItem = null, strict
   await page.waitForTimeout(100);
 }
 
+// Keeps what the dialog changed: Apply when there is something to apply, else Cancel (Apply is disabled).
 async function closeSplitsDialog(page, strict = false) {
   const clicked = await page.evaluate(() => {
     const btns = [...document.querySelectorAll('div[role="dialog"] button')];
-    const b = btns.find(b => b.textContent?.trim() === 'Done');
+    const b = btns.find(b => /^Apply/.test(b.textContent?.trim() ?? '') && !b.disabled)
+      ?? btns.find(b => b.textContent?.trim() === 'Cancel');
     if (!b) return false;
     b.click();
     return true;
   });
   if (!clicked && strict) {
-    throw new Error('closeSplitsDialog: no "Done" button found in an open dialog');
+    throw new Error('closeSplitsDialog: no Apply or Cancel button found in an open dialog');
   }
   await page.waitForTimeout(400);
 }
@@ -1023,6 +1035,14 @@ async function runStep(page, name, args, baseUrl, { allowCosmetic, strict, tempD
       if (!box) throw new Error(`rightClick: "${selector}" has no bounding box`);
       await page.mouse.click(box.x + box.width * at[0], box.y + box.height * at[1], { button: 'right' });
       await page.waitForTimeout(500);
+      break;
+    }
+
+    case 'expand': {
+      // ['expand', selector]: click a disclosure button only when it is closed (aria-expanded is not "true"),
+      // so a step reads the same whether or not an earlier one already opened it.
+      const btn = page.locator(args[0]).first();
+      if ((await btn.getAttribute('aria-expanded', { timeout: 5000 })) !== 'true') { await btn.click(); await page.waitForTimeout(300); }
       break;
     }
 

@@ -7,7 +7,7 @@
  * (tsmap) and ../wafermap/docs/ui-surface.txt (the wafer-map engine tsmap
  * embeds; skipped with a warning when that checkout is absent). A control's
  * id is its accessible name, prefixed by its menu or dialog when it lives in
- * one: "Open files", "Setup ▾ › Tests…", "Splits… › Done".
+ * one: "Open files", "Setup ▾ › Tests…", "Splits… › Save splits…".
  *
  * A deck declares what it covers with HTML comments, one per slide, names
  * separated by semicolons:

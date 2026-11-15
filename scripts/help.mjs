@@ -76,6 +76,7 @@ const GROUPS = [
       ['npm run demo:test', 'Replay the scripted investigation scenario'],
       ['npm run check:drift', 'Compare agent/tooling config against the config repo'],
       ['npm run check:pwa', 'After a web build: check the offline cache holds the parser'],
+      ['npm run check:release', 'After a web build: Load sample data and a lesson zip load cleanly (runs in npm version)'],
       ['npm run ui:surface:check', 'Fail if the interactive surface moved without being re-recorded'],
       ['npm run profile:web', 'Time/profile parse, analysis and rendering in Chrome on a large fixture'],
       ['npm run profile:webkit', 'The same in WebKitGTK, the Linux desktop engine (--profile: JSC top functions)'],

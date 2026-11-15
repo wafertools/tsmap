@@ -605,7 +605,7 @@ low yield or distinctive bin patterns. These yield and bin findings are fast to 
 One category of finding takes longer to compute: regions that read unusually high or low on a
 specific *test value* ("the edge ring reads 8% high on VDD_CORE"). That comparison scales with the
 number of dies × tests, so it runs automatically only when the load is small enough to take about a
-second. A larger load shows a row at the top of the Findings list instead, saying the test-value
+second. A larger load shows a row at the top of What stands out instead, saying the test-value
 findings are not included, how many tests and dies they would cover and roughly how long they would
 take, with an **Analyse** button. Analysing recomputes in place with no reload, for every wafer of the
 lot at once, and the findings stay for as long as the load is open.
@@ -667,8 +667,9 @@ range, same as the test selector — type a split name (or click one of the chip
 input to reuse an existing name, avoiding accidental near-duplicates like `TT` vs `tt`),
 and click **Assign to selected**. **Clear split** removes the assignment from just the
 checked rows; **Clear all** removes every wafer's assignment at once (after a confirmation,
-since it's not scoped to your current selection). Every action applies immediately — there
-is no separate save step, and **Done** just closes the window. The same keyboard gestures
+since it's not scoped to your current selection). Nothing changes in the lot until you click
+**Apply**, which names how many wafers changed; **Cancel**, the close button or Escape leaves the
+lot as it was, as in the other Setup dialogs. The same keyboard gestures
 work here as in the test selector: **Shift+↑/↓**, **Shift+Space**, and **Ctrl/Cmd+A** for
 everything shown.
 
@@ -939,7 +940,8 @@ continue past mapping.
 **For any format, once loaded**, open the toolbar's **Setup ▾** menu and choose
 **Bin definitions…**. It lists every hard and soft bin the lot has — those named by the file or a
 definitions file, and those the dies carry — with the number of dies the map counts (a retested die once, by your [Retests](#retests) choice, and partial or edge-excluded dies not at all), a name, a **Pass** toggle for
-hard bins and a colour. Type in a name or a hex colour; tick rows (Shift-click for a range) and use
+hard bins and a colour. Type in a name or a hex colour, or click the colour swatch to pick one; a
+blank colour shows the colour the bin is drawn in now, as its swatch and in grey in the field; tick rows (Shift-click for a range) and use
 **Mark pass** or **Mark fail** to set several hard bins at once. Edited rows are marked, each with a
 **Revert** button, and **Revert all** goes back to how the dialog opened. For STDF/ATDF the table
 starts from the names and pass flags HBR/SBR supplied; for CSV/JSON/Parquet with nothing loaded it
@@ -1035,7 +1037,7 @@ wafer loaded and is remembered between sessions; **Preferences → Reset saved s
 
 An excluded value is **missing** for that test on that die: grey on the map, and left out of the statistics and every chart, and a
 derived test is computed from what remains. Nothing is hidden: the tooltip on a grey die names the excluded value and the limit set,
-and the count appears in the Summary panel's Test Values table (a total beside **N** and an **Excl.** column), in the chart captions,
+and the count appears in the Statistics table of **Data tables** (a total beside **N** and an **Excl.** column), in the chart captions,
 the My plots tab's footnote, the report and the CSV exports. The wafer's bins and the tester's recorded pass/fail are unchanged, so yield
 is the same either way. `sample_data/VALID-LOT-09.csv` has a few clamped readings and its limits; open it and switch between
 **Validity limits** and **Off** to see what a clamp does to the scale.

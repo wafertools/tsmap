@@ -242,9 +242,11 @@ src-tauri/src/
     check_update.rs     — check_latest_release(): newest tsmap release from GitHub, for the update notice
     fetch_url.rs        — fetch --url / tsmap:// data to a temp file before the window opens
     file_associations.rs — register/unregister default handler (Windows registry, xdg-mime)
+    bundled_resource.rs — bundled_resource(name)
     extract_archive.rs  — extract_archive(path), cleanup_extract()
     read_file.rs        — re-exports the shared crate's read_bytes / read_text
     read_text_file.rs   — plain text file read for the frontend
+    missing_paths.rs    — which of a set of paths no longer name a file (recent files, load start)
     last_dir.rs         — remembers the last directory used, per dialog purpose
     list_dir_files.rs   — lists the data files in a folder, for "Scan a folder…"
     get_startup_files.rs — files passed on the command line at launch

@@ -12,6 +12,7 @@
 // anchored popups with no backdrop, no focus trap and no scroll lock — the
 // opposite contract to a dialog box.
 
+import { wireMenuA11y } from '@wafertools/wafermap/render';
 import { attachTooltip } from './tooltip';
 
 export interface AnchoredMenuOptions {
@@ -36,6 +37,14 @@ export interface AnchoredMenuOptions {
    * filter both did, and it read as the filter simply not working.
    */
   onClose?: (reason: 'escape' | 'dismiss') => void;
+  /**
+   * Present = the popup is a menu of commands (Setup, Open files, Help, Preferences), named `label` for assistive
+   * technology. It takes `role="menu"`, its rows `role="menuitem"` (a toggle row keeps `menuitemcheckbox`), a blank
+   * divider `role="separator"`, and wafermap's menu keyboard (`wireMenuA11y`): focus starts on the first row, the arrow
+   * keys, Home and End move, Enter and Space act, and Escape or Tab close it with focus back on the trigger. A disabled
+   * row stays reachable by keyboard (`aria-disabled`) so its hint can explain it. Omit for a popup that is not a menu.
+   */
+  menu?: { label: string };
 }
 
 /**
@@ -95,6 +104,7 @@ export function openAnchoredMenu(
     e.stopPropagation();
     e.preventDefault();
     close('escape');
+    if (options.menu) anchor.focus();
   }
 
   // Window events hand their Event as the first argument, which would land in
@@ -113,6 +123,7 @@ export function openAnchoredMenu(
   }
 
   fill(popup, close);
+  if (options.menu) markAsMenu(popup, options.menu.label);
 
   document.body.appendChild(popup);
   const r = anchor.getBoundingClientRect();
@@ -132,8 +143,32 @@ export function openAnchoredMenu(
   document.addEventListener('keydown', onKey, true);
   window.addEventListener('blur', closeDismiss);
   window.addEventListener('resize', closeDismiss);
+  if (options.menu) wireMenuA11y(popup, anchor, () => close('dismiss'));
 
   return close;
+}
+
+/**
+ * The menu roles for a filled popup: see `AnchoredMenuOptions.menu`. Every button is an item: a `makeMenuRow` row, and
+ * the Recent files rows' open and remove buttons. Marked again when rows are rebuilt while the menu is open (removing a
+ * recent file), so the arrow keys keep reaching every row.
+ */
+function markAsMenu(popup: HTMLElement, label: string): void {
+  popup.setAttribute('role', 'menu');
+  popup.setAttribute('aria-label', label);
+  const mark = (): void => {
+    for (const btn of popup.querySelectorAll<HTMLButtonElement>('button')) {
+      if (!btn.hasAttribute('role')) btn.setAttribute('role', 'menuitem');
+      // A disabled button cannot take focus, so the arrow keys would skip it and its hint; it is marked instead, and
+      // makeMenuRow gave it no click action.
+      if (btn.disabled) { btn.disabled = false; btn.setAttribute('aria-disabled', 'true'); }
+    }
+    for (const el of popup.querySelectorAll<HTMLElement>('div')) {
+      if (!el.hasAttribute('role') && !el.textContent?.trim() && !el.children.length) el.setAttribute('role', 'separator');
+    }
+  };
+  mark();
+  new MutationObserver(mark).observe(popup, { childList: true, subtree: true });
 }
 
 export interface MenuRowOptions {

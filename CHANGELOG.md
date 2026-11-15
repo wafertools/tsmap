@@ -6,6 +6,15 @@ technical record, including internal changes.
 
 ## [Unreleased]
 
+### Changed
+
+- **A recent file that is no longer there is greyed out.** Each time the recent files are listed (the start screen and **Open files**), an entry whose files were moved, renamed or deleted, or whose drive is not mounted, reads **Not found**, cannot be opened, and keeps its × to remove it. A load whose files are not all where they were stops before reading any of them and names the missing paths.
+- **Splits… keeps its changes on Apply, as the other Setup dialogs do.** Assigning, clearing and loading splits, and the **Show split in wafer map labels** box, change nothing in the lot until **Apply**, which names how many wafers changed; **Cancel**, the close button and Escape leave the lot as it was. The log records the applied change.
+- **A bin's colour has a swatch and a colour picker.** In **Bin definitions…**, each colour cell shows the colour the bin is drawn in now, as a swatch and in grey in the field when no colour is set; clicking the swatch opens the system colour picker.
+- **Learn tsmap lesson 04 follows the Splits dialog's Apply and Cancel**, and lesson 05 gives **Show on map** a slide of its own.
+- **Learn tsmap lesson 03 follows the Summary panel's categories and tables**: importance, impact and strength, the tables under the categories, and the Summary report and Data tables buttons under the yield. The tutorial and the user guide describe the same panel.
+- **The toolbar menus work from the keyboard.** Setup, Open files, Add files, Help, Preferences and the recent definitions files menu are menus to assistive technology (`role="menu"`, their rows menu items, a toggle row a checkbox item). Focus starts on the first row; the arrow keys, Home and End move between rows, Enter and Space choose one, and Escape or Tab closes the menu with focus back on its button. A greyed row can still be reached, so its hint explains why it is unavailable. This uses wafermap's `wireMenuA11y`.
+
 ## [0.2.4] — 2026-11-07
 
 ### Changed

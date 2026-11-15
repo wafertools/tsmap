@@ -143,6 +143,9 @@ export interface ColumnSpec {
    *  `null` when it is not acceptable (the input goes back to its old value and `onNote` says why). */
   normalise?: (text: string) => string | undefined | null;
   invalidNote?: string;
+  /** Colour columns: the colour a blank cell stands for (what the row is drawn in now), as `#rrggbb`. The swatch and
+   *  picker show it, and the blank field shows it as its placeholder, so a blank cell never reads as "no colour". */
+  colourNow?: (row: TableRow) => string | undefined;
   /** Readonly columns: how a cell reads. */
   show?: (cell: Cell, row: TableRow) => string;
   /** Toggle columns: the words for off and on. */
@@ -293,7 +296,8 @@ export function mountDefinitionsTable(model: TableModel, opts: DefinitionsTableO
         input.type = 'text';
         input.spellcheck = false;
         input.value = typeof cell === 'string' ? cell : '';
-        input.placeholder = c.placeholder ?? '';
+        const colourNow = c.kind === 'colour' ? c.colourNow?.(row) : undefined;
+        input.placeholder = colourNow ?? c.placeholder ?? '';
         input.dataset.focusKey = key;
         input.setAttribute('aria-label', `${c.header} of ${id}`);
         input.style.cssText = inputStyle;
@@ -317,11 +321,25 @@ export function mountDefinitionsTable(model: TableModel, opts: DefinitionsTableO
         });
         td.append(input);
         if (c.kind === 'colour') {
-          const sw = document.createElement('span');
-          sw.setAttribute('aria-hidden', 'true');
-          sw.style.cssText = 'display:inline-block;width:12px;height:12px;margin-left:6px;vertical-align:middle;border:1px solid var(--border-mid);border-radius:var(--radius-control);'
-            + (typeof cell === 'string' && cell ? `background:${cell}` : 'visibility:hidden');
-          td.append(sw);
+          // The colour as a swatch that opens the system colour picker: the cell's own colour, else the one the row is
+          // drawn in now. Picking writes the cell, as typing a value does.
+          const shown = typeof cell === 'string' && cell ? cell : colourNow;
+          const picker = document.createElement('input');
+          picker.type = 'color';
+          picker.value = shown ?? '#000000';
+          picker.dataset.focusKey = `${key}\u0000picker`;
+          picker.setAttribute('aria-label', `Pick the ${c.header.toLowerCase()} of ${id}`);
+          picker.style.cssText = 'width:22px;height:20px;padding:0;margin-left:6px;vertical-align:middle;cursor:pointer;'
+            + 'border:1px solid var(--border-mid);border-radius:var(--radius-control);background:none';
+          attachTooltip(picker, shown
+            ? `${typeof cell === 'string' && cell ? 'Colour' : 'Colour now'}: ${shown}. Click to pick another`
+            : 'Click to pick a colour');
+          picker.addEventListener('mouseenter', () => { picker.style.borderColor = 'var(--accent)'; });
+          picker.addEventListener('mouseleave', () => { picker.style.borderColor = 'var(--border-mid)'; });
+          picker.addEventListener('change', () => { input.removeAttribute('aria-invalid'); model.set(id, c.id, picker.value); });
+          td.style.whiteSpace = 'nowrap';
+          input.style.width = 'calc(100% - 30px)';
+          td.append(picker);
         }
       }
     }

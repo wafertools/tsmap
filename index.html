@@ -1533,7 +1533,8 @@
         padding: var(--space-xs) var(--space-md); cursor: pointer;
         display: flex; flex-direction: column; gap: 1px; overflow: hidden;
       }
-      .btn-row:hover { border-color: var(--accent); color: var(--accent); background: var(--bg-hover-row); }
+      .btn-row:hover:not([aria-disabled="true"]) { border-color: var(--accent); color: var(--accent); background: var(--bg-hover-row); }
+      .btn-row[aria-disabled="true"] { color: var(--text-veryfaint); cursor: default; }
 
       /* Menu row inside an anchored dropdown (Recent, Help, Lot ▾). Full-width,
          borderless; the hover background IS its affordance. */
@@ -1544,8 +1545,8 @@
         padding: var(--space-sm) var(--space-lg); font-size: 12px;
         color: var(--text-secondary); cursor: pointer;
       }
-      .menu-row:hover:not(:disabled) { background: var(--bg-hover-row); }
-      .menu-row:disabled { color: var(--text-veryfaint); cursor: default; }
+      .menu-row:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--bg-hover-row); }
+      .menu-row:disabled, .menu-row[aria-disabled="true"] { color: var(--text-veryfaint); cursor: default; }
 
       /* Chip — a small selectable pill (the Splits dialog's quick-fill names).
          Distinct from .btn-secondary: fully rounded, smaller, meta-tier text.

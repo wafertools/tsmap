@@ -1,12 +1,10 @@
 /**
  * Lesson 03 — Findings. Screenshots for docs/learn/03-findings.md.
  *
- * The Summary panel on the sample lot, top to bottom: What stands out (the
- * headline, the top item about groups of wafers, the ranked rows, the Chart link, Full
- * report), then the Findings list (severity groups, detail rows), then the
- * tables (Wafer Yield, Hard Bin Breakdown, Ring Yield, Test Values, Functional
- * Tests), and the Summary report and Data tables buttons. EDGE-LOT-01 shows a
- * spatial pattern with its supporting findings and its pattern, bin and test buttons. Run by
+ * The Summary panel on the sample lot, top to bottom: the yield, the categories of What stands out (Groups of wafers
+ * open, an item's levels, a row on the map, the Chart view, Tests outside limits), the report, then the table rows and
+ * each table view, and the Summary report and Data tables buttons. EDGE-LOT-01 shows an item with the findings it
+ * holds; HY-LOT-04, CLUST-LOT-03 and PARAM-LOT-02 show a quiet lot, one-wafer defects and a test item. Run by
  * scripts/lesson-shots.mjs.
  */
 
@@ -25,32 +23,30 @@ const matchesText = (selector, pattern, describe) => ({
 const RIGHT = '[data-wmap-placement]:has([data-wmap-summary-close])';
 const PANEL = '[data-wmap-summary-close]';
 const panelClip = (extra = {}) => ({ target: PANEL, closest: '[data-wmap-placement]', pad: 8, ...extra });
-const CHIPS = `${RIGHT} [role="group"][aria-label="Show one part on the map"]`;
-const LOG = '[data-wmap-toolbar="gallery"] button[aria-label="Toggle log scale"]';
+const RESULTS = `${RIGHT} [data-wmap-results]`;
+/** A category's box (its row and, when open, its items), and its row alone. */
+const cat = (id) => `${RIGHT} [data-wmap-category="category:${id}"]`;
+const catRow = (id) => `${cat(id)} > button`;
+/** A table row under the categories, by its view. */
+const ref = (id) => `${RIGHT} [data-wmap-reference="ref:${id}"]`;
+const BACK = `${RIGHT} [data-wmap-back]`;
 const REPORT = '[role="dialog"]';
-const radioOn = (label) => ({
-  name: `radio-${label}`,
-  describe: `the ${label} choice is selected`,
-  get: (page) => page.locator(`${RIGHT} [role="radiogroup"] label:has-text("${label}")`).getAttribute('data-on'),
+const expanded = (id) => ({
+  name: `open-${id}`,
+  describe: `the ${id} category is open`,
+  get: (page) => page.locator(catRow(id)).first().getAttribute('aria-expanded'),
   expect: (v) => v === 'true',
 });
-const expanded = (name) => ({
-  name: `expanded-${name}`,
-  describe: `the ${name} section is open`,
-  get: (page) => page.locator(section(name)).first().getAttribute('aria-expanded'),
-  expect: (v) => v === 'true',
-});
-// A section's own box. Wafer Yield, Hard Bin Breakdown and Ring Yield keep their Slot/Yield-style switch in a header row,
-// so their box is one level higher than the other sections'.
-const sectionClip = (name, { row = false } = {}) => ({
-  target: `${RIGHT} ` + (row ? `div:has(> div > [aria-expanded]:has-text("${name}"))` : `div:has(> [aria-expanded]:has-text("${name}"))`),
-  pad: 8,
-});
-// From a section's header down to one element inside it: a tight crop that fills more of a slide than the whole panel.
-const fromHeader = (name, through, extra = {}) => ({ target: section(name), through, pad: 8, ...extra });
 const PARK = ['hover', '#toolbar-title'];
 const TOP = ['scrollTop', '#map-container'];
-const section = (name) => `${RIGHT} [aria-expanded]:has-text("${name}")`;
+/** Opens a table view (leaving the one before it with `leave`) and shoots the panel from its Back link down. */
+const tableBeat = (id, refId, name, title, leave, maxHeight = 520) => ({
+  id, title,
+  steps: [...leave, ['click', ref(refId)], ['wait', 700], ['scrollTop', RIGHT, 0], PARK],
+  checks: [isVisible(BACK)],
+  shots: [{ name, clip: { target: BACK, through: `${RESULTS} table >> nth=-1`, pad: 10, maxHeight } }],
+});
+const LEAVE = [['click', BACK], ['wait', 400]];
 
 export const scenario = {
   session: '03',
@@ -63,7 +59,7 @@ export const scenario = {
       id: '01-summary-panel',
       title: 'The Summary panel beside the sample lot',
       steps: [['click', 'button:has-text("Load sample data")'], ['waitForWafers'], PARK],
-      checks: [hasText(RIGHT, 'Lot PVT-LOT-05')],
+      checks: [hasText(RIGHT, 'Lot PVT-LOT-05'), hasText(RIGHT, 'Tests outside limits'), hasText(RIGHT, 'Patterns on the wafer')],
       shots: [
         { name: 'summary-panel', clip: panelClip({ maxHeight: 330 }) },
         {
@@ -71,163 +67,97 @@ export const scenario = {
           clip: { target: 'button[data-wmap-summary-toggle]:visible', through: '[data-wmap-view-switch]', pad: 40 },
           callouts: [['button[data-wmap-summary-toggle]:visible', { badge: 1, pad: 2 }]],
         },
+        { name: 'what-stands-out', clip: { target: PANEL, through: ref('regions'), pad: 8 } },
+        { name: 'reference-rows', clip: { target: ref('wafers'), through: ref('details'), pad: 8 } },
       ],
     },
     {
-      id: '02-top-item',
-      title: 'What stands out: the headline and the top item, which compares groups of wafers',
-      steps: [['scrollIntoView', section('What stands out')], PARK],
-      checks: [hasText(RIGHT, 'Yield is'), hasText(RIGHT, 'Split TT')],
+      id: '01b-category-open',
+      title: 'A category opens to its items',
+      steps: [['expand', catRow('groups')], PARK],
+      checks: [expanded('groups')],
       shots: [
-        { name: 'what-stands-out', clip: fromHeader('What stands out', `${RIGHT} >> text=Also, each affecting`) },
         {
-          name: 'top-item-group',
-          clip: fromHeader('What stands out', `${RIGHT} >> text=Also, each affecting`),
+          name: 'category-open',
+          clip: { target: PANEL, through: `${cat('groups')} [data-wmap-item] >> nth=2`, pad: 8 },
           callouts: [
-            [`${RIGHT} >> text=/^Yield \\d/`, { badge: 1, pad: 2 }],
-            [`${RIGHT} >> text=/^Yield is .* points/`, { badge: 2, pad: 2 }],
+            [`${catRow('groups')} >> text=/^Importance:/`, { badge: 1, pad: 2 }],
+            [`${cat('groups')} [data-wmap-item-levels] >> nth=0`, { badge: 2, pad: 2 }],
           ],
         },
+        { name: 'chart-link', clip: { target: catRow('groups'), through: `${cat('groups')} [data-wmap-item] >> nth=2`, pad: 8 }, callouts: [[`${RIGHT} [aria-label^="Chart:"]`, { nth: 0, pad: 2 }]] },
       ],
     },
     {
-      id: '04-row-on-map',
-      title: 'A ranked row shows its dies on the map',
-      steps: [['click', `${RIGHT} >> text=/ioff_nA: \\d+ dies/`], ['wait', 800], PARK],
-      shots: [{ name: 'row-on-map', callouts: [[`${RIGHT} >> text=/ioff_nA: \\d+ dies/`, { closest: '[data-wmap-test]', pad: 2 }]] }],
+      id: '02-row-on-map',
+      title: 'A row about a group of wafers outlines their cards and dims the others',
+      steps: [['click', `${cat('groups')} [data-wmap-item] >> nth=0`], ['wait', 900], PARK],
+      checks: [hasText(RIGHT, 'Split TT: yield higher')],
+      shots: [{ name: 'row-on-map', callouts: [[`${cat('groups')} [data-wmap-item] >> nth=0`, { pad: 2 }]] }],
     },
     {
-      id: '05-chart-link',
-      title: 'The Chart link on the top item opens its card in Insights',
-      steps: [['click', `${RIGHT} >> text=/ioff_nA: \\d+ dies/`], ['wait', 500], ['scrollTop', RIGHT, 0], PARK],
-      shots: [{ name: 'chart-link', clip: fromHeader('What stands out', `${RIGHT} >> text=Also, each affecting`), callouts: [[`${RIGHT} [aria-label^="Chart:"]`, { nth: 0, pad: 2 }]] }],
-    },
-      {
-      id: '06-full-report',
-      title: 'Full report ▸ at the foot of What stands out opens the report',
-      steps: [['scrollIntoView', `${RIGHT} >> text=Full report`], ['click', `${RIGHT} >> text=Full report`], ['wait', 1000], ['click', `${REPORT} >> text="Summary report"`], ['wait', 400]],
-      checks: [hasText(REPORT, 'Open as full page')],
-      shots: [{ name: 'full-report' }],
+      id: '03-chart-view',
+      title: 'Chart shows the item\'s chart in the panel\'s place',
+      steps: [['click', `${cat('groups')} [data-wmap-item] >> nth=0`], ['wait', 400], ['click', `${RIGHT} [aria-label^="Chart:"] >> nth=0`], ['wait', 1500], PARK],
+      checks: [isVisible(BACK), hasText(RIGHT, 'Open in Insights')],
+      shots: [{ name: 'chart-view', clip: { target: BACK, through: `${RIGHT} >> text=/Open in Insights/`, pad: 10 } }],
     },
     {
-      id: '07-findings',
-      title: 'The Findings list: severity groups and detail rows',
-      steps: [['press', 'Escape'], ['wait', 500], TOP, ['scrollIntoView', section('Findings')], PARK],
-      checks: [hasText(RIGHT, 'Spatial pattern: edge')],
-      shots: [{ name: 'findings-list', clip: fromHeader('Findings (', `${RIGHT} >> text=idsat_p_uA is 3.8 pp`) }],
-    },
-    {
-      id: '08-finding-on-map',
-      title: 'Click a finding to show it on the map',
-      steps: [['click', `${RIGHT} [data-wmap-finding] >> nth=0`], ['wait', 800], TOP, PARK],
-      shots: [],
-    },
-    {
-      id: '09-wafer-yield',
-      title: 'Wafer Yield: one bar per wafer, with a Slot / Yield switch',
-      steps: [['scrollIntoView', section('Wafer Yield')], TOP, PARK],
-      shots: [{ name: 'wafer-yield', clip: sectionClip('Wafer Yield', { row: true }) }],
-    },
-      {
-      id: '10-wafer-yield-sorted',
-      title: 'Yield re-sorts the wafers by yield',
-      steps: [['click', `${RIGHT} [role="radiogroup"] label:has-text("Yield")`], ['wait', 500], ['scrollIntoView', section('Wafer Yield')], TOP, PARK],
-      checks: [radioOn('Yield')],
-      shots: [{ name: 'wafer-yield-sorted', clip: sectionClip('Wafer Yield', { row: true }), callouts: [[`${RIGHT} [role="radiogroup"] label:has-text("Yield")`, { pad: 2 }]] }],
-    },
-    {
-      id: '11-hard-bin-breakdown',
-      title: 'Hard Bin Breakdown, with Hard / Soft',
-      steps: [['scrollIntoView', section('Bin Breakdown')], TOP, PARK],
-      shots: [{ name: 'bin-breakdown', clip: sectionClip('Bin Breakdown', { row: true }) }],
-    },
-    {
-      id: '12-soft-breakdown',
-      title: 'Soft switches the breakdown to soft bins',
-      steps: [['click', `${RIGHT} [role="radiogroup"] label:has-text("Soft")`], ['wait', 500], ['scrollIntoView', section('Bin Breakdown')], TOP, PARK],
-      checks: [radioOn('Soft')],
-      shots: [{ name: 'bin-breakdown-soft', clip: sectionClip('Bin Breakdown', { row: true }), callouts: [[`${RIGHT} [role="radiogroup"] label:has-text("Soft")`, { pad: 2 }]] }],
-    },
-    {
-      id: '13-ring-yield',
-      title: 'Ring Yield, with Ring / Quadrant',
-      steps: [['click', `${RIGHT} [role="radiogroup"] label:has-text("Hard")`], ['click', section('Ring Yield')], ['wait', 400], ['scrollIntoView', section('Ring Yield')], TOP, PARK],
-      checks: [expanded('Ring Yield')],
-      shots: [{ name: 'ring-yield', clip: sectionClip('Ring Yield', { row: true }) }],
-    },
-    {
-      id: '14-quadrant-yield',
-      title: 'Quadrant splits the wafer N, S, E and W',
-      steps: [['click', `${RIGHT} [role="radiogroup"] label:has-text("Quadrant")`], ['wait', 500], ['scrollIntoView', section('Quadrant Yield')], TOP, PARK],
-      checks: [radioOn('Quadrant')],
-      shots: [{ name: 'quadrant-yield', clip: sectionClip('Quadrant Yield', { row: true }), callouts: [[`${RIGHT} [role="radiogroup"] label:has-text("Quadrant")`, { pad: 2 }]] }],
-    },
-    {
-      id: '15-test-values',
-      title: 'Test Values: mean, Ppk and limit yield per test',
-      // Open Functional Tests too, so the panel has room to scroll Test Values clear of the bottom.
-      steps: [['click', section('Test Values')], ['click', section('Functional Tests')], ['wait', 400], ['scrollIntoView', section('Test Values')], TOP, PARK],
-      checks: [expanded('Test Values')],
-      shots: [{ name: 'test-values', clip: sectionClip('Test Values')}],
-    },
-    {
-      id: '16-functional-tests',
-      title: 'Functional Tests: pass rate per test',
-      steps: [['scrollIntoView', section('Functional Tests')], ['scrollTop', '#map-container', 99999], PARK],
-      checks: [expanded('Functional Tests')],
-      shots: [{ name: 'functional-tests', clip: sectionClip('Functional Tests')}],
+      id: '05-tests-more',
+      title: 'Tests outside limits lists three tests, then the rest on request',
+      steps: [['click', BACK], ['wait', 400], ['click', catRow('groups')], ['wait', 300], ['expand', catRow('tests')], PARK],
+      checks: [expanded('tests'), isVisible(`${RIGHT} [data-wmap-more="tests"]`)],
+      shots: [{ name: 'tests-more', clip: { target: catRow('tests'), through: `${RIGHT} [data-wmap-more="tests"]`, pad: 8 }, callouts: [[`${RIGHT} [data-wmap-more="tests"]`, { pad: 2 }]] }],
     },
     {
       id: '17-report-buttons',
-      title: 'Summary report and Data tables sit at the top of the panel',
-      steps: [TOP, ['scrollTop', RIGHT, 0], PARK],
-      checks: [isVisible(`${RIGHT} button:has-text("Summary report")`), isVisible(`${RIGHT} button:has-text("Data tables")`)],
+      title: 'Summary report and Data tables sit under the yield, at the top of the panel',
+      steps: [['click', catRow('tests')], ['wait', 300], ['scrollTop', RIGHT, 0], TOP, PARK],
+      checks: [isVisible(`${RIGHT} button:has-text("Summary report"):visible`), isVisible(`${RIGHT} button:has-text("Data tables"):visible`)],
       shots: [{
         name: 'report-buttons',
-        clip: { target: `${RIGHT} button:has-text("Summary report")`, through: `${RIGHT} button:has-text("Data tables")`, pad: 12 },
+        clip: { target: `${RIGHT} button:has-text("Summary report"):visible`, through: `${RIGHT} button:has-text("Data tables"):visible`, pad: 12 },
         callouts: [
-          [`${RIGHT} button:has-text("Summary report")`, { badge: 1, pad: 2 }],
-          [`${RIGHT} button:has-text("Data tables")`, { badge: 2, pad: 2 }],
+          [`${RIGHT} button:has-text("Summary report"):visible`, { badge: 1, pad: 2 }],
+          [`${RIGHT} button:has-text("Data tables"):visible`, { badge: 2, pad: 2 }],
         ],
       }],
     },
     {
       id: '18-data-tables',
       title: 'Data tables opens every number as a table',
-      steps: [['setViewport', 900, 620], ['click', `${RIGHT} button:has-text("Data tables")`], ['wait', 1000], ['click', `${REPORT} >> text=/^Data tables — /`], ['wait', 400]],
+      steps: [['setViewport', 900, 620], ['click', `${RIGHT} button:has-text("Data tables"):visible`], ['wait', 1000], ['click', `${REPORT} >> text=/^Data tables — /`], ['wait', 400]],
       checks: [hasText(REPORT, 'Data tables')],
       shots: [{ name: 'data-tables', clip: { target: REPORT, pad: 12 } }],
     },
     {
+      id: '06-full-report',
+      title: 'Summary report, under the yield, opens the report',
+      steps: [['press', 'Escape'], ['wait', 500], ['setViewport', 1280, 820], ['wait', 300], ['scrollTop', RIGHT, 0], ['click', `${RIGHT} button:has-text("Summary report"):visible`], ['wait', 1000], ['click', `${REPORT} >> text="Summary report"`], ['wait', 400]],
+      checks: [hasText(REPORT, 'Open as full page')],
+      shots: [{ name: 'full-report' }],
+    },
+    tableBeat('09-wafer-yield', 'wafers', 'wafer-yield', 'Wafer yield: every wafer, lowest first', [['press', 'Escape'], ['wait', 500], TOP], 620),
+    tableBeat('11-bins', 'bins', 'bin-breakdown', 'Bins: each bin\'s share, hard bins then soft bins', LEAVE),
+    tableBeat('13-regions', 'regions', 'ring-yield', 'Regions: yield by ring and by quadrant', LEAVE),
+    tableBeat('15-tests', 'tests', 'test-values', 'Parametric tests: dies outside limits and yield per test', LEAVE),
+    tableBeat('16-functional', 'functional', 'functional-tests', 'Functional tests: failing dies and pass rate per test', LEAVE),
+    {
       id: '19-edge-lot',
-      title: 'EDGE-LOT-01: a spatial pattern and the bins behind it',
-      steps: [['press', 'Escape'], ['wait', 500], ['setViewport', 1280, 820], ['click', '#reset-btn'], ['wait', 800], ['loadFile', S('EDGE-LOT-01.zip')], ['waitForWafers'], TOP, PARK],
-      checks: [hasText(RIGHT, 'Lot EDGE-LOT-01')],
+      title: 'EDGE-LOT-01: an edge ring, one item in Patterns on the wafer',
+      steps: [...LEAVE, ['click', '#reset-btn'], ['wait', 800], ['loadFile', S('EDGE-LOT-01.zip')], ['waitForWafers'], ['expand', catRow('patterns')], TOP, PARK],
+      checks: [hasText(RIGHT, 'Lot EDGE-LOT-01'), expanded('patterns'), matchesText(RIGHT, /▸ \d+ findings/, 'the item offers its findings')],
       shots: [
-        { name: 'edge-top-item', clip: fromHeader('What stands out', CHIPS) },
-        { name: 'top-item-chips', clip: fromHeader('What stands out', CHIPS), callouts: [[CHIPS, { badge: 1, pad: 2 }]] },
+        { name: 'edge-top-item', clip: { target: PANEL, through: ref('wafers'), pad: 8 } },
+        { name: 'evidence-closed', clip: { target: catRow('patterns'), through: `${cat('patterns')} button[data-wmap-evidence] >> nth=0`, pad: 8 }, callouts: [[`${cat('patterns')} button[data-wmap-evidence] >> nth=0`, { pad: 2 }]] },
       ],
     },
     {
-      id: '19b-edge-test-button',
-      title: 'A test button shows just that test on the map',
-      steps: [['click', `${CHIPS} >> text="Iddq"`], ['wait', 800], PARK],
-      checks: [isVisible(LOG, 'the map is in Test Value mode: the log scale button is showing')],
-      shots: [{ name: 'chip-on-map', clip: { rect: { x: 0, y: 40, width: 1280, height: 600 } }, callouts: [[`${CHIPS} >> text="Iddq"`, { pad: 2 }]] }],
-    },
-    {
-      id: '20-supporting',
-      title: 'A spatial pattern has a Show N supporting findings line',
-      steps: [['scrollIntoView', section('Findings')], PARK],
-      checks: [matchesText(RIGHT, /Show \d+ supporting findings/, 'the pattern offers its supporting findings')],
-      shots: [{ name: 'supporting-closed', clip: fromHeader('Findings (', `${RIGHT} >> text=/Show \\d+ supporting findings/`), callouts: [[`${RIGHT} >> text=/Show \\d+ supporting findings/`, { pad: 2 }]] }],
-    },
-    {
-      id: '20b-supporting-open',
-      title: 'Opened, it lists the regional findings the pattern explains',
-      steps: [['click', `${RIGHT} >> text=/Show \\d+ supporting findings/`], ['wait', 500], TOP, PARK],
-      checks: [matchesText(RIGHT, /Hide \d+ supporting findings/, 'the supporting findings are open')],
-      shots: [{ name: 'supporting-findings', clip: fromHeader('Findings (', `${RIGHT} >> text=/higher than|lower than/ >> nth=2`, { maxHeight: 520 }) }],
+      id: '20-evidence-open',
+      title: 'Opened, it lists the findings the item holds, each with its strength',
+      steps: [['click', `${cat('patterns')} button[data-wmap-evidence] >> nth=0`], ['wait', 500], TOP, PARK],
+      checks: [matchesText(RIGHT, /▾ \d+ findings/, 'the findings are open')],
+      shots: [{ name: 'evidence-open', clip: { target: catRow('patterns'), through: `${cat('patterns')} button[data-wmap-evidence] >> nth=0 >> xpath=following-sibling::div[1]`, pad: 8, maxHeight: 560 } }],
     },
     {
       id: '20c-same-dies',
@@ -237,31 +167,25 @@ export const scenario = {
       shots: [{ name: 'same-dies', clip: { target: `${RIGHT} [data-wmap-finding]:has-text("same dies") >> nth=0`, pad: 3 } }],
     },
     {
-      id: '21-edge-chip',
-      title: 'A bin chip shows just those dies',
-      steps: [['scrollTop', RIGHT, 0], ['click', `${CHIPS} >> text=Hard bin 3`], ['wait', 800], PARK],
-      shots: [{ name: 'edge-bin-chip', callouts: [[`${CHIPS} >> text=Hard bin 3`, { pad: 2 }]] }],
-    },
-    {
-      id: '22-nothing-stands-out',
-      title: 'A healthy lot says so: Nothing stands out',
+      id: '22-quiet-lot',
+      title: 'A lot with little to report says so, and lists what it compared',
       steps: [['click', '#reset-btn'], ['wait', 800], ['loadFile', S('HY-LOT-04.zip')], ['waitForWafers'], TOP, PARK],
-      checks: [hasText(RIGHT, 'Nothing stands out')],
-      shots: [{ name: 'nothing-stands-out', clip: fromHeader('What stands out', `${RIGHT} >> text=Full report`) }],
+      checks: [hasText(RIGHT, 'Lot HY-LOT-04'), hasText(RIGHT, 'yield points')],
+      shots: [{ name: 'nothing-stands-out', clip: { target: PANEL, through: ref('wafers'), pad: 8 } }],
     },
     {
       id: '23-cluster-lot',
-      title: 'CLUST-LOT-03: a cluster of failing dies near the centre of every wafer',
-      steps: [['click', '#reset-btn'], ['wait', 800], ['loadFile', S('CLUST-LOT-03.zip')], ['waitForWafers'], TOP, PARK],
-      checks: [hasText(RIGHT, 'Lot CLUST-LOT-03')],
-      shots: [{ name: 'cluster-top-item', clip: fromHeader('What stands out', CHIPS) }],
+      title: 'CLUST-LOT-03: a cluster near the centre of every wafer, and defects on one wafer under Wafers',
+      steps: [['click', '#reset-btn'], ['wait', 800], ['loadFile', S('CLUST-LOT-03.zip')], ['waitForWafers'], ['expand', catRow('patterns')], ['expand', catRow('wafers')], TOP, PARK],
+      checks: [hasText(RIGHT, 'Lot CLUST-LOT-03'), expanded('wafers')],
+      shots: [{ name: 'cluster-top-item', clip: { target: catRow('patterns'), through: `${cat('wafers')} [data-wmap-item] >> nth=-1`, pad: 8 } }],
     },
     {
       id: '24-param-lot',
-      title: 'PARAM-LOT-02: a parametric shift, with no defect to find',
-      steps: [['click', '#reset-btn'], ['wait', 800], ['loadFile', S('PARAM-LOT-02.zip')], ['waitForWafers'], TOP, PARK],
-      checks: [hasText(RIGHT, 'Lot PARAM-LOT-02')],
-      shots: [{ name: 'param-top-item', clip: fromHeader('What stands out', `${RIGHT} >> text=Also, each affecting`) }],
+      title: 'PARAM-LOT-02: a test outside its limits, with no defect to find',
+      steps: [['click', '#reset-btn'], ['wait', 800], ['loadFile', S('PARAM-LOT-02.zip')], ['waitForWafers'], ['expand', catRow('tests')], TOP, PARK],
+      checks: [hasText(RIGHT, 'Lot PARAM-LOT-02'), expanded('tests')],
+      shots: [{ name: 'param-top-item', clip: { target: PANEL, through: `${RIGHT} [data-wmap-more="tests"]`, pad: 8 } }],
     },
-    ],
+  ],
 };

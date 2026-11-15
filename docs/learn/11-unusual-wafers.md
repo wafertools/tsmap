@@ -324,7 +324,7 @@ Instead of validity limits, you can choose the spec limits or the test limits, o
 
 # Nothing is hidden
 
-The tooltip on a grey die names the excluded value, and the Summary panel's Test Values table shows an **Excl.** column. Bins and the tester's pass or fail are unchanged, so yield is the same.
+The tooltip on a grey die names the excluded value, and the Statistics table in **Data tables** shows an **Excl.** column. Bins and the tester's pass or fail are unchanged, so yield is the same.
 
 ---
 

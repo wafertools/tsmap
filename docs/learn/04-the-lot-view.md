@@ -204,20 +204,20 @@ Tick wafers and type a name <span class="badge" role="img" aria-label="callout 1
 
 # Reuse a name
 
-Every action applies at once. Names in use appear beside **In use**: click one to reuse it, so TT and tt don't drift apart into two groups.
+Nothing changes in the lot until you click **Apply**. Names in use appear beside **In use**: click one to reuse it, so TT and tt don't drift apart into two groups.
 
 ![The dialog after assigning TT to ten wafers](images/04/splits-assigned.png)
 
 ---
 
 <!-- _class: split -->
-<!-- covers: Splits… › Save splits…; Splits… › Load splits…; Splits… › Done; tsmap guide › Saving and loading splits -->
+<!-- covers: Splits… › Save splits…; Splits… › Load splits…; Splits… › Apply*; Splits… › Cancel; tsmap guide › Saving and loading splits -->
 
 # Save, load, finish
 
-**Save splits…** <span class="badge" role="img" aria-label="callout 1">1</span> writes every wafer's split to a CSV. **Load splits…** <span class="badge" role="img" aria-label="callout 2">2</span> reads one back, matching by lot and wafer ID. **Done** <span class="badge" role="img" aria-label="callout 3">3</span> closes the dialog.
+**Save splits…** <span class="badge" role="img" aria-label="callout 1">1</span> writes every wafer's split to a CSV. **Load splits…** <span class="badge" role="img" aria-label="callout 2">2</span> reads one back, matching by lot and wafer ID. **Apply** <span class="badge" role="img" aria-label="callout 3">3</span> keeps the changes and closes the dialog; **Cancel** leaves the lot as it was.
 
-![The Save splits, Load splits and Done buttons, outlined](images/04/splits-save-load.png)
+![The Save splits, Load splits and Apply buttons, outlined](images/04/splits-save-load.png)
 
 ---
 

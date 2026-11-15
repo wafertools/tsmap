@@ -47,20 +47,28 @@ The **Maps | Insights** switch <span class="badge" role="img" aria-label="callou
 
 # The Overview
 
-Read it from the top. **Worth a look** comes first when something stands out, then **What divides yield**, then the standing cards: yield, bins, pass rates and regions. Scroll down: every card is a chart you can click.
+Read it from the top. **What stands out** comes first when something does, then **What divides yield**, then the standing cards: yield, bins, pass rates and regions. Scroll down: every card is a chart you can click.
 
 ![Insights Overview on the sample lot](images/05/insights-overview.png)
 
 ---
 
+# What stands out, as charts
+
+The Overview's **What stands out** is the same list as in the Summary panel (lesson 03), in the same categories and order, with each item drawn as the chart that shows it. Each card starts with the item's impact and strength, and a line saying why it is shown.
+
+A lot with nothing to show has no What stands out here, and its Overview starts with the standing cards.
+
+---
+
 <!-- _class: split -->
-<!-- covers: Show on map; Show * on map -->
+<!-- covers: Show on map -->
 
-# Worth a look
+# Show on map
 
-The same items as **What stands out** (lesson 03), each drawn as the chart that shows it. Each card starts with a line saying why it is shown. **Show on map** opens the map that shows that item. On a card about groups of wafers that leads with a test, the button names that test, such as **Show fmax_MHz on map**. A lot with nothing to show has no Worth a look, and its Overview starts with the standing cards.
+**Show on map** opens the map that shows a card's item. On a card about groups of wafers that leads with a test, the button names that test.
 
-![A Worth a look card, with Show on map outlined](images/05/worth-a-look.png)
+![A What stands out card, with Show on map outlined](images/05/worth-a-look.png)
 
 ---
 
@@ -267,7 +275,7 @@ Charts are not dead ends. Click a mark to go deeper.
 
 ---
 
-<!-- covers: What divides yield; Show all N rows; * other measures; +* other measure* differ*; Group by; chart › What divides yield; wmap guide › What divides yield -->
+<!-- covers: What divides yield; * other measures; +* other measure* differ*; Group by; chart › What divides yield; wmap guide › What divides yield -->
 
 # What divides yield
 

@@ -16,15 +16,15 @@ export interface SplitsUIOptions {
   onSave: (csv: string) => Promise<void>;
   onLoad: () => Promise<string | null>;
   onLog: (level: 'info' | 'warn' | 'error', message: string) => void;
-  /** Called after every assignment change (assign, clear, or CSV load), so the
-   * caller can re-render the Group-by-driven charts and persist to localStorage. */
+  /** Called on Apply, after the dialog's edits are in the wafers, so the caller can re-render the Group-by-driven
+   *  charts and persist them. Nothing calls it on Cancel: the wafers are put back as they were. */
   onChange: () => void;
   /** Whether assignments will survive the session — false when the data carries
    *  no lot ID, in which case the footer says so rather than promising it. */
   persistable: boolean;
   /** Whether wafer map/gallery labels currently show the " · <split>" suffix. */
   showSplitSuffix: boolean;
-  /** Called when the "Show split in wafer map labels" checkbox is toggled. */
+  /** Called on Apply with the "Show split in wafer map labels" checkbox's state. */
   onToggleSuffix: (show: boolean) => void;
   /** Confirmation prompt for the destructive "Clear all" action. Defaults to
    * `window.confirm`, matching the test selector's `onAsk` fallback. */
@@ -37,11 +37,23 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
   // Unique per row: two lots' W01 read "LOT-A · W01" / "LOT-B · W01" here too,
   // so the rows being assigned are the rows the user thinks they are.
   const rowLabels = waferLabels(wafers, false);
+  // Nothing changes in the lot until Apply, as in the other Setup dialogs. The edits are made on the wafers themselves
+  // (the list and the chips read them), so each wafer's fields are kept as they were and put back on any other exit.
+  const before = wafers.map(w => w.fields?.map(f => ({ ...f })));
+  const labelsBefore = wafers.map(w => getSplitLabel(w));
+  let showSuffix = options.showSplitSuffix;
+  let applied = false;
+  const changedWafers = (): number => wafers.filter((w, i) => getSplitLabel(w) !== labelsBefore[i]).length;
+  let refreshFooter = (): void => {};
 
   const modalHandle = openModal({
     title: `Wafer splits (${wafers.length} wafer${wafers.length !== 1 ? 's' : ''})`,
     sizing: 'content',
     bodyOverflow: 'hidden',
+    onClose: () => {
+      if (applied) return;
+      wafers.forEach((w, i) => { if (before[i]) w.fields = before[i]; else delete w.fields; });
+    },
     mount(body) {
       body.style.cssText += 'padding:16px;gap:10px;font-size:12px;color:var(--text-light)';
 
@@ -79,12 +91,9 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
       suffixLabel.className = 'click-row';
       const suffixCb = document.createElement('input');
       suffixCb.type = 'checkbox';
-      suffixCb.checked = options.showSplitSuffix;
+      suffixCb.checked = showSuffix;
       suffixCb.style.cssText = 'cursor:pointer';
-      suffixCb.addEventListener('change', () => {
-        options.onToggleSuffix(suffixCb.checked);
-        options.onChange();
-      });
+      suffixCb.addEventListener('change', () => { showSuffix = suffixCb.checked; refreshFooter(); });
       suffixLabel.append(suffixCb, document.createTextNode('Show split in wafer map labels'));
 
       const bulkRow = document.createElement('div');
@@ -236,11 +245,10 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
         const label = splitInput.value.trim();
         if (!label || selected.size === 0) return;
         for (const i of selected) setSplitLabel(wafers[i], label);
-        options.onLog('info', `Assigned ${selected.size} wafer${selected.size !== 1 ? 's' : ''} to split "${label}"`);
         selected.clear();
         renderList();
         rebuildChips();
-        options.onChange();
+        refreshFooter();
       };
       assignBtn.addEventListener('click', doAssign);
       // Enter in the name field commits, the ordinary gesture after typing a
@@ -257,16 +265,11 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
       clearBtn.className = 'btn-secondary';
       clearBtn.addEventListener('click', () => {
         if (selected.size === 0) return;
-        // Logged like every other mutating action here (assign, clear all,
-        // load) — this was the one that changed data silently, so the log gave
-        // an incomplete account of what had happened to the lot.
-        const n = selected.size;
         for (const i of selected) setSplitLabel(wafers[i], undefined);
-        options.onLog('info', `Cleared the split from ${n} wafer${n !== 1 ? 's' : ''}`);
         selected.clear();
         renderList();
         rebuildChips();
-        options.onChange();
+        refreshFooter();
       });
 
       // Distinct from "Clear split" (selected rows only) — this wipes every
@@ -288,8 +291,7 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
         selected.clear();
         renderList();
         rebuildChips();
-        options.onLog('info', `Cleared split assignment from ${assignedCount} wafer${assignedCount !== 1 ? 's' : ''}`);
-        options.onChange();
+        refreshFooter();
       });
 
       assignRow.append(splitInput, assignBtn, clearBtn, clearAllBtn);
@@ -347,7 +349,7 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
         const parsedRows = parseSplitsCsv(text);
         if (parsedRows.length === 0) { options.onLog('warn', 'Splits file contained no valid rows'); return; }
         const { matched, unmatched, ambiguous } = applySplitRows(wafers, parsedRows);
-        options.onLog('info', `Splits loaded: ${matched} wafer${matched !== 1 ? 's' : ''} matched${unmatched > 0 ? `, ${unmatched} row${unmatched !== 1 ? 's' : ''} unmatched` : ''}`);
+        options.onLog('info', `Splits file read (Apply keeps it): ${matched} wafer${matched !== 1 ? 's' : ''} matched${unmatched > 0 ? `, ${unmatched} row${unmatched !== 1 ? 's' : ''} unmatched` : ''}`);
         // Never applied to every wafer sharing the ID — say so, and how to fix it.
         if (ambiguous > 0) {
           options.onLog('warn', `${ambiguous} splits row${ambiguous !== 1 ? 's' : ''} skipped: `
@@ -356,7 +358,7 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
         }
         renderList();
         rebuildChips();
-        options.onChange();
+        refreshFooter();
       }
 
       const loadBtn = document.createElement('button');
@@ -366,10 +368,8 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
 
       ioRow.append(saveBtn, loadBtn);
 
-      // Footer: assignments/clears/CSV-loads above all apply immediately (no
-      // separate "save" step) — Done just closes the window. Say so explicitly
-      // and put a clear primary action there instead of relying on the header
-      // close (X), which reads as "cancel" rather than "I'm finished".
+      // Footer: Cancel and Apply, as the other Setup dialogs have. The edits above are staged; Apply is the one
+      // commit, and Cancel, the close button and Escape all leave the lot as it was.
       const footerRow = document.createElement('div');
       footerRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px';
 
@@ -378,17 +378,42 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
       // remember splits (see splitsFingerprint), and a footer promising it would
       // be a plain falsehood on exactly the loads where it matters.
       footerNote.textContent = options.persistable
-        ? 'Changes apply immediately, and are remembered for this lot on this machine — including clearing them.'
-        : 'Changes apply immediately. They are NOT remembered between sessions: this data carries no lot ID, '
+        ? 'Nothing changes in the lot until Apply. Applied splits are remembered for this lot on this machine — including clearing them.'
+        : 'Nothing changes in the lot until Apply. Applied splits are NOT remembered between sessions: this data carries no lot ID, '
           + 'so tsmap cannot tell it apart from another file with the same wafer IDs. Use Save splits… to keep them.';
       footerNote.style.cssText = 'font-size:12px;color:var(--text-dim);opacity:0.8';
 
-      const doneBtn = document.createElement('button');
-      doneBtn.textContent = 'Done';
-      doneBtn.className = 'btn-primary';
-      doneBtn.addEventListener('click', () => modalHandle.close());
+      const cancelBtn = document.createElement('button');
+      cancelBtn.textContent = 'Cancel';
+      cancelBtn.className = 'btn-secondary';
+      cancelBtn.addEventListener('click', () => modalHandle.close());
 
-      footerRow.append(footerNote, doneBtn);
+      const applyBtn = document.createElement('button');
+      applyBtn.className = 'btn-primary';
+      applyBtn.addEventListener('click', () => {
+        const n = changedWafers();
+        const suffixChanged = showSuffix !== options.showSplitSuffix;
+        if (n === 0 && !suffixChanged) return;
+        applied = true;
+        if (suffixChanged) options.onToggleSuffix(showSuffix);
+        if (n > 0) options.onLog('info', `Splits applied: ${n} wafer${n !== 1 ? 's' : ''} changed`);
+        modalHandle.close();
+        options.onChange();
+      });
+
+      refreshFooter = () => {
+        const n = changedWafers();
+        const any = n > 0 || showSuffix !== options.showSplitSuffix;
+        applyBtn.textContent = n > 0 ? `Apply (${n} wafer${n !== 1 ? 's' : ''} changed)` : 'Apply';
+        applyBtn.disabled = !any;
+        applyBtn.style.opacity = any ? '' : '0.5';
+      };
+      refreshFooter();
+
+      const footerButtons = document.createElement('div');
+      footerButtons.style.cssText = 'display:flex;gap:8px;flex-shrink:0';
+      footerButtons.append(cancelBtn, applyBtn);
+      footerRow.append(footerNote, footerButtons);
 
       // Order matters: the quick-fill chips go immediately under the assign row
       // whose input they populate, before the selection hint — they were

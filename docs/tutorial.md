@@ -60,10 +60,13 @@ those were applied automatically along with the sample.
 Before looking at any single wafer, read the panel on the right. It reports:
 
 - **25 wafers**, **66.2 %** mean per-wafer yield, **5,525** dies analysed.
-- A **Findings** section — 6 findings, 4 *Unusual* and 2 *Notable*.
+- **What stands out**, the list of what tsmap found, in categories: **Groups of wafers** (the split
+  difference), **Tests outside limits**, **Patterns on the wafer** and **Test sites**. Each category
+  says how important it is, and opens to its items.
 
-Among them: **"Spatial pattern: edge-local — seen on 8/25 wafers"**, and a weak test site
-(site 3). tsmap found those on its own: nothing was configured to look for them.
+Open **Patterns on the wafer**: **Near-full pattern, 3/25 wafers** and **Edge-local pattern, 7/25
+wafers**. **Test sites** holds a weak test site (site 3). tsmap found those on its own: nothing was
+configured to look for them.
 
 > **Mean per-wafer yield is not lot yield.** It is the arithmetic mean of 25 per-wafer
 > percentages, so every wafer counts equally regardless of how many dies it has. The label
@@ -71,10 +74,10 @@ Among them: **"Spatial pattern: edge-local — seen on 8/25 wafers"**, and a wea
 
 ## 5. Find the worst wafer
 
-Scroll to **Wafer Yield** at the bottom of the panel. It lists every wafer in **slot** order by
-default. Click **Yield** on the small **Slot | Yield** toggle to re-sort worst-first.
+Click **Wafer yield**, under the categories. The panel shows every wafer with its yield, lowest
+first. Click a column heading to sort by it; **Back to summary** returns to the list.
 
-![Lot gallery with the wafer yield list sorted by yield, worst first](images/tutorial-yield-sorted.png)
+![Lot gallery with the Wafer yield table, lowest wafers first](images/tutorial-yield-sorted.png)
 
 The order is now:
 
@@ -89,8 +92,7 @@ The order is now:
 | W01 · TT | 91.4 % |
 
 **This is the moment the lot explains itself.** The worst wafers are all skew corners (**FF**, **SS**, **SF**). The best
-are all **TT**. Yield is tracking the process corner, not the slot number — and slot
-order, the default view, hides that completely.
+are all **TT**. Yield is tracking the process corner, not the slot number.
 
 ## 6. Look at the worst wafer
 

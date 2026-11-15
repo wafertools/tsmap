@@ -14,7 +14,7 @@ import { isTauri } from './platform';
 import type { FileHandle, StdfTestNames, Platform, HeadersResult } from './platform';
 import {
   rustToLocal, unionTestDefs, unionBinInfo, applyTestSelection, makeWaferSource, toWaferData, errMsg,
-  effectiveFileExtension, checkSameExtension, isTesterExt, isAtdfExt,
+  effectiveFileExtension, checkSameExtension, isTesterExt, isAtdfExt, basename,
 } from './lib';
 import type { OverrideUnitNote } from './lib';
 import type { UnitConversion } from './units';
@@ -166,6 +166,17 @@ export async function runLoad(files: FileHandle[], isAppend: boolean, continuesC
   const archiveName = files.length === 1 && files[0].name.toLowerCase().endsWith('.zip') ? files[0].name : undefined;
 
   loadPhase('reading', `Reading ${files.length} file${files.length > 1 ? 's' : ''}`);
+  // A file that is no longer there ends the load before anything reads it (a recent file moved or deleted since):
+  // otherwise each phase fails on it in turn, and a test scan that cannot open it falls back to parsing everything.
+  // All or nothing, as a lot is: loading the files still there would show part of a lot as though it were whole.
+  const missing = originalPaths ? await platform.missingPaths(originalPaths) : [];
+  if (missing.length > 0) {
+    log('error', missing.length === 1
+      ? `${basename(missing[0])} is no longer at ${missing[0]}: it was moved, renamed or deleted, or its drive is not mounted. Nothing was loaded.`
+      : `${missing.length} of the ${files.length} files are no longer where they were (moved, renamed or deleted, or their drive is not mounted): ${missing.join(', ')}. Nothing was loaded.`);
+    endLoad(missing.length === 1 ? `Error: ${basename(missing[0])} not found` : `Error: ${missing.length} files not found`);
+    return;
+  }
   // Yield two animation frames so the spinner actually paints before the
   // first platform call (WebKitGTK may not repaint on setTimeout(0) alone).
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -177,10 +188,16 @@ export async function runLoad(files: FileHandle[], isAppend: boolean, continuesC
     loadPhase('reading', 'Extracting archive');
     needsCleanup = isTauri && anyZip;
   }
-  files = await platform.expandArchives(files).catch(e => {
-    log('error', `Archive extraction failed: ${e}`);
-    return files;
-  });
+  // A zip that cannot be opened is the end of the load: carrying on would hand the archive itself to a parser, which
+  // then fails with an error about the wrong format instead of the real one.
+  const expanded = await platform.expandArchives(files).then(f => ({ files: f }), (e: unknown) => ({ error: errMsg(e) }));
+  if ('error' in expanded) {
+    const names = files.filter(f => f.name.toLowerCase().endsWith('.zip')).map(f => f.name).join(', ');
+    log('error', `Could not open ${names || 'the archive'}: ${expanded.error}`);
+    endLoad(`Error: could not open ${names || 'the archive'}`);
+    return;
+  }
+  files = expanded.files;
 
   if (files.length === 0) {
     endLoad('Error: no files after extraction');

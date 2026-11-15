@@ -32,6 +32,8 @@ export interface BinEditorOptions {
   recentNote?: string;
   save: (csv: string) => Promise<void>;
   onApply: (result: BinApplyResult, entries: BinDefEntry[]) => void;
+  /** The colour a bin is drawn in now (`#rrggbb`), for a row whose colour is blank. Absent before a lot is drawn. */
+  colourNow?: (type: 'hard' | 'soft', bin: number) => string | undefined;
   onLog: (level: 'info' | 'warn' | 'error', message: string) => void;
 }
 
@@ -72,6 +74,7 @@ export function showBinEditor(opts: BinEditorOptions): void {
         },
         {
           id: 'color', header: 'Colour', kind: 'colour', width: '130px', placeholder: '#rrggbb',
+          colourNow: r => opts.colourNow?.(r.cells.type === 'soft' ? 'soft' : 'hard', Number(r.cells.bin)),
           normalise: t => (t === '' ? undefined : (parseHexColor(t) ?? null)),
           invalidNote: 'A colour is a hex value such as #1f77b4.',
         },

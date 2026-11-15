@@ -122,7 +122,7 @@ in `steps.mjs` — this is the index to browse, not the whole story.
 | Step | Args | Does |
 |---|---|---|
 | `openSplitsDialog` | — | Open Lot ▾ → Splits… |
-| `closeSplitsDialog` | — | Click Done |
+| `closeSplitsDialog` | — | Click Apply (Cancel when nothing changed) |
 | `loadSplitsFile` | `path` | Load a splits CSV via the dialog's file picker |
 
 **Generic (use these before reaching for a new switch case)**

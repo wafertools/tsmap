@@ -130,77 +130,16 @@ Controls:
   · ▸  [aria="Close the Summary panel"]
   · Summary report
   · Data tables
-  · ▶What stands out
-  · Chart  [aria="Chart: Split TT: yield higher"]
-      hint: Open Insights at What divides yield, which compares these groups
-  · ●●●HighSplit: 6 tests differ3.2σ
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: Split: 6 tests differ"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · ●●●Highioff_nA: 452 dies outside limits8.2%
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: ioff_nA: 452 dies outside limits"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · ●●●Highvth_p_mV: 447 dies outside limits8.1%
-      hint: Click to show this test on the map, with the dies it fails
-  · ●●●Highfmax_MHz: 442 dies outside limits8.0%
-      hint: Click to show this test on the map, with the dies it fails
-  · ●●●HighTester, Node and Probe card: 2 tests differ1.3σ
-      hint: Click to show this test on the map, with the dies it fails
-  · ●●●HighTemperature: 3 tests differ1.1σ
-      hint: Click to show this test on the map, with the dies it fails
-  · Full report ▸
-  · ▶Findings (6)4 unusual, 2 notable
-  · ●●●Unusual 4
-  · ●●○Notable 2
-  · Spatial pattern: edge-local — seen on 8/25 wafers (32%)
-      hint: Spatial pattern: edge-local — seen on 8/25 wafers (32%) Click to show it on the map
-  · Spatial pattern: near-full — seen on 3/25 wafers (12%)
-      hint: Spatial pattern: near-full — seen on 3/25 wafers (12%) Click to show it on the map
-  · Limit fail rate for idsat_n_uA is 3.0 pp higher than the rest of the wafer — higher on 19/25 wafers, all wafers' data combined
-      hint: Ring 4 (edge) limit fail rate for idsat_n_uA is 3.0 pp higher than the rest of the wafer — higher on 19/25 wafers, all wafers' data combined Click to show it on the map
-  · Limit fail rate for idsat_p_uA is 3.8 pp higher than the rest of the wafer — higher on 21/25 wafers, all wafers' data combined
-      hint: Ring 4 (edge) limit fail rate for idsat_p_uA is 3.8 pp higher than the rest of the wafer — higher on 21/25 wafers, all wafers' data combined Click to show it on the map
-  · Bist_mem pass rate 3.8 percentage points lower than other test sites — lower on 22/25 wafers, all wafers' data combined
-      hint: Site 3 has bist_mem pass rate 3.8 percentage points lower than other test sites — lower on 22/25 wafers, all wafers' data combined Click to show it on the map
-  · Io_loopback pass rate 5.1 percentage points lower than other test sites — lower on 25/25 wafers, all wafers' data combined
-      hint: Site 3 has io_loopback pass rate 5.1 percentage points lower than other test sites — lower on 25/25 wafers, all wafers' data combined Click to show it on the map
-  · ▶Wafer Yield (23.5–91.4%) · median 64.7%
-  · Slot  [radio, checked]
-  · Yield  [radio, unchecked]
-  · W01 · TT91.4%+26.7  [aria="W01 · TT, 91.4% yield — open wafer on its bins"]
-  · W02 · FF68.8%+4.1  [aria="W02 · FF, 68.8% yield — open wafer on its bins"]
-  · W03 · TT91.0%+26.2  [aria="W03 · TT, 91.0% yield — open wafer on its bins"]
-  · W04 · SS54.8%−10.0  [aria="W04 · SS, 54.8% yield — open wafer on its bins"]
-  · W05 · TT89.6%+24.9  [aria="W05 · TT, 89.6% yield — open wafer on its bins"]
-  · W06 · FS162.9%−1.8  [aria="W06 · FS, 62.9% yield, 1 finding — open wafer on its bins"]
-  · W07 · TT82.8%+18.1  [aria="W07 · TT, 82.8% yield — open wafer on its bins"]
-  · W08 · SF40.3%−24.4  [aria="W08 · SF, 40.3% yield — open wafer on its bins"]
-  · W09 · TT684.2%+19.5  [aria="W09 · TT, 84.2% yield, 6 findings, 5 unusual — open wafer on its bins"]
-  · W10 · FF123.5%−41.2  [aria="W10 · FF, 23.5% yield, 1 finding — open wafer on its bins"]
-  · W11 · SS133.5%−31.2  [aria="W11 · SS, 33.5% yield, 1 finding — open wafer on its bins"]
-  · W12 · TT278.3%+13.6  [aria="W12 · TT, 78.3% yield, 2 findings — open wafer on its bins"]
-  · W13 · FS343.9%−20.8  [aria="W13 · FS, 43.9% yield, 3 findings — open wafer on its bins"]
-  · W14 · TT687.8%+23.1  [aria="W14 · TT, 87.8% yield, 6 findings — open wafer on its bins"]
-  · W15 · SF49.8%−14.9  [aria="W15 · SF, 49.8% yield — open wafer on its bins"]
-  · W16 · FF178.3%+13.6  [aria="W16 · FF, 78.3% yield, 1 finding — open wafer on its bins"]
-  · W17 · TT88.2%+23.5  [aria="W17 · TT, 88.2% yield — open wafer on its bins"]
-  · W18 · SS138.9%−25.8  [aria="W18 · SS, 38.9% yield, 1 finding — open wafer on its bins"]
-  · W19 · TT287.3%+22.6  [aria="W19 · TT, 87.3% yield, 2 findings — open wafer on its bins"]
-  · W20 · FS260.6%−4.1  [aria="W20 · FS, 60.6% yield, 2 findings — open wafer on its bins"]
-  · W21 · SF160.2%−4.5  [aria="W21 · SF, 60.2% yield, 1 finding — open wafer on its bins"]
-  · W22 · FF64.7%0.0  [aria="W22 · FF, 64.7% yield — open wafer on its bins"]
-  · W23 · TT84.6%+19.9  [aria="W23 · TT, 84.6% yield — open wafer on its bins"]
-  · W24 · SS47.1%−17.6  [aria="W24 · SS, 47.1% yield — open wafer on its bins"]
-  · W25 · FS162.9%−1.8  [aria="W25 · FS, 62.9% yield, 1 finding — open wafer on its bins"]
-  · ▶Hard Bin Breakdown — % of dies (N=5,525)
-  · Hard  [radio, checked]
-  · Soft  [radio, unchecked]
-  · ▶Ring Yield
-  · Ring  [radio, checked]
-  · Quadrant  [radio, unchecked]
-  · ▶Test Values (6) — 25 wafers pooled · N=5,525
-  · ▶Functional Tests (8) — 25 wafers pooled · N=5,525
+  · ▸Groups of wafersSplit TT: yield higher; 6 moreImportance: High
+  · ▸Tests outside limitsioff_nA: 452 dies outside limits; 11 moreImportance: High
+  · ▸Patterns on the waferNear-full pattern; 1 moreImportance: High
+  · ▸Test sitesSite 3: io_loopback pass rate lowerImportance: Medium
+  · ›Wafer yieldLowest: W10 · FF 23.5%, W11 · SS 33.5%
+  · ›BinsBin 2: 22.8%, Bin 3: 11.0%
+  · ›RegionsLowest: Ring 4 (edge), 58.1%
+  · ›Parametric tests6 tests; lowest ioff_nA 91.8%
+  · ›Functional tests8 tests; lowest scan_chain 97.3%
+  · ›Lot detailsLot PVT-LOT-05 · 25 wafers
   · Log
       hint: Show the log panel
 
@@ -303,12 +242,12 @@ Menu — Orientation:
         hint: Already in the original orientation
 
 Menu — Columns:
-    · Auto (0)  [checked]
-    · 1 column (1)  [unchecked]
-    · 2 columns (2)  [unchecked]
-    · 3 columns (3)  [unchecked]
-    · 4 columns (4)  [unchecked]
-    · 5 columns (5)  [unchecked]
+    · Auto  [checked]
+    · 1 column  [unchecked]
+    · 2 columns  [unchecked]
+    · 3 columns  [unchecked]
+    · 4 columns  [unchecked]
+    · 5 columns  [unchecked]
 
 Menu — Charts and tables for this wafer (or right-click):
     · Value histogram
@@ -366,7 +305,8 @@ Dialog — Splits…
         hint: Use “SF” as the split name
     · Save splits…
     · Load splits…
-    · Done
+    · Cancel
+    · Apply  [disabled]
 
 Dialog — Bin definitions…
     · Maximize (F)
@@ -481,6 +421,147 @@ Dialog — About tsmap…
     · Close (Esc)
         hint: Close (Esc)
 
+## Sample lot loaded › Summary panel, categories open
+
+Controls:
+  · Open files ▾  [opens menu]
+      hint: Choose files, scan a folder, or reopen a recent file — or drop files anywhere
+  · Add files ▾  [opens menu]
+      hint: Append more files to the current view: choose files or scan a folder
+  · Setup ▾  [opens menu]
+      hint: Test and bin definitions, wafer splits, geometry, and analysis options
+  · Clear files
+      hint: Unload all files and return to the start screen
+  · Auto (system)▾  [aria="Colour theme", opens listbox]
+      hint: Colour theme (Auto follows your system)
+  · Preferences  [opens menu]
+      hint: Preferences
+  · Help  [opens menu]
+      hint: Help
+  · 19 more fields
+  · Plot mode  [opens menu]
+  · Colour scheme  [opens menu]
+  · Overlays  [opens menu]
+  · Legend style  [opens menu]
+  · Orientation  [opens menu]
+  · Columns  [opens menu]
+  · 0  [aria="Select the same dies on every wafer: off (click to turn on)"]
+  · Download gallery PNG
+  · Summary
+  · Maps
+      hint: The wafer maps
+  · Insights
+      hint: Charts and statistics for this lot
+  · Filter…
+      hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
+  · 1 · Pass3,65866.2%
+      hint: Right-click: charts and tables for these dies
+  · 2 · Fail (1 test)1,26122.8%
+      hint: Right-click: charts and tables for these dies
+  · 3 · Fail (multi)60611.0%
+      hint: Right-click: charts and tables for these dies
+  · W01 · TT▾  [aria="Wafer info for W01 · TT. Click to expand."]
+  · Open full view   (×25)
+  · Download PNG   (×25)
+  · Zoom (drag to zoom region)   (×25)
+  · Zoom in   (×25)
+  · Zoom out   (×25)
+  · Reset zoom (double-click)   (×25)
+  · Pan (drag to move)   (×25)
+  · Select (drag to select dies)   (×25)
+  · Charts and tables for this wafer (or right-click)  [opens menu]   (×25)
+  · W02 · FF▾  [aria="Wafer info for W02 · FF. Click to expand."]
+  · W03 · TT▾  [aria="Wafer info for W03 · TT. Click to expand."]
+  · W04 · SS▾  [aria="Wafer info for W04 · SS. Click to expand."]
+  · W05 · TT▾  [aria="Wafer info for W05 · TT. Click to expand."]
+  · W06 · FS▾  [aria="Wafer info for W06 · FS. Click to expand."]
+  · W07 · TT▾  [aria="Wafer info for W07 · TT. Click to expand."]
+  · W08 · SF▾  [aria="Wafer info for W08 · SF. Click to expand."]
+  · W09 · TT▾  [aria="Wafer info for W09 · TT. Click to expand."]
+  · W10 · FF▾  [aria="Wafer info for W10 · FF. Click to expand."]
+  · W11 · SS▾  [aria="Wafer info for W11 · SS. Click to expand."]
+  · W12 · TT▾  [aria="Wafer info for W12 · TT. Click to expand."]
+  · W13 · FS▾  [aria="Wafer info for W13 · FS. Click to expand."]
+  · W14 · TT▾  [aria="Wafer info for W14 · TT. Click to expand."]
+  · W15 · SF▾  [aria="Wafer info for W15 · SF. Click to expand."]
+  · W16 · FF▾  [aria="Wafer info for W16 · FF. Click to expand."]
+  · W17 · TT▾  [aria="Wafer info for W17 · TT. Click to expand."]
+  · W18 · SS▾  [aria="Wafer info for W18 · SS. Click to expand."]
+  · W19 · TT▾  [aria="Wafer info for W19 · TT. Click to expand."]
+  · W20 · FS▾  [aria="Wafer info for W20 · FS. Click to expand."]
+  · W21 · SF▾  [aria="Wafer info for W21 · SF. Click to expand."]
+  · W22 · FF▾  [aria="Wafer info for W22 · FF. Click to expand."]
+  · W23 · TT▾  [aria="Wafer info for W23 · TT. Click to expand."]
+  · W24 · SS▾  [aria="Wafer info for W24 · SS. Click to expand."]
+  · W25 · FS▾  [aria="Wafer info for W25 · FS. Click to expand."]
+  · ▸  [aria="Close the Summary panel"]
+  · Summary report
+  · Data tables
+  · ▾Groups of wafersSplit TT: yield higher; 6 moreImportance: High
+  · Split TT: yield higher 33.8 points · Impact: High · Strength: Medium
+      hint: Yield is 33.8 points higher on Split TT (10 of 25 wafers) than on the other wafers, mostly in hard bin 2, more than wafer-to-wafer variation explains (q 0.002) Click to outline these wafers on the map
+  · Chart ▸  [aria="Chart: Split TT: yield higher"]
+      hint: Show the chart of this here, beside the map
+  · Split TT: ring pass rate higher 33.9 points · Impact: High
+      hint: Ring 4 (edge) pass rate is 33.9 points higher on Split TT (10 of 25 wafers) than on the other wafers, more than wafer-to-wafer variation explains (q < 0.001) Click to outline these wafers on the map
+  · Chart ▸  [aria="Chart: Split TT: ring pass rate higher"]
+      hint: Show the chart of this here, beside the map
+  · Operator a.lee: yield higher 8.8 points · Impact: High · Strength: Medium
+      hint: Yield is 8.8 points higher on Operator a.lee than on Operator b.smith (11 and 14 wafers), mostly in hard bin 3, allowing for Split, more than wafer-to-wafer variation explains (q 0.048) Click to outline these wafers on the map
+  · Chart ▸  [aria="Chart: Operator a.lee: yield higher"]
+      hint: Show the chart of this here, beside the map
+  · Split: 6 tests differ; largest fmax_MHz, higher on FF 3.2σ · Impact: Medium
+      hint: 6 tests differ by Split. Largest: fmax_MHz is higher on Split FF (4 of 25 wafers) than on the other wafers: a shift of 3.2σ, more than wafer-to-wafer variation explains (q < 0.001); next: idsat_n_uA lower on SS (2.9σ), vth_p_mV lower on FF (2.7σ), and 3 more Click to show fmax_MHz higher on FF, 3.2σ on the map, with the group's wafers outlined
+  · Chart ▸  [aria="Chart: Split: 6 tests differ; largest fmax_MHz, higher on FF"]
+      hint: Show the chart of this here, beside the map
+  · ▸ 6 tests
+  · Tester, Node and Probe card: 2 tests differ; largest vth_p_mV, higher on UT-9000-B 1.3σ · Impact: Low
+      hint: 2 tests differ by Tester, Node and Probe card. Largest: vth_p_mV is higher on Tester UT-9000-B (Node node-02 and Probe card PC-0207 group the same wafers) than on Tester UT-9000-A (5 and 20 wafers): a shift of 1.3σ, allowing for Split, more than wafer-to-wafer variation explains (q < 0.001); next: vth_n_mV higher on Tester UT-9000-B (1.2σ) Click to show vth_p_mV higher on Tester UT-9000-B, 1.3σ on the map, with the group's wafers outlined
+  · Chart ▸  [aria="Chart: Tester, Node and Probe card: 2 tests differ; largest vth_p_mV, higher on UT-9000-B"]
+      hint: Show the chart of this here, beside the map
+  · ▸ 2 tests
+  · Temperature: 3 tests differ; largest ioff_nA, higher on 85 1.1σ · Impact: Low · Strength: Medium
+      hint: 3 tests differ by Temperature. Largest: ioff_nA is higher on Temperature 85 than on Temperature 25 (6 and 19 wafers): a shift of 1.1σ, allowing for Split, more than wafer-to-wafer variation explains (q 0.048); next: vth_p_mV lower on 85 (0.9σ), vth_n_mV lower on 85 (0.9σ) Click to show ioff_nA higher on 85, 1.1σ on the map, with the group's wafers outlined
+  · Chart ▸  [aria="Chart: Temperature: 3 tests differ; largest ioff_nA, higher on 85"]
+      hint: Show the chart of this here, beside the map
+  · ▸ 3 tests
+  · Operator a.lee: ring pass rate higher 8.3 points · Impact: Low · Strength: Medium
+      hint: Ring 4 (edge) pass rate is 8.3 points higher on Operator a.lee than on Operator b.smith (11 and 14 wafers), allowing for Split, more than wafer-to-wafer variation explains (q 0.049) Click to outline these wafers on the map
+  · Chart ▸  [aria="Chart: Operator a.lee: ring pass rate higher"]
+      hint: Show the chart of this here, beside the map
+  · ▾Tests outside limitsioff_nA: 452 dies outside limits; 11 moreImportance: High
+  · ioff_nA: 452 dies outside limits 8.2% · Impact: High
+      hint: Click to show this test on the map, with the dies it fails
+  · Chart ▸  [aria="Chart: ioff_nA: 452 dies outside limits"]
+      hint: Show the chart of this here, beside the map
+  · vth_p_mV: 447 dies outside limits 8.1% · Impact: High
+      hint: Click to show this test on the map, with the dies it fails
+  · Chart ▸  [aria="Chart: vth_p_mV: 447 dies outside limits"]
+      hint: Show the chart of this here, beside the map
+  · fmax_MHz: 442 dies outside limits 8.0% · Impact: High
+      hint: Click to show this test on the map, with the dies it fails
+  · Chart ▸  [aria="Chart: fmax_MHz: 442 dies outside limits"]
+      hint: Show the chart of this here, beside the map
+  · ▸ 9 more tests
+  · ▾Patterns on the waferNear-full pattern; 1 moreImportance: High
+  · Near-full pattern 3/25 wafers · Impact: High · Strength: Medium
+      hint: Spatial pattern: near-full — seen on 3/25 wafers (12%) Click to show it on the map
+  · Edge-local pattern 7/25 wafers · Impact: Low
+      hint: Spatial pattern: edge-local — seen on 7/25 wafers (28%) Click to show it on the map
+  · ▸ 2 findings
+  · ▾Test sitesSite 3: io_loopback pass rate lowerImportance: Medium
+  · Site 3: io_loopback pass rate lower 5.1 points · Impact: Low
+      hint: Site 3 has io_loopback pass rate 5.1 percentage points lower than other test sites — lower on 25/25 wafers, all wafers' data combined Click to show it on the map
+  · ▸ 1 finding
+  · ›Wafer yieldLowest: W10 · FF 23.5%, W11 · SS 33.5%
+  · ›BinsBin 2: 22.8%, Bin 3: 11.0%
+  · ›RegionsLowest: Ring 4 (edge), 58.1%
+  · ›Parametric tests6 tests; lowest ioff_nA 91.8%
+  · ›Functional tests8 tests; lowest scan_chain 97.3%
+  · ›Lot detailsLot PVT-LOT-05 · 25 wafers
+  · Log
+      hint: Show the log panel
+
 ## Insights (sample lot)
 
 Controls:
@@ -516,15 +597,11 @@ Controls:
   · My plots
       hint: Plots you have built and saved
   · None▾  [aria="Group by", opens menu]
-  · Auto (0)▾  [aria="Columns", opens menu]
-  · Expand   (×10)
-  · Chart actions  [opens menu]   (×10)
-  · Show fmax_MHz on map
-      hint: Leave Insights and show fmax_MHz on the map. The map shows the test, not the groups
-  · Heatmaps and the difference map   (×3)
-  · Rescaling values
+  · Auto▾  [aria="Columns", opens menu]
+  · Expand   (×14)
+  · Chart actions  [opens menu]   (×14)
   · Show on map
-      hint: Leave Insights and show this on the map, as its row in What stands out does
+      hint: Leave Insights and show this on the map, as its row in the Summary panel does   (×22)
   · What divides yield
   · +2 other measures differ
   · Group by
@@ -550,6 +627,7 @@ Controls:
   · Functional  [radio, unchecked]
   · Heatmap  [radio, checked]   (×2)
   · Diagram  [radio, unchecked]   (×2)
+  · Heatmaps and the difference map   (×2)
   · Part average testing (PAT)
   · Show all 25 wafers
   · Map the verdicts
@@ -620,12 +698,12 @@ Menu — Group by:
     · Program rev (2)
 
 Menu — Columns:
-    · Auto (0)
-    · 1 (1)
-    · 2 (2)
-    · 3 (3)
-    · 4 (4)
-    · 5 (5)
+    · Auto
+    · 1
+    · 2
+    · 3
+    · 4
+    · 5
 
 Menu — Chart actions:
     · Save as PNG
@@ -669,15 +747,11 @@ Controls:
   · My plots
       hint: Plots you have built and saved
   · None▾  [aria="Group by", opens menu]
-  · Auto (0)▾  [aria="Columns", opens menu]
-  · Expand   (×10)
-  · Chart actions  [opens menu]   (×10)
-  · Show fmax_MHz on map
-      hint: Leave Insights and show fmax_MHz on the map. The map shows the test, not the groups
-  · Heatmaps and the difference map   (×3)
-  · Rescaling values
+  · Auto▾  [aria="Columns", opens menu]
+  · Expand   (×14)
+  · Chart actions  [opens menu]   (×14)
   · Show on map
-      hint: Leave Insights and show this on the map, as its row in What stands out does
+      hint: Leave Insights and show this on the map, as its row in the Summary panel does   (×22)
   · What divides yield
   · +2 other measures differ
   · Group by
@@ -703,6 +777,7 @@ Controls:
   · Functional  [radio, unchecked]
   · Heatmap  [radio, checked]   (×2)
   · Diagram  [radio, unchecked]   (×2)
+  · Heatmaps and the difference map   (×2)
   · Part average testing (PAT)
   · Show all 25 wafers
   · Map the verdicts
@@ -746,7 +821,7 @@ Controls:
   · My plots
       hint: Plots you have built and saved
   · None▾  [aria="Group by", opens menu]
-  · Auto (0)▾  [aria="Columns", opens menu]
+  · Auto▾  [aria="Columns", opens menu]
   · Expand   (×5)
   · Chart actions  [opens menu]   (×5)
   · Heatmaps and the difference map
@@ -850,7 +925,7 @@ Controls:
   · My plots
       hint: Plots you have built and saved
   · None▾  [aria="Group by", opens menu]
-  · Auto (0)▾  [aria="Columns", opens menu]
+  · Auto▾  [aria="Columns", opens menu]
   · Expand   (×2)
   · Chart actions  [opens menu]   (×2)
   · Max tests:  [number]
@@ -910,7 +985,7 @@ Controls:
   · My plots
       hint: Plots you have built and saved
   · None▾  [aria="Group by", opens menu]
-  · Auto (0)▾  [aria="Columns", opens menu]
+  · Auto▾  [aria="Columns", opens menu]
   · Statistics  [checked]
       hint: One row per test: count, spread, limits and limit yield
   · Wafers  [unchecked]
@@ -959,7 +1034,7 @@ Controls:
   · My plots
       hint: Plots you have built and saved
   · None▾  [aria="Group by", opens menu]
-  · Auto (0)▾  [aria="Columns", opens menu]
+  · Auto▾  [aria="Columns", opens menu]
   · My plots  [radio, checked]
   · Examples  [radio, unchecked]
   · + New plot
@@ -1008,7 +1083,7 @@ Controls:
   · My plots
       hint: Plots you have built and saved
   · None▾  [aria="Group by", opens menu]
-  · Auto (0)▾  [aria="Columns", opens menu]   (×2)
+  · Auto▾  [aria="Columns", opens menu]   (×2)
   · My plots  [radio, unchecked]
   · Examples  [radio, checked]
   · + New plot
@@ -1086,7 +1161,7 @@ Controls:
   · My plots
       hint: Plots you have built and saved
   · None▾  [aria="Group by", opens menu]
-  · Auto (0)▾  [aria="Columns", opens menu]
+  · Auto▾  [aria="Columns", opens menu]
   · My plots  [radio, checked]
   · Examples  [radio, unchecked]
   · + New plot
@@ -1321,7 +1396,7 @@ Controls:
   · My plots
       hint: Plots you have built and saved
   · None▾  [aria="Group by", opens menu]
-  · Auto (0)▾  [aria="Columns", opens menu]
+  · Auto▾  [aria="Columns", opens menu]
   · My plots  [radio, checked]
   · Examples  [radio, unchecked]
   · + New plot
@@ -1420,7 +1495,7 @@ Controls:
   · My plots
       hint: Plots you have built and saved
   · None▾  [aria="Group by", opens menu]
-  · Auto (0)▾  [aria="Columns", opens menu]
+  · Auto▾  [aria="Columns", opens menu]
   · My plots  [radio, checked]
   · Examples  [radio, unchecked]
   · + New plot
@@ -1543,77 +1618,16 @@ Controls:
   · ▸  [aria="Close the Summary panel"]
   · Summary report
   · Data tables
-  · ▶What stands out
-  · Chart  [aria="Chart: Split TT: yield higher"]
-      hint: Open Insights at What divides yield, which compares these groups
-  · ●●●HighSplit: 6 tests differ3.2σ
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: Split: 6 tests differ"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · ●●●Highioff_nA: 452 dies outside limits8.2%
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: ioff_nA: 452 dies outside limits"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · ●●●Highvth_p_mV: 447 dies outside limits8.1%
-      hint: Click to show this test on the map, with the dies it fails
-  · ●●●Highfmax_MHz: 442 dies outside limits8.0%
-      hint: Click to show this test on the map, with the dies it fails
-  · ●●●HighTester, Node and Probe card: 2 tests differ1.3σ
-      hint: Click to show this test on the map, with the dies it fails
-  · ●●●HighTemperature: 3 tests differ1.1σ
-      hint: Click to show this test on the map, with the dies it fails
-  · Full report ▸
-  · ▶Findings (6)4 unusual, 2 notable
-  · ●●●Unusual 4
-  · ●●○Notable 2
-  · Spatial pattern: edge-local — seen on 8/25 wafers (32%)
-      hint: Spatial pattern: edge-local — seen on 8/25 wafers (32%) Click to show it on the map
-  · Spatial pattern: near-full — seen on 3/25 wafers (12%)
-      hint: Spatial pattern: near-full — seen on 3/25 wafers (12%) Click to show it on the map
-  · Limit fail rate for idsat_n_uA is 3.0 pp higher than the rest of the wafer — higher on 19/25 wafers, all wafers' data combined
-      hint: Ring 4 (edge) limit fail rate for idsat_n_uA is 3.0 pp higher than the rest of the wafer — higher on 19/25 wafers, all wafers' data combined Click to show it on the map
-  · Limit fail rate for idsat_p_uA is 3.8 pp higher than the rest of the wafer — higher on 21/25 wafers, all wafers' data combined
-      hint: Ring 4 (edge) limit fail rate for idsat_p_uA is 3.8 pp higher than the rest of the wafer — higher on 21/25 wafers, all wafers' data combined Click to show it on the map
-  · Bist_mem pass rate 3.8 percentage points lower than other test sites — lower on 22/25 wafers, all wafers' data combined
-      hint: Site 3 has bist_mem pass rate 3.8 percentage points lower than other test sites — lower on 22/25 wafers, all wafers' data combined Click to show it on the map
-  · Io_loopback pass rate 5.1 percentage points lower than other test sites — lower on 25/25 wafers, all wafers' data combined
-      hint: Site 3 has io_loopback pass rate 5.1 percentage points lower than other test sites — lower on 25/25 wafers, all wafers' data combined Click to show it on the map
-  · ▶Wafer Yield (23.5–91.4%) · median 64.7%
-  · Slot  [radio, checked]
-  · Yield  [radio, unchecked]
-  · W01 · TT91.4%+26.7  [aria="W01 · TT, 91.4% yield — open wafer on its bins"]
-  · W02 · FF68.8%+4.1  [aria="W02 · FF, 68.8% yield — open wafer on its bins"]
-  · W03 · TT91.0%+26.2  [aria="W03 · TT, 91.0% yield — open wafer on its bins"]
-  · W04 · SS54.8%−10.0  [aria="W04 · SS, 54.8% yield — open wafer on its bins"]
-  · W05 · TT89.6%+24.9  [aria="W05 · TT, 89.6% yield — open wafer on its bins"]
-  · W06 · FS162.9%−1.8  [aria="W06 · FS, 62.9% yield, 1 finding — open wafer on its bins"]
-  · W07 · TT82.8%+18.1  [aria="W07 · TT, 82.8% yield — open wafer on its bins"]
-  · W08 · SF40.3%−24.4  [aria="W08 · SF, 40.3% yield — open wafer on its bins"]
-  · W09 · TT684.2%+19.5  [aria="W09 · TT, 84.2% yield, 6 findings, 5 unusual — open wafer on its bins"]
-  · W10 · FF123.5%−41.2  [aria="W10 · FF, 23.5% yield, 1 finding — open wafer on its bins"]
-  · W11 · SS133.5%−31.2  [aria="W11 · SS, 33.5% yield, 1 finding — open wafer on its bins"]
-  · W12 · TT278.3%+13.6  [aria="W12 · TT, 78.3% yield, 2 findings — open wafer on its bins"]
-  · W13 · FS343.9%−20.8  [aria="W13 · FS, 43.9% yield, 3 findings — open wafer on its bins"]
-  · W14 · TT687.8%+23.1  [aria="W14 · TT, 87.8% yield, 6 findings — open wafer on its bins"]
-  · W15 · SF49.8%−14.9  [aria="W15 · SF, 49.8% yield — open wafer on its bins"]
-  · W16 · FF178.3%+13.6  [aria="W16 · FF, 78.3% yield, 1 finding — open wafer on its bins"]
-  · W17 · TT88.2%+23.5  [aria="W17 · TT, 88.2% yield — open wafer on its bins"]
-  · W18 · SS138.9%−25.8  [aria="W18 · SS, 38.9% yield, 1 finding — open wafer on its bins"]
-  · W19 · TT287.3%+22.6  [aria="W19 · TT, 87.3% yield, 2 findings — open wafer on its bins"]
-  · W20 · FS260.6%−4.1  [aria="W20 · FS, 60.6% yield, 2 findings — open wafer on its bins"]
-  · W21 · SF160.2%−4.5  [aria="W21 · SF, 60.2% yield, 1 finding — open wafer on its bins"]
-  · W22 · FF64.7%0.0  [aria="W22 · FF, 64.7% yield — open wafer on its bins"]
-  · W23 · TT84.6%+19.9  [aria="W23 · TT, 84.6% yield — open wafer on its bins"]
-  · W24 · SS47.1%−17.6  [aria="W24 · SS, 47.1% yield — open wafer on its bins"]
-  · W25 · FS162.9%−1.8  [aria="W25 · FS, 62.9% yield, 1 finding — open wafer on its bins"]
-  · ▶Hard Bin Breakdown — % of dies (N=5,525)
-  · Hard  [radio, checked]
-  · Soft  [radio, unchecked]
-  · ▶Ring Yield
-  · Ring  [radio, checked]
-  · Quadrant  [radio, unchecked]
-  · ▶Test Values (6) — 25 wafers pooled · N=5,525
-  · ▶Functional Tests (8) — 25 wafers pooled · N=5,525
+  · ▸Groups of wafersSplit TT: yield higher; 6 moreImportance: High
+  · ▸Tests outside limitsioff_nA: 452 dies outside limits; 11 moreImportance: High
+  · ▸Patterns on the waferNear-full pattern; 1 moreImportance: High
+  · ▸Test sitesSite 3: io_loopback pass rate lowerImportance: Medium
+  · ›Wafer yieldLowest: W10 · FF 23.5%, W11 · SS 33.5%
+  · ›BinsBin 2: 22.8%, Bin 3: 11.0%
+  · ›RegionsLowest: Ring 4 (edge), 58.1%
+  · ›Parametric tests6 tests; lowest ioff_nA 91.8%
+  · ›Functional tests8 tests; lowest scan_chain 97.3%
+  · ›Lot detailsLot PVT-LOT-05 · 25 wafers
   · Log
       hint: Show the log panel
 
@@ -1659,34 +1673,70 @@ Controls:
   · ▸  [aria="Close the Summary panel"]
   · Summary report
   · Data tables
-  · ▶What stands out
-  · ●●●High impact Ring 4 (edge): hard bin 3 (Iddq) 3.5 points higher than the rest of the wafer — about 10 dies lost. Iddq is above its high limit on 12 dies, 11 of them in Ring 4 (edge)
+  · ▸Patterns on the waferRing 4 (edge): hard bin 3 (Iddq), 10 dies; 1 moreImportance: High
+  · ›BinsBin 3: 1.5%, Bin 2: 0.3%
+  · ›RegionsLowest: Ring 4 (edge), 96.3%
+  · ›Parametric tests3 tests; lowest Iddq 98.5%
+  · ›Functional tests5 tests; lowest scan_chain 99.1%
+  · ›Wafer details799 dies
+  · Log
+      hint: Show the log panel
+
+## One wafer loaded › Summary panel, categories open
+
+Controls:
+  · Open files ▾  [opens menu]
+      hint: Choose files, scan a folder, or reopen a recent file — or drop files anywhere
+  · Add files ▾  [opens menu]
+      hint: Append more files to the current view: choose files or scan a folder
+  · Setup ▾  [opens menu]
+      hint: Test and bin definitions, wafer splits, geometry, and analysis options
+  · Clear files
+      hint: Unload all files and return to the start screen
+  · Auto (system)▾  [aria="Colour theme", opens listbox]
+      hint: Colour theme (Auto follows your system)
+  · Preferences  [opens menu]
+      hint: Preferences
+  · Help  [opens menu]
+      hint: Help
+  · EDGE-LOT-01 · W01▾Setup date: <timestamp> · Test date: <timestamp> · Test mode: P · Part type: CHIP-A · Node: node-01 · Tester: Tester-1 · Program: EDGE_v2 · Program rev: 1.0 · Operator: alice · Test code: WS · Temperature: 25 · Wafer diameter: 300 mm · Die height: 8 mm · Die width: 10 mm · Wafer flat: Bottom · Wafer start date: <timestamp> · Handler type: PRB-200 · Handler: P-100 · Probe card type: PC-A · Probe card: C-1001 · Wafer finish date: <timestamp>  [aria="Wafer info: EDGE-LOT-01 · W01. Click to expand."]
+  · Summary
+  · Map
+      hint: The wafer map
+  · Insights
+      hint: Charts and statistics for this wafer
+  · Download PNG
+  · Zoom (drag to zoom region)
+  · Zoom in
+  · Zoom out
+  · Reset zoom (double-click)
+  · Pan (drag to move)
+  · Select (drag to select dies)
+  · Charts and tables for this wafer (or right-click)  [opens menu]
+  · Plot mode  [opens menu]
+  · Colour scheme  [opens menu]
+  · Overlays  [opens menu]
+  · Legend style  [opens menu]
+  · Orientation  [opens menu]
+  · Expand (E)
+  · Filter…
+      hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
+  · ▸  [aria="Close the Summary panel"]
+  · Summary report
+  · Data tables
+  · ▾Patterns on the waferRing 4 (edge): hard bin 3 (Iddq), 10 dies; 1 moreImportance: High
+  · Ring 4 (edge): hard bin 3 (Iddq), 10 dies 1.3% · Impact: High · Strength: Medium
       hint: Ring 4 (edge) has HBin 3 (Iddq) and SBin 30 (Iddq - High) (same dies) occurrence 3.5 percentage points higher than the rest of the map Click to show it on the map
-  · Hard bin 3 (Iddq)
-      hint: Ring 4 (edge) has HBin 3 (Iddq) and SBin 30 (Iddq - High) (same dies) occurrence 3.5 percentage points higher than the rest of the map Click to show it on the map
-  · Iddq
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: Ring 4 (edge): hard bin 3 (Iddq), 10 dies"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · Full report ▸
-  · ▶Findings (5)5 notable
-  · ●●○Notable 5
-  · Mean Iddq is 20.9% higher than the rest of the map
-      hint: Ring 4 (edge) mean Iddq is 20.9% higher than the rest of the map Click to show it on the map
-  · Hard bin 3 (Iddq) and soft bin 30 (Iddq - High) (same dies) occurrence 3.5 percentage points higher than the rest of the map
-      hint: Ring 4 (edge) has HBin 3 (Iddq) and SBin 30 (Iddq - High) (same dies) occurrence 3.5 percentage points higher than the rest of the map Click to show it on the map
-  · Limit fail rate for Iddq is 3.5 pp higher than the rest of the wafer
-      hint: Ring 4 (edge) limit fail rate for Iddq is 3.5 pp higher than the rest of the wafer Click to show it on the map
-  · Mean Fmax is 0.3% higher than the rest of the map
+  · Chart ▸  [aria="Chart: Ring 4 (edge): hard bin 3 (Iddq), 10 dies"]
+      hint: Show the chart of this here, beside the map
+  · ▸ 2 findings
+  · Ring 1 (core): fmax higher Impact: Low · Strength: Medium
       hint: Ring 1 (core) mean Fmax is 0.3% higher than the rest of the map Click to show it on the map
-  · ▶Hard Bin Breakdown — % of dies (N=799)
-  · Hard  [radio, checked]
-  · Soft  [radio, unchecked]
-  · ▶Ring Yield
-  · Ring  [radio, checked]
-  · Quadrant  [radio, unchecked]
-  · ▶Test Values (3) · N=799
-  · ▶Functional Tests (5) · N=799
+  · ›BinsBin 3: 1.5%, Bin 2: 0.3%
+  · ›RegionsLowest: Ring 4 (edge), 96.3%
+  · ›Parametric tests3 tests; lowest Iddq 98.5%
+  · ›Functional tests5 tests; lowest scan_chain 99.1%
+  · ›Wafer details799 dies
   · Log
       hint: Show the log panel
 
@@ -1718,34 +1768,19 @@ Controls:
   · ▸  [aria="Close the Summary panel"]
   · Summary report
   · Data tables
-  · ▶What stands out
-  · ●●●High impact Ring 4 (edge): hard bin 3 (Iddq) 3.5 points higher than the rest of the wafer — about 10 dies lost. Iddq is above its high limit on 12 dies, 11 of them in Ring 4 (edge)
+  · ▾Patterns on the waferRing 4 (edge): hard bin 3 (Iddq), 10 dies; 1 moreImportance: High
+  · Ring 4 (edge): hard bin 3 (Iddq), 10 dies 1.3% · Impact: High · Strength: Medium
       hint: Ring 4 (edge) has HBin 3 (Iddq) and SBin 30 (Iddq - High) (same dies) occurrence 3.5 percentage points higher than the rest of the map Click to show it on the map
-  · Hard bin 3 (Iddq)
-      hint: Ring 4 (edge) has HBin 3 (Iddq) and SBin 30 (Iddq - High) (same dies) occurrence 3.5 percentage points higher than the rest of the map Click to show it on the map
-  · Iddq
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: Ring 4 (edge): hard bin 3 (Iddq), 10 dies"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · Full report ▸
-  · ▶Findings (5)5 notable
-  · ●●○Notable 5
-  · Mean Iddq is 20.9% higher than the rest of the map
-      hint: Ring 4 (edge) mean Iddq is 20.9% higher than the rest of the map Click to show it on the map
-  · Hard bin 3 (Iddq) and soft bin 30 (Iddq - High) (same dies) occurrence 3.5 percentage points higher than the rest of the map
-      hint: Ring 4 (edge) has HBin 3 (Iddq) and SBin 30 (Iddq - High) (same dies) occurrence 3.5 percentage points higher than the rest of the map Click to show it on the map
-  · Limit fail rate for Iddq is 3.5 pp higher than the rest of the wafer
-      hint: Ring 4 (edge) limit fail rate for Iddq is 3.5 pp higher than the rest of the wafer Click to show it on the map
-  · Mean Fmax is 0.3% higher than the rest of the map
+  · Chart ▸  [aria="Chart: Ring 4 (edge): hard bin 3 (Iddq), 10 dies"]
+      hint: Show the chart of this here, beside the map
+  · ▸ 2 findings
+  · Ring 1 (core): fmax higher Impact: Low · Strength: Medium
       hint: Ring 1 (core) mean Fmax is 0.3% higher than the rest of the map Click to show it on the map
-  · ▶Hard Bin Breakdown — % of dies (N=799)
-  · Hard  [radio, checked]
-  · Soft  [radio, unchecked]
-  · ▶Ring Yield
-  · Ring  [radio, checked]
-  · Quadrant  [radio, unchecked]
-  · ▶Test Values (3) · N=799
-  · ▶Functional Tests (5) · N=799
+  · ›BinsBin 3: 1.5%, Bin 2: 0.3%
+  · ›RegionsLowest: Ring 4 (edge), 96.3%
+  · ›Parametric tests3 tests; lowest Iddq 98.5%
+  · ›Functional tests5 tests; lowest scan_chain 99.1%
+  · ›Wafer details799 dies
   · Overview
       hint: Yield, bins and what stands out
   · Distributions
@@ -1756,11 +1791,11 @@ Controls:
       hint: The same scope as tables, with CSV exports
   · My plots
       hint: Plots you have built and saved
-  · Auto (0)▾  [aria="Columns", opens menu]
+  · Auto▾  [aria="Columns", opens menu]
   · Expand   (×7)
   · Chart actions  [opens menu]   (×7)
   · Show on map
-      hint: Leave Insights and show this on the map, as its row in What stands out does
+      hint: Leave Insights and show this on the map, as its row in the Summary panel does   (×2)
   · Bin 1
   · Bin 2
   · Bin 3
@@ -1837,53 +1872,103 @@ Controls:
   · ▸  [aria="Close the Summary panel"]
   · Summary report
   · Data tables
-  · ▶What stands out
-  · ●●●High impact Edge-ring pattern on 7/8 wafers. Ring 4 (edge): pass rate 6.4 points below the rest of the wafer on 8/8 wafers; mostly hard bin 3 (Iddq) accounts for 4.3 of those points — about 155 dies lost. Iddq is above its high limit on 127 dies, 112 of them in Ring 4 (edge)
+  · ▸Tests outside limitsscan_chain: 98 dies fail; 2 moreImportance: Medium
+  · ▸Patterns on the waferRing 4 (edge): pass rate, 155 diesImportance: High
+  · ›Wafer yieldLowest: W08 90.2%, W04 91.0%
+  · ›BinsBin 2: 3.2%, Bin 3: 2.0%
+  · ›RegionsLowest: Ring 4 (edge), 90.8%
+  · ›Parametric tests3 tests; lowest Iddq 98.0%
+  · ›Functional tests5 tests; lowest scan_chain 98.5%
+  · ›Lot detailsLot EDGE-LOT-01 · 8 wafers
+  · Log
+      hint: Show the log panel
+
+## Lot with a spatial pattern › Summary panel, categories open
+
+Controls:
+  · Open files ▾  [opens menu]
+      hint: Choose files, scan a folder, or reopen a recent file — or drop files anywhere
+  · Add files ▾  [opens menu]
+      hint: Append more files to the current view: choose files or scan a folder
+  · Setup ▾  [opens menu]
+      hint: Test and bin definitions, wafer splits, geometry, and analysis options
+  · Clear files
+      hint: Unload all files and return to the start screen
+  · Auto (system)▾  [aria="Colour theme", opens listbox]
+      hint: Colour theme (Auto follows your system)
+  · Preferences  [opens menu]
+      hint: Preferences
+  · Help  [opens menu]
+      hint: Help
+  · 17 more fields
+  · Plot mode  [opens menu]
+  · Colour scheme  [opens menu]
+  · Overlays  [opens menu]
+  · Legend style  [opens menu]
+  · Orientation  [opens menu]
+  · Columns  [opens menu]
+  · 0  [aria="Select the same dies on every wafer: off (click to turn on)"]
+  · Download gallery PNG
+  · Summary
+  · Maps
+      hint: The wafer maps
+  · Insights
+      hint: Charts and statistics for this lot
+  · Filter…
+      hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
+  · 1 · Pass6,05894.8%
+      hint: Right-click: charts and tables for these dies
+  · 2 · Continuity2063.2%
+      hint: Right-click: charts and tables for these dies
+  · 3 · Iddq1272.0%
+      hint: Right-click: charts and tables for these dies
+  · 5 · Fmax1<0.1%
+      hint: Right-click: charts and tables for these dies
+  · W01▾  [aria="Wafer info for W01. Click to expand."]
+  · Open full view   (×8)
+  · Download PNG   (×8)
+  · Zoom (drag to zoom region)   (×8)
+  · Zoom in   (×8)
+  · Zoom out   (×8)
+  · Reset zoom (double-click)   (×8)
+  · Pan (drag to move)   (×8)
+  · Select (drag to select dies)   (×8)
+  · Charts and tables for this wafer (or right-click)  [opens menu]   (×8)
+  · W02▾  [aria="Wafer info for W02. Click to expand."]
+  · W03▾  [aria="Wafer info for W03. Click to expand."]
+  · W04▾  [aria="Wafer info for W04. Click to expand."]
+  · W05▾  [aria="Wafer info for W05. Click to expand."]
+  · W06▾  [aria="Wafer info for W06. Click to expand."]
+  · W07▾  [aria="Wafer info for W07. Click to expand."]
+  · W08▾  [aria="Wafer info for W08. Click to expand."]
+  · ▸  [aria="Close the Summary panel"]
+  · Summary report
+  · Data tables
+  · ▾Tests outside limitsscan_chain: 98 dies fail; 2 moreImportance: Medium
+  · scan_chain: 98 dies fail 1.5% · Impact: Medium
+      hint: Click to show this test on the map, with the dies it fails
+  · Chart ▸  [aria="Chart: scan_chain: 98 dies fail"]
+      hint: Show the chart of this here, beside the map
+  · io_loopback: 87 dies fail 1.4% · Impact: Medium
+      hint: Click to show this test on the map, with the dies it fails
+  · Chart ▸  [aria="Chart: io_loopback: 87 dies fail"]
+      hint: Show the chart of this here, beside the map
+  · bist_mem: 70 dies fail 1.1% · Impact: Medium
+      hint: Click to show this test on the map, with the dies it fails
+  · Chart ▸  [aria="Chart: bist_mem: 70 dies fail"]
+      hint: Show the chart of this here, beside the map
+  · ▾Patterns on the waferRing 4 (edge): pass rate, 155 diesImportance: High
+  · Ring 4 (edge): pass rate, 155 dies 2.4% · Impact: High
       hint: Ring 4 (edge) has HBin 1 (Pass) and SBin 10 (Pass) (same dies) occurrence 6.4 percentage points lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Edge-ring pattern
-      hint: Spatial pattern: edge-ring — seen on 7/8 wafers (88%) Click to show it on the map
-  · Hard bin 3 (Iddq)
-      hint: Ring 4 (edge) has HBin 3 (Iddq) and SBin 30 (Iddq - High) (same dies) occurrence 4.3 percentage points higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Iddq
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: Ring 4 (edge): pass rate, 155 dies"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · ●●○Moderatescan_chain: 98 dies fail1.5%
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: scan_chain: 98 dies fail"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · ●●○Moderateio_loopback: 87 dies fail1.4%
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: io_loopback: 87 dies fail"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · ●●○Moderatebist_mem: 70 dies fail1.1%
-      hint: Click to show this test on the map, with the dies it fails
-  · Full report ▸
-  · ▶Findings (14)1 unusual
-  · ●●●Unusual 1
-  · ●○○Minor 13
-  · Spatial pattern: edge-ring — seen on 7/8 wafers (88%)
-      hint: Spatial pattern: edge-ring — seen on 7/8 wafers (88%) Click to show it on the map
-  · ▸Show 10 supporting findings
-  · ▶Wafer Yield (90.2–98.7%) · median 95.4%
-  · Slot  [radio, checked]
-  · Yield  [radio, unchecked]
-  · W01598.2%+2.8  [aria="W01, 98.2% yield, 5 findings — open wafer on its bins"]
-  · W021496.0%+0.6  [aria="W02, 96.0% yield, 14 findings — open wafer on its bins"]
-  · W0393.1%−2.3  [aria="W03, 93.1% yield — open wafer on its bins"]
-  · W041091.0%−4.4  [aria="W04, 91.0% yield, 10 findings, 4 unusual — open wafer on its bins"]
-  · W05798.7%+3.3  [aria="W05, 98.7% yield, 7 findings, 3 unusual — open wafer on its bins"]
-  · W061396.0%+0.6  [aria="W06, 96.0% yield, 13 findings — open wafer on its bins"]
-  · W07194.9%−0.6  [aria="W07, 94.9% yield, 1 finding — open wafer on its bins"]
-  · W081090.2%−5.2  [aria="W08, 90.2% yield, 10 findings, 5 unusual — open wafer on its bins"]
-  · ▶Hard Bin Breakdown — % of dies (N=6,392)
-  · Hard  [radio, checked]
-  · Soft  [radio, unchecked]
-  · ▶Ring Yield
-  · Ring  [radio, checked]
-  · Quadrant  [radio, unchecked]
-  · ▶Test Values (3) — 8 wafers pooled · N=6,392
-  · ▶Functional Tests (5) — 8 wafers pooled · N=6,392
+  · Chart ▸  [aria="Chart: Ring 4 (edge): pass rate, 155 dies"]
+      hint: Show the chart of this here, beside the map
+  · ▸ 11 findings
+  · ›Wafer yieldLowest: W08 90.2%, W04 91.0%
+  · ›BinsBin 2: 3.2%, Bin 3: 2.0%
+  · ›RegionsLowest: Ring 4 (edge), 90.8%
+  · ›Parametric tests3 tests; lowest Iddq 98.0%
+  · ›Functional tests5 tests; lowest scan_chain 98.5%
+  · ›Lot detailsLot EDGE-LOT-01 · 8 wafers
   · Log
       hint: Show the log panel
 
@@ -1948,133 +2033,15 @@ Controls:
   · ▸  [aria="Close the Summary panel"]
   · Summary report
   · Data tables
-  · ▶What stands out
-  · ●●●High impact 23 tests differ by Temperature and Program rev. Largest: Iup_+0.2V is higher on Temperature 85 (Program rev 1.1 groups the same wafers) than on Temperature 25 (4 and 4 wafers): a shift of 3.7σ, each wafer one value (q < 0.001); next: Iup_+0.0V higher on Temperature 85 (3.6σ), Iup_-0.2V higher on Temperature 85 (3.5σ), and 20 more
-      hint: Click to show this test on the map, with the dies it fails
-  · Iup_+0.2V 3.7σ
-      hint: Click to show this test on the map, with the dies it fails
-  · Iup_+0.0V 3.6σ
-      hint: Click to show this test on the map, with the dies it fails
-  · Iup_-0.2V 3.5σ
-      hint: Click to show this test on the map, with the dies it fails
-  · Iup_-0.4V 3.3σ
-      hint: Click to show this test on the map, with the dies it fails
-  · Iup_-0.6V 3.2σ
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: Temperature and Program rev: 23 tests differ"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · ●●○ModerateIup_+2.0V: 36 dies outside limits2.0%
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: Iup_+2.0V: 36 dies outside limits"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · ●●○ModerateIdown_+2.0V: 30 dies outside limits1.7%
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: Idown_+2.0V: 30 dies outside limits"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · ●○○LowRings 1–2: Iup_+1.2V higher0.5σ
-      hint: Rings 1–2 mean Iup_+1.2V is 9.3% higher than the rest of the map — higher on 7/8 wafers, all wafers' data combined Click to show it on the map
-  · Full report ▸
-  · ▶Findings (43)43 unusual
-  · ●●●Unusual 43
-  · Quadrant NW has hard bin and soft bin 2 (Init fail) (same dies) occurrence 2.3 percentage points higher than the rest of the map — higher on 6/8 wafers, all wafers' data combined
-      hint: quadrant NW has HBin and SBin 2 (Init fail) (same dies) occurrence 2.3 percentage points higher than the rest of the map — higher on 6/8 wafers, all wafers' data combined Click to show it on the map
-  · Quadrant NW has init_check pass rate 1.5 percentage points lower than the rest of the map — lower on 5/8 wafers, all wafers' data combined
-      hint: quadrant NW has init_check pass rate 1.5 percentage points lower than the rest of the map — lower on 5/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Idown_-1.2V is 3.7% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Ring 2 mean Idown_-1.2V is 3.7% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Iup_+1.4V is 2.9% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Ring 2 mean Iup_+1.4V is 2.9% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Hard bin and soft bin 3 (No up-switch) (same dies) occurrence 2.2 percentage points higher than the rest of the map — higher on 7/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) has HBin and SBin 3 (No up-switch) (same dies) occurrence 2.2 percentage points higher than the rest of the map — higher on 7/8 wafers, all wafers' data combined Click to show it on the map
-  · Limit fail rate for Iup_+2.0V is 2.2 pp higher than the rest of the wafer — higher on 7/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) limit fail rate for Iup_+2.0V is 2.2 pp higher than the rest of the wafer — higher on 7/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Idown_-0.6V is 24.1% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Idown_-0.6V is 24.1% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Idown_-0.8V is 30.4% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Idown_-0.8V is 30.4% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Idown_-1.0V is 16.1% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Idown_-1.0V is 16.1% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Idown_-1.2V is 3.6% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Idown_-1.2V is 3.6% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ihigh_1e2cyc is 4.2% lower than the rest of the map — lower on 7/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Ihigh_1e2cyc is 4.2% lower than the rest of the map — lower on 7/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ihigh_1e3cyc is 7.8% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Ihigh_1e3cyc is 7.8% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ihigh_1e4cyc is 15.9% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Ihigh_1e4cyc is 15.9% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ihigh_1e5cyc is 46.5% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Ihigh_1e5cyc is 46.5% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ilow_1e1cyc is 7.9% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Ilow_1e1cyc is 7.9% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ilow_1e2cyc is 12.9% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Ilow_1e2cyc is 12.9% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ilow_1e3cyc is 14.7% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Ilow_1e3cyc is 14.7% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ilow_1e4cyc is 15.6% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Ilow_1e4cyc is 15.6% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ilow_1e5cyc is 16.0% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Ilow_1e5cyc is 16.0% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Iup_+0.4V is 7.7% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Iup_+0.4V is 7.7% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Iup_+0.6V is 25.9% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Iup_+0.6V is 25.9% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Iup_+0.8V is 37.5% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Iup_+0.8V is 37.5% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Iup_+1.0V is 25.5% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Iup_+1.0V is 25.5% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Iup_+1.2V is 9.7% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Ring 4 (edge) mean Iup_+1.2V is 9.7% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Idown_-0.8V is 43.6% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Idown_-0.8V is 43.6% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Idown_-1.0V is 19.1% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Idown_-1.0V is 19.1% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ihigh_1e3cyc is 7.5% higher than the rest of the map — higher on 7/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Ihigh_1e3cyc is 7.5% higher than the rest of the map — higher on 7/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ihigh_1e4cyc is 17.7% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Ihigh_1e4cyc is 17.7% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ihigh_1e5cyc is 76.5% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Ihigh_1e5cyc is 76.5% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ilow_1e1cyc is 7.8% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Ilow_1e1cyc is 7.8% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ilow_1e2cyc is 12.5% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Ilow_1e2cyc is 12.5% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ilow_1e3cyc is 14.1% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Ilow_1e3cyc is 14.1% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ilow_1e4cyc is 14.7% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Ilow_1e4cyc is 14.7% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Ilow_1e5cyc is 15.0% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Ilow_1e5cyc is 15.0% lower than the rest of the map — lower on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Iup_+0.6V is 38.6% higher than the rest of the map — higher on 7/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Iup_+0.6V is 38.6% higher than the rest of the map — higher on 7/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Iup_+0.8V is 57.3% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Iup_+0.8V is 57.3% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Iup_+1.0V is 32.5% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Iup_+1.0V is 32.5% higher than the rest of the map — higher on 8/8 wafers, all wafers' data combined Click to show it on the map
-  · Mean Iup_+1.2V is 9.3% higher than the rest of the map — higher on 7/8 wafers, all wafers' data combined
-      hint: Rings 1–2 mean Iup_+1.2V is 9.3% higher than the rest of the map — higher on 7/8 wafers, all wafers' data combined Click to show it on the map
-  · Hard bin and soft bin 3 (No up-switch) (same dies) occurrence 2.9 percentage points higher than the rest of the map — higher on 5/8 wafers, all wafers' data combined
-      hint: Sector N has HBin and SBin 3 (No up-switch) (same dies) occurrence 2.9 percentage points higher than the rest of the map — higher on 5/8 wafers, all wafers' data combined Click to show it on the map
-  · Limit fail rate for Iup_+2.0V is 2.9 pp higher than the rest of the wafer — higher on 5/8 wafers, all wafers' data combined
-      hint: Sector N limit fail rate for Iup_+2.0V is 2.9 pp higher than the rest of the wafer — higher on 5/8 wafers, all wafers' data combined Click to show it on the map
-  · ▶Wafer Yield (91.9–96.8%) · median 94.3%
-  · Slot  [radio, checked]
-  · Yield  [radio, unchecked]
-  · W011591.9%−2.5  [aria="W01, 91.9% yield, 15 findings, 13 unusual — open wafer on its bins"]
-  · W022292.8%−1.6  [aria="W02, 92.8% yield, 22 findings, 15 unusual — open wafer on its bins"]
-  · W031695.5%+1.1  [aria="W03, 95.5% yield, 16 findings, 13 unusual — open wafer on its bins"]
-  · W042295.5%+1.1  [aria="W04, 95.5% yield, 22 findings, 15 unusual — open wafer on its bins"]
-  · W051793.7%−0.7  [aria="W05, 93.7% yield, 17 findings, 14 unusual — open wafer on its bins"]
-  · W062794.6%+0.2  [aria="W06, 94.6% yield, 27 findings, 22 unusual — open wafer on its bins"]
-  · W071996.8%+2.5  [aria="W07, 96.8% yield, 19 findings, 17 unusual — open wafer on its bins"]
-  · W082294.1%−0.2  [aria="W08, 94.1% yield, 22 findings, 18 unusual — open wafer on its bins"]
-  · ▶Hard Bin Breakdown — % of dies (N=1,768)
-  · Hard  [radio, checked]
-  · Soft  [radio, unchecked]
-  · ▶Ring Yield
-  · Ring  [radio, checked]
-  · Quadrant  [radio, unchecked]
-  · ▶Test Values (54) — 8 wafers pooled · N=1,768
-  · ▶Functional Tests (4) — 8 wafers pooled · N=1,768
+  · ▸Groups of wafersTemperature and Program rev: 23 tests differ; largest Iup_+0.2V, higher on 85Importance: High
+  · ▸Tests outside limitsIup_+2.0V: 36 dies outside limits; 1 moreImportance: Medium
+  · ▸Patterns on the waferRings 1–2: Iup_+1.2V higherImportance: Medium
+  · ›Wafer yieldLowest: W01 91.9%, W02 92.8%
+  · ›BinsBin 3: 2.0%, Bin 2: 1.9%
+  · ›RegionsLowest: Ring 4 (edge), 92.9%
+  · ›Parametric tests3 tests; lowest Iup_+2.0V 98.0%
+  · ›Functional tests4 tests; lowest init_check 99.3%
+  · ›Lot detailsLot SWEEP-LOT-06 · 8 wafers
   · Log
       hint: Show the log panel
   · Close
@@ -2241,21 +2208,11 @@ Controls:
   · ▸  [aria="Close the Summary panel"]
   · Summary report
   · Data tables
-  · ▶What stands out
-  · Full report ▸
-  · ▶Wafer Yield (85.2–87.4%) · median 85.8%
-  · Slot  [radio, checked]
-  · Yield  [radio, unchecked]
-  · W01287.4%+1.6  [aria="W01, 87.4% yield, 2 findings — open wafer on its bins"]
-  · W02285.2%−0.6  [aria="W02, 85.2% yield, 2 findings, 1 unusual — open wafer on its bins"]
-  · W0385.8%0.0  [aria="W03, 85.8% yield — open wafer on its bins"]
-  · ▶Hard Bin Breakdown — % of dies (N=951)
-  · Hard  [radio, checked]
-  · Soft  [radio, unchecked]
-  · ▶Ring Yield
-  · Ring  [radio, checked]
-  · Quadrant  [radio, unchecked]
-  · ▶Test Values (2) — 3 wafers pooled · N=951
+  · ▸WafersW02: Center cluster patternImportance: Medium
+  · ›Wafer yieldLowest: W02 85.2%, W03 85.8%
+  · ›BinsBin 2: 13.9%
+  · ›RegionsLowest: Ring 1 (core), 77.8%
+  · ›Lot detailsLot RETEST-LOT-07 · 3 wafers
   · ▲ 3 new warningsLog
       hint: Show the log panel
 
@@ -2310,21 +2267,11 @@ Controls:
   · ▸  [aria="Close the Summary panel"]
   · Summary report
   · Data tables
-  · ▶What stands out
-  · Full report ▸
-  · ▶Wafer Yield (85.2–87.4%) · median 85.8%
-  · Slot  [radio, checked]
-  · Yield  [radio, unchecked]
-  · W01287.4%+1.6  [aria="W01, 87.4% yield, 2 findings — open wafer on its bins"]
-  · W02285.2%−0.6  [aria="W02, 85.2% yield, 2 findings, 1 unusual — open wafer on its bins"]
-  · W0385.8%0.0  [aria="W03, 85.8% yield — open wafer on its bins"]
-  · ▶Hard Bin Breakdown — % of dies (N=951)
-  · Hard  [radio, checked]
-  · Soft  [radio, unchecked]
-  · ▶Ring Yield
-  · Ring  [radio, checked]
-  · Quadrant  [radio, unchecked]
-  · ▶Test Values (2) — 3 wafers pooled · N=951
+  · ▸WafersW02: Center cluster patternImportance: Medium
+  · ›Wafer yieldLowest: W02 85.2%, W03 85.8%
+  · ›BinsBin 2: 13.9%
+  · ›RegionsLowest: Ring 1 (core), 77.8%
+  · ›Lot detailsLot RETEST-LOT-07 · 3 wafers
   · Log
       hint: Show the log panel
 
@@ -2381,30 +2328,11 @@ Controls:
   · ▸  [aria="Close the Summary panel"]
   · Summary report
   · Data tables
-  · ▶What stands out
-  · ●●●High impact Ring 4 (edge): hard bin 2 19.1 points higher than the rest of the wafer on 2/3 wafers — about 70 dies lost
-      hint: Ring 4 (edge) has HBin 2 occurrence 19.1 percentage points higher than the rest of the map — higher on 2/3 wafers, all wafers' data combined Click to show it on the map
-  · Hard bin 2
-      hint: Ring 4 (edge) has HBin 2 occurrence 19.1 percentage points higher than the rest of the map — higher on 2/3 wafers, all wafers' data combined Click to show it on the map
-  · Chart  [aria="Chart: Ring 4 (edge): hard bin 2, 70 dies"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · Full report ▸
-  · ▶Findings (1)1 unusual
-  · ●●●Unusual 1
-  · Hard bin 2 occurrence 19.1 percentage points higher than the rest of the map — higher on 2/3 wafers, all wafers' data combined
-      hint: Ring 4 (edge) has HBin 2 occurrence 19.1 percentage points higher than the rest of the map — higher on 2/3 wafers, all wafers' data combined Click to show it on the map
-  · ▶Wafer Yield (35.5–95.0%) · median 82.8%
-  · Slot  [radio, checked]
-  · Yield  [radio, unchecked]
-  · W0195.0%+12.2  [aria="W01, 95.0% yield — open wafer on its bins"]
-  · W0282.8%0.0  [aria="W02, 82.8% yield — open wafer on its bins"]
-  · W03635.5%−47.3  [aria="W03, 35.5% yield, 6 findings — open wafer on its bins"]
-  · ▶Hard Bin Breakdown — % of dies (N=1,428)
-  · Hard  [radio, checked]
-  · Soft  [radio, unchecked]
-  · ▶Ring Yield
-  · Ring  [radio, checked]
-  · Quadrant  [radio, unchecked]
+  · ▸Patterns on the waferRing 4 (edge): hard bin 2, 70 diesImportance: High
+  · ›Wafer yieldLowest: W03 35.5%, W02 82.8%
+  · ›BinsBin 2: 24.1%, Bin 3: 4.8%
+  · ›RegionsLowest: Ring 4 (edge), 59.7%
+  · ›Lot detailsLot MPW-LOT-08 · 3 wafers
   · Log
       hint: Show the log panel
 
@@ -2476,62 +2404,13 @@ Controls:
   · ▸  [aria="Close the Summary panel"]
   · Summary report
   · Data tables
-  · ▶What stands out
-  · ●●●High impact Ring 4 (edge): pass rate 41.8 points below the rest of the wafer on 2/3 wafers; mostly hard bin 2 accounts for 32.0 of those points, hard bin 3 for 9.8 — about 64 dies lost. vth_mV is above its high limit on 40 dies, 27 of them in Ring 4 (edge). leakage_nA is outside its limits (1 low, 37 high) on 38 dies, 21 of them in Ring 4 (edge). Ring 4 (edge) mean leakage_nA is 21.9% higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined. Ring 4 (edge) mean vth_mV is 9.1% higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined
-      hint: Ring 4 (edge) has HBin and SBin 1 (same dies) occurrence 41.8 percentage points lower than the rest of the map — lower on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · Hard bin 2
-      hint: Ring 4 (edge) has HBin and SBin 2 (same dies) occurrence 32.0 percentage points higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · Hard bin 3
-      hint: Ring 4 (edge) has HBin and SBin 3 (same dies) occurrence 9.8 percentage points higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · vth_mV
-      hint: Click to show this test on the map, with the dies it fails
-  · leakage_nA
-      hint: Click to show this test on the map, with the dies it fails
-  · freq_MHz
-      hint: Click to show this test on the map, with the dies it fails
-  · scan_chain
-      hint: Click to show this test on the map, with the dies it fails
-  · Chart  [aria="Chart: Ring 4 (edge): pass rate, 64 dies"]
-      hint: Open Insights at the chart of this, under Worth a look
-  · Full report ▸
-  · ▶Findings (15)15 unusual
-  · ●●●Unusual 15
-  · Spatial pattern: edge-ring — seen on 2/3 wafers (67%)
-      hint: Spatial pattern: edge-ring — seen on 2/3 wafers (67%) Click to show it on the map
-  · Hard bin and soft bin 2 (same dies) occurrence 32.0 percentage points higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined
-      hint: Ring 4 (edge) has HBin and SBin 2 (same dies) occurrence 32.0 percentage points higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · Hard bin and soft bin 3 (same dies) occurrence 9.8 percentage points higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined
-      hint: Ring 4 (edge) has HBin and SBin 3 (same dies) occurrence 9.8 percentage points higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · Scan_chain pass rate 5.2 percentage points lower than the rest of the map — lower on 2/2 wafers with positions, 1 without, all wafers' data combined
-      hint: Ring 4 (edge) has scan_chain pass rate 5.2 percentage points lower than the rest of the map — lower on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · Limit fail rate for freq_MHz is 16.3 pp higher than the rest of the wafer — higher on 2/2 wafers with positions, 1 without, all wafers' data combined
-      hint: Ring 4 (edge) limit fail rate for freq_MHz is 16.3 pp higher than the rest of the wafer — higher on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · Limit fail rate for leakage_nA is 13.7 pp higher than the rest of the wafer — higher on 2/2 wafers with positions, 1 without, all wafers' data combined
-      hint: Ring 4 (edge) limit fail rate for leakage_nA is 13.7 pp higher than the rest of the wafer — higher on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · Limit fail rate for vth_mV is 17.6 pp higher than the rest of the wafer — higher on 2/2 wafers with positions, 1 without, all wafers' data combined
-      hint: Ring 4 (edge) limit fail rate for vth_mV is 17.6 pp higher than the rest of the wafer — higher on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · Mean freq_MHz is 3.0% higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined
-      hint: Ring 4 (edge) mean freq_MHz is 3.0% higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · Mean leakage_nA is 21.9% higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined
-      hint: Ring 4 (edge) mean leakage_nA is 21.9% higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · Mean vth_mV is 9.1% higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined
-      hint: Ring 4 (edge) mean vth_mV is 9.1% higher than the rest of the map — higher on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · Yield is 41.8 percentage points lower than the rest of the map — lower on 2/2 wafers with positions, 1 without, all wafers' data combined
-      hint: Ring 4 (edge) yield is 41.8 percentage points lower than the rest of the map — lower on 2/2 wafers with positions, 1 without, all wafers' data combined Click to show it on the map
-  · ▶Wafer Yield (82.4–86.4%) · median 84.6%
-  · Slot  [radio, checked]
-  · Yield  [radio, unchecked]
-  · W011482.4%−2.3  [aria="W01, 82.4% yield, 14 findings, 1 unusual — open wafer on its bins"]
-  · W021284.6%0.0  [aria="W02, 84.6% yield, 12 findings, 1 unusual — open wafer on its bins"]
-  · W0386.4%+1.8  [aria="W03, 86.4% yield — open wafer on its bins"]
-  · ▶Hard Bin Breakdown — % of dies (N=663)
-  · Hard  [radio, checked]
-  · Soft  [radio, unchecked]
-  · ▶Ring Yield
-  · Ring  [radio, checked]
-  · Quadrant  [radio, unchecked]
-  · ▶Test Values (3) — 3 wafers pooled · N=663
-  · ▶Functional Tests (1) — 3 wafers pooled · N=663
+  · ▸Patterns on the waferRing 4 (edge): pass rate, 64 diesImportance: High
+  · ›Wafer yieldLowest: W01 82.4%, W02 84.6%
+  · ›BinsBin 2: 12.4%, Bin 3: 3.2%
+  · ›RegionsLowest: Ring 4 (edge), 58.2%
+  · ›Parametric tests3 tests; lowest vth_mV 94.0%
+  · ›Functional tests1 test; lowest scan_chain 97.7%
+  · ›Lot detailsLot COORDLESS-LOT-01 · 3 wafers
   · Log
       hint: Show the log panel
 

@@ -270,6 +270,9 @@ export interface Platform {
   /** Reads a text file by absolute path — used to fetch the content of a
    *  CLI-supplied `--tests`/`--splits` file. Tauri only; never called on web. */
   readTextFile(path: string): Promise<string>;
+  /** Which of `paths` no longer name a file (moved, renamed, deleted, a drive not mounted). Desktop asks the
+   *  `missing_paths` command; on web it is always empty, since a web file is held in memory, not reopened by path. */
+  missingPaths(paths: string[]): Promise<string[]>;
   /** Current file-type association status for each of ASSOCIABLE_EXTENSIONS
    *  (see file_associations.rs) — reflects the real OS state (registry on
    *  Windows, mimeapps.list on Linux), not just what the user last clicked.
@@ -585,28 +588,21 @@ function makeTauriPlatform(): Platform {
     },
 
     async getSampleFile() {
-      const { resolveResource } = await import('@tauri-apps/api/path');
-      // Bundled via tauri.conf.json's bundle.resources — a real OS path, so
-      // this reuses the exact same native parse commands (path-based, with
-      // transparent .gz decompression in read_bytes) as any other open.
-      // MUST match tauri.conf.json's resources map exactly: bundle.resources
-      // must be the { "src": "target" } object form here, not a bare string
-      // array — a source path containing "../" (the file lives outside
-      // src-tauri) gets its ".." segments rewritten to a literal "_up_" in
-      // the resource tree under the array form, so resolveResource('sample-
-      // lot.stdf.gz') would 404 (ENOENT) against the real registered key,
-      // "_up_/sample_data/sample-lot.zip". The object form pins the
-      // target name explicitly instead of relying on that rewrite.
+      const invoke = await getInvoke();
+      // Bundled via tauri.conf.json's bundle.resources — a real OS path, so this reuses the exact same native commands
+      // (path-based zip extraction, then the parsers) as any other open. The resources map must stay the
+      // { "src": "target" } object form: under a bare string array a source path containing "../" (the file lives
+      // outside src-tauri) is renamed `_up_/sample_data/…` and this name would not be found. bundled_resource looks
+      // beside the executable first, so a build without a bundle uses its own copy, not an installed package's.
       // The lot's five probe sessions, one STDF each, in one zip (one MIR per file, the spec).
-      const path = await resolveResource('sample-lot.zip');
+      const path = await invoke<string>('bundled_resource', { name: 'sample-lot.zip' });
       return { name: 'PVT-LOT-05.zip', bytes: new Uint8Array(0), path };
     },
 
     async getSampleSplitsCsv() {
       try {
-        const { resolveResource } = await import('@tauri-apps/api/path');
         const invoke = await getInvoke();
-        const path = await resolveResource('sample-lot-splits.csv');
+        const path = await invoke<string>('bundled_resource', { name: 'sample-lot-splits.csv' });
         return await invoke<string>('read_text_file', { path });
       } catch {
         return null;
@@ -621,6 +617,12 @@ function makeTauriPlatform(): Platform {
     async respawnNewInstance(args) {
       const invoke = await getInvoke();
       await invoke('respawn_new_instance', { args });
+    },
+
+    async missingPaths(paths) {
+      if (paths.length === 0) return [];
+      const invoke = await getInvoke();
+      return invoke<string[]>('missing_paths', { paths });
     },
 
     async readTextFile(path) {
@@ -827,7 +829,7 @@ function callWorker(
  * getSampleFile's `sample-lot.zip`): the error was real, but harmless
  * only by accident, because the Rust parser's own maybe_decompress silently
  * absorbed the already-decompressed bytes downstream. Web-only — Tauri
- * reads the file straight off disk (resolveResource), no HTTP transport
+ * reads the file straight off disk (bundled_resource), no HTTP transport
  * layer involved, so it never hits this.
  */
 async function decompressGzip(bytes: Uint8Array): Promise<Uint8Array> {
@@ -1286,6 +1288,7 @@ function makeWebPlatform(): Platform {
     async getStartupFiles() { return null; },
     async respawnNewInstance() {},
     async readTextFile() { throw new Error('readTextFile is not supported on web'); },
+    async missingPaths() { return []; },
     // No concept of "the OS's default app for a file type" in a browser —
     // never called on web (the Help menu row is Tauri-only, see main.ts).
     async checkLatestRelease() { throw new Error('The update check is not used on web — the service worker offers updates'); },

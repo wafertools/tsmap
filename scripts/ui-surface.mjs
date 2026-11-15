@@ -116,6 +116,20 @@ async function sampleInsights(page) {
   await press(page, 'Insights');
 }
 
+/**
+ * Open every category of the Summary panel. Categories start closed, so the rows inside
+ * them (items, their findings and tests) are only on the page once opened. Throws when the panel has no category.
+ */
+async function openCategories(page) {
+  const n = await page.evaluate(() => {
+    const heads = [...document.querySelectorAll('[data-wmap-category] > button[aria-expanded="false"]')];
+    for (const h of heads) h.click();
+    return document.querySelectorAll('[data-wmap-category]').length;
+  });
+  if (!n) throw new Error('no Summary panel category');
+  await page.waitForTimeout(600);
+}
+
 // `menus`: true walks every menu the scene's toolbar offers (the default); an array
 // names the ones worth recording; false skips them. The big loaded-lot scene records
 // them all once, so later scenes only record the menus their own data changes.
@@ -140,6 +154,7 @@ const SCENES = [
       await page.getByRole('button', { name: 'Load sample data' }).click();
       await waitLoaded(page);
     },
+    views: [{ name: 'Summary panel, categories open', setup: openCategories, menus: false }],
   },
   {
     // Everything inside the Insights tab: each sub-tab's chart controls, the test
@@ -179,7 +194,7 @@ const SCENES = [
     name: 'One wafer loaded',
     menus: false,
     setup: (page) => openFile(page, 'EDGE-LOT-01_W01.stdf'),
-    views: [{ name: 'Insights', setup: (p) => press(p, 'Insights') }],
+    views: [{ name: 'Summary panel, categories open', setup: openCategories, menus: false }, { name: 'Insights', setup: (p) => press(p, 'Insights') }],
   },
   {
     // A lot whose top item is a spatial pattern: its Summary panel row carries the pattern, bin and test buttons, which the
@@ -187,6 +202,7 @@ const SCENES = [
     name: 'Lot with a spatial pattern',
     menus: false,
     setup: (page) => openFile(page, 'EDGE-LOT-01.zip'),
+    views: [{ name: 'Summary panel, categories open', setup: openCategories, menus: false }],
   },
   {
     // A lot with 77 tests and derived-test definitions to load: the selector's own controls.

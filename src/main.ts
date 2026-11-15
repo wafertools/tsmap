@@ -3,7 +3,7 @@ declare const __BUILD_DATE__: string;
 
 import { keepTests } from './columns';
 import { buildWaferMap, isYieldEligibleDie } from '@wafertools/wafermap';
-import type { WaferMapResult, BinDef } from '@wafertools/wafermap';
+import type { WaferMapResult, BinDef, BinColors } from '@wafertools/wafermap';
 import type { WaferViewOptions } from '@wafertools/wafermap/render';
 import { renderWaferMap, renderWaferGallery, collectWarnings, severityOf, openWaferMapGuide, WMAP_VERSION, WMAP_BUILD_TIME } from '@wafertools/wafermap/render';
 import { analyzeWaferMap, analyzeWaferLotAsync, setReportOpener } from '@wafertools/wafermap/stats';
@@ -26,7 +26,7 @@ import { makeMenuSelect } from './menuSelect';
 import { openModal } from './modal';
 import { showSplitsModal } from './splitsUI';
 import { getEdgeExclusionMm, getWaferDiameterMm, normalizeWaferGeometry, resolveCliGeometry, setWaferGeometry } from './waferGeometry';
-import { parseBinDefsFile, applyBinDefOverrides } from './binDefs';
+import { parseBinDefsFile, applyBinDefOverrides, parseHexColor } from './binDefs';
 import { buildBinRows, mixedPassBins, effectivePass, countYield, applyPassEntries } from './binEditor';
 import { showBinEditor } from './binEditorUI';
 import { binCounts } from './columns';
@@ -321,7 +321,7 @@ let cachedLotStats: NonNullable<Awaited<ReturnType<typeof buildLotStatsSummary>>
 // The wmap controller for the map currently rendered into the main `container`
 // (full-window map/gallery view). Destroyed before the container is cleared so
 // wmap's observers/listeners are disconnected deterministically. The modal drilldown owns its own controller separately.
-let mainViewController: { destroy(): void; openUserGuide(): void } | null = null;
+let mainViewController: { destroy(): void; openUserGuide(): void; getBinColors(): BinColors } | null = null;
 /**
  * Resolver for the in-flight "gallery has settled" wait, or null when nothing is
  * waiting — see the progressive mount in `renderWaferView`.
@@ -1553,8 +1553,10 @@ function showEmptyState() {
 function buildRecentRows(onOpen: () => void, onRemove: () => void): HTMLElement {
   const list = document.createElement('div');
   list.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+  const entries = getRecentFiles();
+  const openButtons: HTMLButtonElement[] = [];
 
-  for (const entry of getRecentFiles()) {
+  for (const entry of entries) {
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:center;gap:4px;';
 
@@ -1572,9 +1574,12 @@ function buildRecentRows(onOpen: () => void, onRemove: () => void): HTMLElement 
     // startup over the static toolbar, so this needs the themed tooltip
     // wired explicitly (a plain `title` here leaves ghost rendering
     // artifacts on WebKitGTK when the row is removed while it's showing).
-    attachTooltip(rowOpenBtn, entry.paths.join('\n'));
+    attachTooltip(rowOpenBtn, () => (rowOpenBtn.dataset.missing
+      ? `Not found: ${rowOpenBtn.dataset.missing}\nMoved, renamed or deleted, or its drive is not mounted. × removes it from the list.`
+      : entry.paths.join('\n')));
+    openButtons.push(rowOpenBtn);
     rowOpenBtn.addEventListener('click', () => {
-      if (busy) return;
+      if (busy || rowOpenBtn.getAttribute('aria-disabled') === 'true') return;
       const files: FileHandle[] = entry.paths.map(p => ({ name: basename(p), bytes: new Uint8Array(0), path: p }));
       onOpen();
       handleFiles(files, false);
@@ -1595,6 +1600,23 @@ function buildRecentRows(onOpen: () => void, onRemove: () => void): HTMLElement 
     row.append(rowOpenBtn, removeBtn);
     list.appendChild(row);
   }
+
+  // Checked each time the list is drawn, not once at startup: a file can be moved or deleted while tsmap runs. An
+  // entry whose files are gone stays (a drive may come back) but is greyed and cannot be opened; the load would stop on
+  // it anyway (runLoad checks first), and greying says so before the click.
+  void platform.missingPaths(entries.flatMap(e => e.paths)).then(missing => {
+    if (missing.length === 0) return;
+    const gone = new Set(missing);
+    entries.forEach((entry, i) => {
+      const lost = entry.paths.filter(p => gone.has(p));
+      if (lost.length === 0) return;
+      const btn = openButtons[i];
+      btn.setAttribute('aria-disabled', 'true');
+      btn.dataset.missing = lost.join('\n');
+      const timeLine = btn.lastElementChild as HTMLElement | null;
+      if (timeLine) timeLine.textContent = lost.length === entry.paths.length ? 'Not found' : `${lost.length} of ${entry.paths.length} files not found`;
+    });
+  }, () => { /* the check is advisory: runLoad checks again before reading anything */ });
   return list;
 }
 
@@ -2191,7 +2213,7 @@ function openPickMenu(anchor: HTMLElement, isAppend: boolean) {
   closePickMenu = openAnchoredMenu(
     anchor,
     {
-      stack: true, minWidth: '300px', maxWidth: '420px',
+      stack: true, minWidth: '300px', maxWidth: '420px', menu: { label: isAppend ? 'Add files' : 'Open files' },
       onClose: () => { closePickMenu = null; anchor.setAttribute('aria-expanded', 'false'); },
     },
     (popup, close) => {
@@ -2987,6 +3009,11 @@ async function openBinDefinitionsDialog(): Promise<void> {
       const saved = await platform.saveTextFile(csv, 'bin-definitions.csv', 'definitions', 'Save bin definitions to a file');
       if (saved) addRecentDefinition({ kind: 'bins', name: saved.name, path: saved.path, content: csv });
     },
+    colourNow: (type, bin) => {
+      const colours = mainViewController?.getBinColors();
+      const c = colours?.[type].get(bin);
+      return c ? parseHexColor(c) : undefined;
+    },
     onApply: result => {
       session.hbinDefs = result.hbinDefs;
       session.sbinDefs = result.sbinDefs;
@@ -3037,7 +3064,7 @@ function openPreferencesMenu(anchor: HTMLElement) {
   anchor.setAttribute('aria-expanded', 'true');
   closePreferencesMenu = openAnchoredMenu(
     anchor,
-    { stack: true, onClose: () => { closePreferencesMenu = null; anchor.setAttribute('aria-expanded', 'false'); } },
+    { stack: true, menu: { label: 'Preferences' }, onClose: () => { closePreferencesMenu = null; anchor.setAttribute('aria-expanded', 'false'); } },
     (popup, close) => {
       popup.appendChild(makeMenuRow(close, {
         label: 'Export or import settings…',
@@ -3131,7 +3158,7 @@ function openHelpMenu(anchor: HTMLElement) {
   anchor.setAttribute('aria-expanded', 'true');
   closeHelpMenu = openAnchoredMenu(
     anchor,
-    { stack: true, onClose: () => { closeHelpMenu = null; anchor.setAttribute('aria-expanded', 'false'); } },
+    { stack: true, menu: { label: 'Help' }, onClose: () => { closeHelpMenu = null; anchor.setAttribute('aria-expanded', 'false'); } },
     (popup, close) => {
       popup.appendChild(makeMenuRow(close, {
         label: 'User guide',
@@ -3290,7 +3317,7 @@ function openLotMenu(anchor: HTMLElement) {
   closeLotMenu = openAnchoredMenu(
     anchor,
     {
-      stack: true, minWidth: '220px',
+      stack: true, minWidth: '220px', menu: { label: 'Setup' },
       onClose: () => { closeLotMenu = null; anchor.setAttribute('aria-expanded', 'false'); },
     },
     (popup, close) => {

@@ -178,7 +178,7 @@ topics go in the same comment:
     <!-- covers: Setup ▾; Setup ▾ › Tests…; tsmap guide › Test selector (STDF and ATDF) -->
 
 A name matches a control's or topic's whole id: a menu or dialog item is written with its parent
-(`Splits… › Done`), and `*` is a wildcard. A name that matches nothing is an error, so a renamed
+(`Splits… › Apply*`), and `*` is a wildcard. A name that matches nothing is an error, so a renamed
 control or heading cannot leave a stale claim behind. The build removes these comments from the
 published decks.
 

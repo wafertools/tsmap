@@ -64,6 +64,7 @@ function harness(over: { platform?: Record<string, unknown>; ui?: Partial<Harnes
   const remembered: string[][] = [];
   const platform = {
     expandArchives: vi.fn(async (f: FileHandle[]) => f),
+    missingPaths: vi.fn(async () => [] as string[]),
     csvHeaders: vi.fn(async () => headers),
     jsonHeaders: vi.fn(async () => headers),
     parquetHeaders: vi.fn(async () => headers),
@@ -142,6 +143,34 @@ describe('runLoad', () => {
     expect(h.ui.mapping).not.toHaveBeenCalled();
     expect(h.scan).not.toHaveBeenCalled();
     expect(h.cleared.view).toBe(0);
+  });
+
+  it('stops when an archive cannot be opened, naming it, and parses nothing', async () => {
+    const h = harness({ platform: { expandArchives: vi.fn(async () => { throw new Error('No such file or directory (os error 2)'); }) } });
+    await runLoad([file('LOT-A.zip')], false, false, h.deps);
+    expect(h.ended).toEqual(['Error: could not open LOT-A.zip']);
+    expect(errors(h)).toEqual(['Could not open LOT-A.zip: No such file or directory (os error 2)']);
+    for (const parse of ['parseCsv', 'parseStdf', 'parseStdfFiltered']) expect(h.platform[parse]).not.toHaveBeenCalled();
+    expect(h.rendered).toEqual([]);
+  });
+
+  it('stops before reading anything when a file is no longer where it was', async () => {
+    const h = harness({ platform: { missingPaths: vi.fn(async () => ['/data/SWEEP-LOT-06.stdf']) } });
+    await runLoad([file('SWEEP-LOT-06.stdf')], false, false, h.deps);
+    expect(h.ended).toEqual(['Error: SWEEP-LOT-06.stdf not found']);
+    expect(errors(h)).toEqual(['SWEEP-LOT-06.stdf is no longer at /data/SWEEP-LOT-06.stdf: it was moved, renamed or deleted, or its drive is not mounted. Nothing was loaded.']);
+    expect(h.platform.expandArchives).not.toHaveBeenCalled();
+    expect(h.scan).not.toHaveBeenCalled();
+    for (const parse of ['parseStdf', 'parseStdfFiltered']) expect(h.platform[parse]).not.toHaveBeenCalled();
+    expect(h.cleared.view).toBe(0);
+  });
+
+  it('loads none of a lot when some of its files are gone', async () => {
+    const h = harness({ platform: { missingPaths: vi.fn(async () => ['/data/b.stdf']) } });
+    await runLoad([file('a.stdf'), file('b.stdf')], false, false, h.deps);
+    expect(h.ended).toEqual(['Error: b.stdf not found']);
+    expect(h.platform.parseStdf).not.toHaveBeenCalled();
+    expect(h.rendered).toEqual([]);
   });
 
   it('stops at once when archive extraction leaves nothing', async () => {

@@ -613,7 +613,7 @@ export const CAPTURES = [
   {
     file: 'tutorial-yield-sorted',
     group: 'tutorial',
-    description: 'Lot gallery with the Wafer Yield list sorted by yield — worst wafers first',
+    description: 'Lot gallery with the panel\'s Wafer yield table — lowest wafers first',
     viewport: { width: 1440, height: 900 },
     setup: [
       ['loadFile', SD('PVT-LOT-05.zip')],
@@ -623,13 +623,8 @@ export const CAPTURES = [
       ['loadSplitsFile', SD('PVT-LOT-05_splits.csv')],
       ['closeSplitsDialog'],
       ['wait', 600],
-      // The Slot/Yield toggle is wmap's makeSegmented: a role="radiogroup" of
-      // <label>-wrapped radios with a RANDOM `name`, no class and no id. The
-      // radio `value` is the only stable handle, and the group is identified by
-      // the sibling option it contains rather than by position among the
-      // panel's other segmented controls. The label is clicked, not the input —
-      // the input is opacity:0/0×0 and not actionable.
-      ['click', '[role="radiogroup"]:has(input[value="slot"]) label:has(input[value="yield"])'],
+      // The panel's Wafer yield row opens the table of every wafer, lowest yield first.
+      ['click', '[data-wmap-reference="ref:wafers"]'],
       ['wait', 500],
     ],
   },
