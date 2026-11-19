@@ -4,8 +4,8 @@
 //
 // Checks:
 //   1. Every file tauri.conf.json bundles exists, and every name the app asks bundled_resource for is bundled.
-//   2. Load sample data in the built web app (dist/): the gallery appears with the lot's 25 wafers, named after the
-//      zip, and the log holds no warning or error.
+//   2. Load sample data in the built web app (dist/), each lot in turn: the gallery appears with the lot's 25 wafers,
+//      named after the zip, and the log holds no warning or error.
 //   3. A lesson's zip link (?dataUrl=…&dataFormat=zip): one lot of 8 wafers, no wafer labels step, no warning or error.
 //
 // The desktop app (Rust zip extraction, Tauri resource lookup) cannot be driven from here, so its check is printed as
@@ -29,7 +29,9 @@ for (const src of Object.keys(resources)) {
 }
 const bundledNames = new Set(Object.values(resources));
 const platformSrc = readFileSync(join(ROOT, 'src', 'platform.ts'), 'utf8');
-for (const [, name] of platformSrc.matchAll(/'bundled_resource',\s*\{\s*name:\s*'([^']+)'/g)) {
+// The names asked for literally, and the sample lots' table (SAMPLE_LOTS: resource, splitsResource).
+const asked = [...platformSrc.matchAll(/'bundled_resource',\s*\{\s*name:\s*'([^']+)'/g), ...platformSrc.matchAll(/\b(?:resource|splitsResource):\s*'([^']+)'/g)];
+for (const [, name] of asked) {
   if (!bundledNames.has(name)) fail(`src/platform.ts asks for the resource ${name}, which tauri.conf.json does not bundle`);
 }
 
@@ -44,14 +46,17 @@ if (!existsSync(join(DIST, 'index.html'))) {
   const cards = (page) => page.$$eval('.wmap-gallery-card', (els) => els.length);
   try {
     const { page } = await newCapturePage(browser);
-    await page.goto(`${origin}/`);
-    await page.getByRole('button', { name: 'Load sample data' }).click();
-    await page.waitForSelector('.wmap-gallery-card', { timeout: 180_000 }).catch(() => {});
-    const n = await cards(page);
-    const title = await page.textContent('#file-label').catch(() => '');
-    if (n !== 25) fail(`Load sample data: ${n} wafer cards, expected 25`);
-    if (!/PVT-LOT-05\.zip/.test(title ?? '')) fail(`Load sample data: the load is named "${title}", expected PVT-LOT-05.zip`);
-    for (const line of await logProblems(page)) fail(`Load sample data logged: ${line}`);
+    for (const [row, zip] of [['Process corner lot', 'PVT-LOT-05.zip'], ['Production lot', 'PROD-LOT-12.zip']]) {
+      await page.goto(`${origin}/`);
+      await page.getByRole('button', { name: 'Load sample data' }).click();
+      await page.getByRole('menuitem', { name: new RegExp(`^${row}`) }).click();
+      await page.waitForSelector('.wmap-gallery-card', { timeout: 180_000 }).catch(() => {});
+      const n = await cards(page);
+      const title = await page.textContent('#file-label').catch(() => '');
+      if (n !== 25) fail(`Load sample data, ${row}: ${n} wafer cards, expected 25`);
+      if (!title?.includes(zip)) fail(`Load sample data, ${row}: the load is named "${title}", expected ${zip}`);
+      for (const line of await logProblems(page)) fail(`Load sample data, ${row}, logged: ${line}`);
+    }
 
     await page.goto(`${origin}/?dataUrl=${encodeURIComponent(`${origin}/docs-samples/tsmap-edge-ring-lot.zip`)}&dataFormat=zip`);
     await page.waitForSelector('.wmap-gallery-card, #tsmap-rename-overlay', { timeout: 180_000 }).catch(() => {});

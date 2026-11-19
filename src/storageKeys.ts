@@ -132,6 +132,12 @@ export const STORED_ITEMS: readonly StoredItem[] = [
     scope: 'both',
   },
   {
+    key: 'tsmap:report-configs',
+    label: 'Report configurations',
+    description: 'The contents of your reports (which sections and charts, in which order, and their titles), by name, for every lot.',
+    scope: 'both',
+  },
+  {
     key: 'tsmap:saved-filters',
     label: 'Saved filters',
     description: 'Filters saved by name in the Filter window, kept for every lot and restart; Export… writes them as a file.',

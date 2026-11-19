@@ -33,7 +33,7 @@ maps, 2652 dies total.
 ## 4. Look at a wafer
 
 Hover the first wafer's card to reveal its toolbar, then open the "Plot
-mode" dropdown. It lists Hard Bin, Soft Bin, and Test Value — a real,
+mode" dropdown. It lists Hard bin, Soft bin, and Test value — a real,
 live-populated menu, not a static mockup.
 
 ## 5. Bring in the process-corner splits
@@ -60,7 +60,7 @@ closer to the lower spec limit than any other corner's.
 In the boxplot, click the SS group's box — it drills in place to show that
 corner's three individual wafers. Click again on the same spot (now showing
 one specific wafer) and a wafer map opens in a modal — already switched to
-Test Value mode, already showing `fmax_MHz`, no extra clicks needed. The map
+Test value mode, already showing `fmax_MHz`, no extra clicks needed. The map
 makes the story visible: dies fail overwhelmingly at the wafer's outer edge,
 forming a ring, while the core stays clean.
 

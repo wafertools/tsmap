@@ -17,11 +17,13 @@ def session_file_name(lot_id: str, number: int, ext: str = 'stdf') -> str:
     return f'{lot_id}_S{number}.{ext}'
 
 
-def write_lot_zip(path: Path, members: list) -> Path:
-    """Write `members` ([(file name, bytes)], in order) as the zip at `path`, and each member beside it as a file of its
-    own, so every session is also a file a test or a reader can open on its own."""
-    for name, data in members:
-        (path.parent / name).write_bytes(data)
+def write_lot_zip(path: Path, members: list, *, loose: bool = True) -> Path:
+    """Write `members` ([(file name, bytes)], in order) as the zip at `path`, and, with `loose`, each member beside it as
+    a file of its own, so every session is also a file a test or a reader can open on its own. A lot of one file per
+    wafer passes `loose=False`: twenty-five loose files would only repeat the zip."""
+    if loose:
+        for name, data in members:
+            (path.parent / name).write_bytes(data)
     with zipfile.ZipFile(path, 'w') as z:
         for name, data in members:
             info = zipfile.ZipInfo(name, FIXED_TIME)

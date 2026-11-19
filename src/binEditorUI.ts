@@ -44,9 +44,10 @@ export function showBinEditor(opts: BinEditorOptions): void {
   const hasDies = !!opts.yieldNow && !!opts.yieldWith && opts.yieldNow.total > 0;
 
   const modalHandle = openModal({
+    isDirty: () => model.isDirty(),
     title: 'Bin definitions',
     sizing: 'content',
-    contentSize: { width: 'min(94vw, 760px)', height: 'min(88vh, 640px)' },
+    contentSize: { width: 'min(94vw, 760px)', height: 'auto', maxHeight: 'min(88vh, 640px)' },
     bodyOverflow: 'hidden',
     mount(body) {
       body.style.cssText += 'padding:16px;gap:10px;font-size:12px;color:var(--text-light)';

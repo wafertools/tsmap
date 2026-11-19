@@ -29,9 +29,10 @@ export function showDerivedEditor(opts: DerivedEditorOptions): void {
   ]);
 
   const modalHandle = openModal({
+    isDirty: () => model.isDirty(),
     title: 'Derived tests',
     sizing: 'content',
-    contentSize: { width: 'min(96vw, 1180px)', height: 'min(88vh, 680px)' },
+    contentSize: { width: 'min(96vw, 1180px)', height: 'auto', maxHeight: 'min(88vh, 680px)' },
     bodyOverflow: 'hidden',
     onClose: opts.onClosed,
     mount(body) {

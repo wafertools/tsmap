@@ -32,16 +32,18 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src-tauri" / "icons" / "icon.png"
 OUT = ROOT / "public"
 
-# The source icon's own background green, read straight off its edge pixels
-# rather than typed in, so it cannot drift from the master. The maskable ground
-# must be the SAME green: the source is a full-bleed rounded square whose
-# corners are transparent, and a crop that reveals anything but green there
-# reads as a rendering fault.
-MASK_BG = (63, 174, 82, 255)
+# The maskable ground is the source icon's own background colour, read off the
+# middle of its top edge rather than typed in, so it cannot drift from the
+# master. The source is a full-bleed rounded square whose corners are
+# transparent, and a crop that reveals any other colour there reads as a
+# rendering fault.
+def ground_colour(src: Image.Image) -> tuple[int, int, int, int]:
+    r, g, b, _ = src.getpixel((src.width // 2, 2))
+    return (r, g, b, 255)
 # Fraction of the canvas the artwork occupies in the maskable variant. The
 # source's wafer glyph already spans ~10%-90%, i.e. exactly the safe-zone
 # boundary, so it needs pulling in — not the usual 60%, which would leave a
-# small logo swimming in green.
+# small logo swimming in the ground colour.
 MASK_SCALE = 0.82
 
 
@@ -54,7 +56,7 @@ def main() -> None:
 
     size = 512
     inner = round(size * MASK_SCALE)
-    canvas = Image.new("RGBA", (size, size), MASK_BG)
+    canvas = Image.new("RGBA", (size, size), ground_colour(src))
     glyph = src.resize((inner, inner), Image.LANCZOS)
     offset = (size - inner) // 2
     canvas.alpha_composite(glyph, (offset, offset))

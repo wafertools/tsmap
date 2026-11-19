@@ -148,6 +148,7 @@ const CANCELS = new Set(['cancel-mapping', 'cancel-selector']);
 /** Load the bundled sample lot and wait for it to settle. */
 async function loadSample() {
   await page.getByRole('button', { name: 'Load sample data' }).click();
+  await page.getByRole('menuitem', { name: /^Process corner lot/ }).click();
   // The sample is small, so it imports every test with no selector.
   await page.waitForFunction(() => !document.getElementById('render-progress')
     && document.querySelectorAll('.wmap-gallery-card canvas').length > 0, { timeout: 120000 });
@@ -211,6 +212,7 @@ if (scenario === 'append') {
   // phase then opened a second load nothing would ever close — "Finishing lot
   // summary…" and a sweeping bar forever, toolbar dead behind it.
   await page.getByRole('button', { name: 'Load sample data' }).click();
+  await page.getByRole('menuitem', { name: /^Process corner lot/ }).click();
   // The sample is small, so it imports every test with no selector.
   await page.waitForFunction(() => !document.getElementById('render-progress')
     && document.querySelectorAll('.wmap-gallery-card canvas').length > 0, { timeout: 120000 });
@@ -225,6 +227,7 @@ if (scenario === 'append') {
   // lived here and in no other scenario.
   // Small, so it imports every test with no selector.
   await page.getByRole('button', { name: 'Load sample data' }).click();
+  await page.getByRole('menuitem', { name: /^Process corner lot/ }).click();
 } else {
   // The PROGRESSIVE path, driven through the real button + filechooser so the
   // 'waiting' phase is exercised too (setInputFiles skips the click handler).

@@ -97,6 +97,8 @@ export class TableModel {
   isEdited(id: string): boolean { return this.removed.has(id) || this.isNew(id) || this.editedColumns(id).length > 0; }
   /** Rows still in the table that are new or changed; removed rows are `removedIds()`. */
   editedIds(): string[] { return this.order.filter(id => !this.removed.has(id) && this.isEdited(id)); }
+  /** Any row edited, added or removed: the table differs from where it started. */
+  isDirty(): boolean { return this.removed.size > 0 || this.editedIds().length > 0; }
 
   /** Back to the starting values; a row that was added is removed. */
   revertRow(id: string): void {

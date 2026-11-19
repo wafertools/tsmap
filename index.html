@@ -107,10 +107,9 @@
            bg-overlay) — found and fixed 2026-08. Same bug existed
            in nord and solarized-dark (their own --border-mid, below) —
            fixed the same way, hue-matched to each theme's own palette
-           rather than reusing this grey. Not touched: light-theme
-           --border-mid values, which don't have this problem (darkening
-           text/borders against a light background naturally increases
-           contrast; the bug is specific to lightening against a dark one). */
+           rather than reusing this grey. Light themes are held to the
+           same 3:1: scripts/check-theme-contrast.mjs measures every
+           theme's --border-mid against bg-app and bg-overlay. */
         --border-mid:      #808080;
         --border-subtle:   #2a2a2a;
         --border-muted:    #444;
@@ -119,7 +118,7 @@
         --text-primary:    #eee;
         --text-secondary:  #ccc;
         --text-tertiary:   #aaa;
-        --text-muted:      #888;
+        --text-muted:      #969696;
         /* text-dim/faint/veryfaint measured 1.4-2.4:1 contrast against this
            theme's own backgrounds — below WCAG AA's 4.5:1 (normal text) even
            for the LARGE-text 3:1 floor in most cases. Same class of bug as
@@ -131,7 +130,9 @@
            (bg-app/bg-overlay). The three values compress closer
            together than before — full readability took priority over a
            wide subtlety gradient, per explicit direction. Same bug existed
-           in nord and solarized-dark, fixed the same way below. */
+           in nord and solarized-dark, fixed the same way below.
+           scripts/check-theme-contrast.mjs holds every text token to 4.5:1
+           on bg-app, bg-toolbar and bg-overlay in every theme. */
         --text-dim:        #a9a9a9;
         --text-faint:      #a4a4a4;
         --text-veryfaint:  #a0a0a0;
@@ -174,7 +175,7 @@
         --bg-selected:     #bcd1e7;
 
         --border-strong:   #ccc;
-        --border-mid:      #bbb;
+        --border-mid:      #898989;
         --border-subtle:   #d8d8d8;
         --border-muted:    #bbb;
         --border-dim:      #aaa;
@@ -183,9 +184,9 @@
         --text-secondary:  #333;
         --text-tertiary:   #444;
         --text-muted:      #666;
-        --text-dim:        #888;
-        --text-faint:      #999;
-        --text-veryfaint:  #aaa;
+        --text-dim:        #656565;
+        --text-faint:      #656565;
+        --text-veryfaint:  #646464;
         --text-subdued:    #555;
         --text-light:      #222;
         --text-lighter:    #444;
@@ -245,9 +246,9 @@
         --text-primary:    #192136;   /* the brand's own navy, standing in for near-black */
         --text-secondary:  #3a3a3a;   /* the brand's own body-text grey */
         --text-tertiary:   #54595f;   /* the brand's own secondary grey */
-        --text-muted:      #6b6f75;
-        --text-dim:        #707478;
-        --text-faint:      #6b6f73;
+        --text-muted:      #696d73;
+        --text-dim:        #696d71;
+        --text-faint:      #696d71;
         --text-veryfaint:  #65696d;
         --text-subdued:    #55595e;
         --text-light:      #192136;
@@ -412,7 +413,7 @@
         --text-primary:    #c0caf5;
         --text-secondary:  #b7c1ea;
         --text-tertiary:   #a9b1d6;
-        --text-muted:      #7982a9;
+        --text-muted:      #818aae;
         --text-dim:        #a3aacb;
         --text-faint:      #959cbe;
         --text-veryfaint:  #8f97ba;
@@ -613,14 +614,14 @@
 
         --text-primary:    #fdf6e3;
         --text-secondary:  #93a1a1;
-        --text-tertiary:   #839496;
-        --text-muted:      #657b83;
+        --text-tertiary:   #8d9d9e;
+        --text-muted:      #8c9ca2;
         /* see the dark theme's own --text-dim/faint/veryfaint comment above
            — same bug, same fix, hue-matched to solarized-dark's palette. */
         --text-dim:        #90a4ab;
         --text-faint:      #87a0a8;
         --text-veryfaint:  #819da4;
-        --text-subdued:    #839496;
+        --text-subdued:    #8d9d9e;
         --text-light:      #eee8d5;
         --text-lighter:    #93a1a1;
         --text-white:      #fdf6e3;
@@ -638,9 +639,9 @@
         --warn-btn-bg:     #b58900;
         --warn-btn-hover:  #c99a10;
         --info-bg:         #003847;
-        --info-text:       #268bd2;
+        --info-text:       #4da0da;
         --info-border:     #0e4653;
-        --ok-text:         #859900;
+        --ok-text:         #90a217;
         /* Solarized's published red (dc322f) is tuned to Solarized's own
            perceptual-lightness spec, not WCAG contrast — it measures 3.25:1
            against base03 (this theme's app background), under the 4.5:1 AA
@@ -668,19 +669,19 @@
         --bg-selected:     #c5dadf;
 
         --border-strong:   #d3cbb0;
-        --border-mid:      #ded7bd;
+        --border-mid:      #908c7b;
         --border-subtle:   #eee8d5;
         --border-muted:    #d3cbb0;
         --border-dim:      #b6ad92;
 
         --text-primary:    #073642;
         --text-secondary:  #586e75;
-        --text-tertiary:   #657b83;
-        --text-muted:      #839496;
-        --text-dim:        #93a1a1;
-        --text-faint:      #a7b2ad;
-        --text-veryfaint:  #bcc4bd;
-        --text-subdued:    #657b83;
+        --text-tertiary:   #5a6d75;
+        --text-muted:      #606c6e;
+        --text-dim:        #626c6c;
+        --text-faint:      #646b68;
+        --text-veryfaint:  #666a66;
+        --text-subdued:    #5a6d75;
         --text-light:      #073642;
         --text-lighter:    #586e75;
         --text-white:      #fff;
@@ -827,12 +828,12 @@
 
         --text-primary:    #4c4f69;
         --text-secondary:  #5c5f77;
-        --text-tertiary:   #6c6f85;
-        --text-muted:      #7c7f93;
-        --text-dim:        #666a80;
+        --text-tertiary:   #64677c;
+        --text-muted:      #646777;
+        --text-dim:        #63677c;
         --text-faint:      #63667c;
         --text-veryfaint:  #5c5f77;
-        --text-subdued:    #6c6f85;
+        --text-subdued:    #64677c;
         --text-light:      #4c4f69;
         --text-lighter:    #5c5f77;
         --text-white:      #fff;
@@ -849,7 +850,7 @@
         --info-bg:         #e6edff;
         --info-text:       #0c4fc9;
         --info-border:     #b8cdf5;
-        --ok-text:         #297a1a;
+        --ok-text:         #287819;
         --error-text:      #c80d36;
         --error-bg:        #fceaee;
         --error-border:    #f0b8c5;
@@ -870,7 +871,7 @@
         --bg-selected:     #bdd2f1;
 
         --border-strong:   #666;
-        --border-mid:      #999;
+        --border-mid:      #939393;
         --border-subtle:   #bbb;
         --border-muted:    #888;
         --border-dim:      #666;
@@ -881,7 +882,7 @@
         --text-muted:      #444;
         --text-dim:        #555;
         --text-faint:      #666;
-        --text-veryfaint:  #888;
+        --text-veryfaint:  #6e6e6e;
         --text-subdued:    #333;
         --text-light:      #000;
         --text-lighter:    #222;
@@ -920,7 +921,7 @@
           --bg-selected:     #bcd1e7;
 
           --border-strong:   #ccc;
-          --border-mid:      #bbb;
+          --border-mid:      #898989;
           --border-subtle:   #d8d8d8;
           --border-muted:    #bbb;
           --border-dim:      #aaa;
@@ -929,9 +930,9 @@
           --text-secondary:  #333;
           --text-tertiary:   #444;
           --text-muted:      #666;
-          --text-dim:        #888;
-          --text-faint:      #999;
-          --text-veryfaint:  #aaa;
+          --text-dim:        #656565;
+          --text-faint:      #656565;
+          --text-veryfaint:  #646464;
           --text-subdued:    #555;
           --text-light:      #222;
           --text-lighter:    #444;
@@ -1164,8 +1165,8 @@
          to be pushed clean off the viewport below ~900px — not clipped-with-a-
          scrollbar but unreachable, because the row had neither wrap nor
          overflow. Three graduated defences, cheapest first:
-           1. the decorative bits (#drop-hint, then #toolbar-title) drop out at
-              breakpoints — they carry no function the rest of the bar doesn't;
+           1. the decorative #toolbar-title text drops out at a breakpoint — it
+              carries no function the rest of the bar doesn't (the icon stays);
            2. #file-label already shrinks to nothing (flex-shrink:1;min-width:0);
            3. overflow-x:auto is the hard floor — at any width too narrow for
               even the buttons alone, the bar scrolls rather than hiding
@@ -1179,27 +1180,33 @@
       }
       /* The right-hand group must never be the thing that scrolls out of view,
          so it can't shrink; everything to its left yields first. */
-      #theme-select, #preferences-btn, #help-btn { flex-shrink: 0; }
-      /* Preferences starts the right-hand group until the theme picker (added by main.ts, which then carries the auto
-         margin itself) is in front of it, so the group is right-aligned before the script has run. */
+      #preferences-btn, #help-btn { flex-shrink: 0; }
+      /* Preferences starts the right-hand group, so the group is right-aligned. */
       #preferences-btn { margin-left: auto; }
-      #theme-select + #preferences-btn { margin-left: 0; }
-      #toolbar-title { font-weight: 600; color: var(--text-secondary); margin-right: 4px; }
-      @media (max-width: 1100px) { #drop-hint { display: none; } }
+      /* The app's mark and name: the icon is the same artwork as the app icon and favicon. */
+      #toolbar-brand { display: flex; align-items: center; gap: var(--space-sm); margin-right: 4px; flex-shrink: 0; }
+      #toolbar-icon { width: 24px; height: 24px; flex-shrink: 0; }
+      #toolbar-title { font-weight: 600; color: var(--text-primary); }
       @media (max-width: 700px)  { #toolbar-title { display: none; } }
 
-      /* The dashed frame doubles as a drop target hint. Both of its promises are
-         now actually wired in main.ts: clicking the frame (not just the button
-         inside it) opens the picker, and `.drag-over` is applied on dragenter —
-         previously the class was styled here but never added by any code, and
-         the cursor:pointer margin was inert. */
-      #drop-zone {
-        display: flex; align-items: center; gap: 8px;
-        padding: 4px 10px; border: 1px dashed var(--border-muted); border-radius: var(--radius-control);
-        cursor: pointer; transition: border-color 0.15s, background 0.15s;
+      /* Holds Open files. Dropping files is shown by the full-window #drop-overlay while a drag
+         is over the window, so this has no frame of its own; a click on its padding still
+         opens the picker (main.ts). */
+      #drop-zone { display: flex; align-items: center; }
+      /* Shown while files are dragged over the window: the whole window is the target. It
+         never takes the pointer, so the drop lands on the page as before. */
+      #drop-overlay {
+        position: fixed; inset: 0; z-index: var(--z-modal); pointer-events: none;
+        display: none; align-items: center; justify-content: center;
+        background: rgba(0,0,0,0.5); padding: var(--space-xxxl);
       }
-      #drop-zone:hover, #drop-zone.drag-over { border-color: var(--accent); background: var(--bg-accent-hover); }
-      #drop-zone.drag-over { border-style: solid; }
+      body.drag-active #drop-overlay { display: flex; }
+      #drop-overlay .drop-target {
+        width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: var(--space-md); border: 2px dashed var(--accent); border-radius: var(--radius-container);
+        background: var(--bg-overlay); color: var(--text-primary); font-size: 15px; font-weight: 600;
+      }
+      #drop-overlay .drop-target span { font-size: 12px; font-weight: 400; color: var(--text-muted); }
       /* Toolbar buttons are styled by CLASS, never by an enumerated ID list.
          The previous `#filter-tests-btn, #value-findings-btn, #splits-btn,
          #recent-btn { … }` pair of rules (that last id is long gone) had to be
@@ -1222,8 +1229,9 @@
          its own hue. */
       .tb-btn:not(:disabled):hover { border-color: var(--accent); color: var(--accent); background: var(--bg-hover-row); }
       .tb-btn:disabled { opacity: 0.4; cursor: default; }
-      /* Primary (the one entry action) — accent-outlined at rest, not just on hover. */
-      .tb-btn--primary { border-color: var(--accent); color: var(--accent); }
+      /* Primary (the one entry action): filled, the button pair every filled button uses. */
+      .tb-btn--primary { background: var(--btn-primary-bg); border-color: var(--btn-primary-bg); color: var(--btn-primary-text); font-weight: 600; }
+      .tb-btn--primary:not(:disabled):hover { background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); color: var(--btn-primary-text); }
       /* Destructive — neutral at rest, error-coloured only on hover, so it never
          shouts for attention but does confirm intent before the click lands. */
       .tb-btn--danger { border-color: var(--border-muted); }
@@ -1248,24 +1256,25 @@
         border-left: 1px solid var(--border-dim);
       }
       .tb-split > .tb-btn + .tb-btn { position: relative; }
-      #drop-hint { white-space: nowrap; flex-shrink: 0; }
       /* Shrinks to an ellipsis, but never below a width that can still show
          something. Without the floor it collapsed to a single character plus
          an ellipsis ("s…") at narrow widths — still occupying toolbar space,
          still holding a tooltip, conveying nothing. Below the floor the
          container query hides it outright and gives the space back. */
+      /* The loaded file is the toolbar's title: its name in the primary colour, what it holds muted beside it. */
       #file-label {
-        font-size: 12px; color: var(--text-muted);
+        font-size: 13px; font-weight: 600; color: var(--text-primary);
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         min-width: 9ch; flex-shrink: 1;
       }
+      #file-label .file-meta { font-weight: 400; color: var(--text-muted); }
       @media (max-width: 900px) { #file-label { display: none; } }
 
       #map-container { flex: 1; min-height: 0; min-width: 0; position: relative; overflow: hidden; }
 
       /* THE load indicator — one surface for every phase of a load, in the space
          the result will fill. The topbar is not a second one: it carries the
-         file identity and nothing else. #file-label is 12px and display:none
+         file identity and nothing else. #file-label is display:none
          below 900px, so a 20-second wait there had no visible explanation at
          all, and a spinner beside it disagreed with this bar for most of a load.
          See the LoadPhase block in src/main.ts before adding anything here. */
@@ -1454,9 +1463,21 @@
       .btn-primary {
         background: var(--btn-primary-bg); border: none; color: var(--btn-primary-text);
         padding: var(--space-sm) var(--space-xxl); border-radius: var(--radius-control);
-        cursor: pointer; font-size: 12px; font-weight: 600;
+        cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap;
       }
       .btn-primary:hover { background: var(--btn-primary-hover); }
+
+      /* Start screen (showEmptyState, main.ts). */
+      .welcome {
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: var(--space-xxxl); padding: var(--space-xxxl); text-align: center;
+      }
+      .welcome-icon { width: 88px; height: 88px; }
+      .welcome-title { font-size: 24px; font-weight: 600; color: var(--text-primary); }
+      .welcome-sub { font-size: 14px; color: var(--text-muted); margin-top: calc(-1 * var(--space-xxl)); }
+      .welcome-actions { display: flex; gap: var(--space-xl); margin-top: var(--space-xs); }
+      .welcome-note { margin-top: var(--space-xxl); font-size: 12px; color: var(--text-muted); }
+      .welcome-recent { display: flex; flex-direction: column; gap: 6px; width: min(520px, 100%); margin-top: var(--space-xxl); text-align: left; }
       .btn-primary:disabled { opacity: 0.4; cursor: default; }
 
       /* Sortable column header. Deliberately inherits the header cell's own font
@@ -1538,6 +1559,11 @@
 
       /* Menu row inside an anchored dropdown (Recent, Help, Lot ▾). Full-width,
          borderless; the hover background IS its affordance. */
+      /* A group label in a menu or list ("Tests & bins", "Recent"): sentence case, lined up with the rows' text. */
+      .menu-heading {
+        font-size: 12px; font-weight: 600; color: var(--text-muted);
+        padding: 0 var(--space-lg); margin: var(--space-md) 0 var(--space-xs);
+      }
       .menu-row {
         display: flex; align-items: center; gap: var(--space-sm); width: 100%;
         text-align: left; background: none; border: none;
@@ -1578,10 +1604,12 @@
       .btn-secondary {
         background: none; border: 1px solid var(--border-mid); color: var(--text-secondary);
         padding: var(--space-sm) var(--space-xl); border-radius: var(--radius-control);
-        cursor: pointer; font-size: 12px;
+        cursor: pointer; font-size: 12px; white-space: nowrap;
       }
       .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--bg-hover-row); }
       .btn-secondary:disabled { opacity: 0.4; cursor: default; }
+      /* A larger button for the start screen's two actions, on .btn-primary or .btn-secondary. After both, so it wins. */
+      .btn-lg { font-size: 14px; padding: var(--space-lg) var(--space-xxxl); }
 
       /* Rename overlay — reuses mapping-panel styles */
       #tsmap-rename-overlay {
@@ -1696,7 +1724,7 @@
   <body>
     <div id="app">
       <div id="toolbar">
-        <span id="toolbar-title">tsmap</span>
+        <span id="toolbar-brand"><img id="toolbar-icon" src="/tsmap-icon-24.svg" width="24" height="24" alt=""><span id="toolbar-title">tsmap</span></span>
         <div id="drop-zone" title="Open wafer-map files — or drop them anywhere">
           <button id="open-btn" class="tb-btn tb-btn--primary" aria-haspopup="menu" aria-expanded="false"
             title="Choose files, scan a folder, or reopen a recent file — or drop files anywhere">Open files <span class="tb-caret">▾</span></button>
@@ -1708,9 +1736,10 @@
         <span class="tb-sep" style="display:none"></span>
         <button id="lot-btn" class="tb-btn" style="display:none" aria-haspopup="menu" aria-expanded="false"
           title="Test and bin definitions, wafer splits, geometry, and analysis options">Setup <span class="tb-caret">▾</span></button>
+        <button id="report-btn" class="tb-btn" style="display:none"
+          title="Make a report of what is shown, as slides to present, print to PDF or save">Report…</button>
         <span class="tb-sep" style="display:none"></span>
         <button id="reset-btn" class="tb-btn tb-btn--danger" style="display:none" title="Unload all files and return to the start screen">Clear files</button>
-        <span id="drop-hint">or drop a file anywhere</span>
         <span id="file-label"></span>
         <button id="preferences-btn" class="btn-icon" aria-label="Preferences" title="Preferences" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         <button id="help-btn" class="btn-icon" aria-label="Help" title="Help" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>

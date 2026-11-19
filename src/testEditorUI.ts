@@ -24,9 +24,10 @@ export function showTestEditor(opts: TestEditorOptions): void {
   const model = new TableModel(buildTestRows(opts.entries));
 
   const modalHandle = openModal({
+    isDirty: () => model.isDirty(),
     title: `Edit tests (${opts.entries.length})`,
     sizing: 'content',
-    contentSize: { width: 'min(96vw, 1120px)', height: 'min(88vh, 680px)' },
+    contentSize: { width: 'min(96vw, 1120px)', height: 'auto', maxHeight: 'min(88vh, 680px)' },
     bodyOverflow: 'hidden',
     onClose: opts.onClosed,
     mount(body) {

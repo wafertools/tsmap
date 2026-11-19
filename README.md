@@ -174,6 +174,8 @@ src/
   retestPolicy.ts / retestPolicyUI.ts — which result counts for a die probed more than once (the last by default); wmap applies it
   mapPrefs.ts         — remembered wafer-map preferences (every key wmap classes as one)
   plotPrefs.ts        — the saved plots behind Insights' Plot tab (as wmap's own plots file) and the filter and the saved filters
+  reportConfigs.ts    — the report configurations (sections, charts, order, title) by name, the two standard ones always there
+  reportDialogUI.ts   — Report…: choose a report's sections and charts, keep the choice by name, present it or save it as HTML
   binDefs.ts          — hard/soft bin names + pass/fail flags, overriding HBR/SBR or supplying them for CSV/JSON/Parquet
   savedMappings.ts / settingsFile.ts / settingsFilesUI.ts — the saved column mappings and the other saved settings as files (export, import), with Preferences → Export or import settings…
   setupFile.ts / setupFileUI.ts — the setup file: diameter, edge exclusion, reticle, retest policy and value filter in one CSV, with its Setup ▾ dialog and --setup
@@ -207,6 +209,7 @@ src/
   modal.ts            — shared app modal: backdrop, header chrome, Esc/F, focus management
   tooltip.ts          — shared themed hover tooltip for tsmap's own chrome
   theme.ts            — theme selection, persistence, and re-render notification
+  themeUI.ts          — the Preferences → Colour theme… dialog
   pwa.ts              — web build only: offline service worker + the update prompt
   updateCheck.ts      — desktop only: the "newer release available" notice (startup check, Preferences switch)
 

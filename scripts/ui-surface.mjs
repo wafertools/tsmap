@@ -112,6 +112,7 @@ async function openFile(page, name, { mapping = false } = {}) {
 /** Sample lot, then Insights — the starting state for every Insights view. */
 async function sampleInsights(page) {
   await page.getByRole('button', { name: 'Load sample data' }).click();
+  await page.getByRole('menuitem', { name: /^Process corner lot/ }).click();
   await waitLoaded(page);
   await press(page, 'Insights');
 }
@@ -152,6 +153,7 @@ const SCENES = [
     // running on their own, and the scene was then recorded mid-load.
     setup: async (page) => {
       await page.getByRole('button', { name: 'Load sample data' }).click();
+      await page.getByRole('menuitem', { name: /^Process corner lot/ }).click();
       await waitLoaded(page);
     },
     views: [{ name: 'Summary panel, categories open', setup: openCategories, menus: false }],
@@ -184,6 +186,7 @@ const SCENES = [
     menus: false,
     setup: async (page) => {
       await page.getByRole('button', { name: 'Load sample data' }).click();
+      await page.getByRole('menuitem', { name: /^Process corner lot/ }).click();
       await waitLoaded(page);
       await press(page, 'Open full view');
     },
@@ -338,8 +341,9 @@ const controlsIn = (scope) => `
         ? ((e.labels && e.labels[0]?.textContent) || e.closest('label')?.textContent || e.parentElement?.textContent || '').trim().slice(0, 60)
         : '';
       return {
-        label: isInput ? beside : (e.textContent || '').trim(),
-        aria:  e.getAttribute('aria-label') || '',
+        // wafermap's Plot mode button shows the current mode and names it in its label: list it by the control's name.
+        label: isInput ? beside : e.dataset?.wmapModeButton ? '' : (e.textContent || '').trim(),
+        aria:  e.dataset?.wmapModeButton ? 'Plot mode' : e.getAttribute('aria-label') || '',
         hint:  e.getAttribute('data-tip') || e.getAttribute('data-wmap-tip') || e.getAttribute('title') || '',
         role:  e.getAttribute('role') || e.tagName.toLowerCase(),
         kind:  isInput ? (e.tagName === 'SELECT' ? 'select' : e.type) : '',
@@ -398,7 +402,7 @@ async function captureView(page, lines, seenMenus, opts) {
     const opened = await page.evaluate((wanted) => {
       const btn = [...document.querySelectorAll('button,[role="button"]')]
         .filter(e => e.offsetParent !== null)
-        .find(e => ((e.getAttribute('aria-label') || e.textContent || '').trim()) === wanted);
+        .find(e => ((e.dataset.wmapModeButton ? 'Plot mode' : e.getAttribute('aria-label') || e.textContent || '').trim()) === wanted);
       if (!btn) return false;
       btn.click();
       return true;

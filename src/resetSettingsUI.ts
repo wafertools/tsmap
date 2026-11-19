@@ -36,6 +36,8 @@ export function showResetSettingsDialog(opts: ResetSettingsOptions): void {
   // click, by which time the call has returned.
   const handle: ModalHandle = openModal({
     title: 'Reset saved settings',
+    // Something ticked to forget and not yet forgotten.
+    isDirty: () => !!handle.body.querySelector('input[type="checkbox"]:checked'),
     sizing: 'content',
     contentSize: { width: 'min(90vw, 520px)', height: 'auto' },
     mount(body) {

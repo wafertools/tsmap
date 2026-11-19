@@ -8,8 +8,8 @@ import type { WaferViewOptions } from '@wafertools/wafermap/render';
 import { renderWaferMap, renderWaferGallery, collectWarnings, severityOf, openWaferMapGuide, WMAP_VERSION, WMAP_BUILD_TIME } from '@wafertools/wafermap/render';
 import { analyzeWaferMap, analyzeWaferLotAsync, setReportOpener } from '@wafertools/wafermap/stats';
 import type { StatsSummary } from '@wafertools/wafermap/stats';
-import { createPlatform, isTauri, canPickWebFilesByPurpose, pickWebFilesByPurpose, lastParseDecodeMs } from './platform';
-import type { FileHandle, StdfTestNames, ScanResult, CliStartupArgs, FolderScan } from './platform';
+import { createPlatform, isTauri, canPickWebFilesByPurpose, pickWebFilesByPurpose, lastParseDecodeMs, SAMPLE_LOTS } from './platform';
+import type { FileHandle, StdfTestNames, ScanResult, CliStartupArgs, FolderScan, SampleLot } from './platform';
 import { basename, rustToLocal, derivedNoneBuilt, definitionsAnchorOf, definitionsAnchorMismatch, toWmapTestDefs, toWmapDerivedTests, unionTestDefs, unionBinInfo, autoPlotMode, applyTestSelection, applyTestOverrides, diffTestOverride, makeWaferSource, toWmapWaferMeta, wcrGeometryFrom, wmapAttributes, errMsg, deriveFileName, isUrlImportFormat, effectiveFileExtension, isAtdfExt, shouldMountProgressively, DATA_PICKER_EXTENSIONS } from './lib';
 import { showMappingOverlay } from './mappingUI';
 import { showRenameOverlay, showAppendConfirm } from './multiFileUI';
@@ -20,9 +20,9 @@ import type { PassBinCollision, TestDefCollision, DefinitionsAnchor, OverrideUni
 import { harmoniseTestUnits, type UnitConversion } from './units';
 import type { FileDefs, ParsedFile, WaferData, TestDef, TestOverride, WaferSource } from './types';
 import { attachTooltip, upgradeTitleTooltips } from './tooltip';
-import { openAnchoredMenu, makeMenuRow } from './anchoredMenu';
-import { initTheme, onThemeChange, getTheme, setTheme, THEME_GROUPS, type Theme } from './theme';
-import { makeMenuSelect } from './menuSelect';
+import { openAnchoredMenu, makeMenuRow, appendMenuHeading } from './anchoredMenu';
+import { initTheme, onThemeChange, getTheme } from './theme';
+import { showThemeDialog, themeLabel } from './themeUI';
 import { openModal } from './modal';
 import { showSplitsModal } from './splitsUI';
 import { getEdgeExclusionMm, getWaferDiameterMm, normalizeWaferGeometry, resolveCliGeometry, setWaferGeometry } from './waferGeometry';
@@ -32,6 +32,8 @@ import { showBinEditor } from './binEditorUI';
 import { binCounts } from './columns';
 import { loadMapPrefs, saveMapPrefs } from './mapPrefs';
 import { loadSavedPlots, savePlots, importPlotsText, loadInsightsFilter, saveInsightsFilter, loadSavedFilters, saveSavedFilters } from './plotPrefs';
+import { openReportDialog } from './reportDialogUI';
+import { currentConfig, loadReportConfigs, saveReportConfigs, toggleChart, withConfig } from './reportConfigs';
 import type { BinDefEntry } from './binDefs';
 import type { WaferGeometry } from './waferGeometry';
 import { showWaferGeometryDialog } from './waferGeometryUI';
@@ -88,6 +90,7 @@ const openBtn         = document.getElementById('open-btn')!;
 const addBtn          = document.getElementById('add-btn') as HTMLButtonElement;
 const lotBtn          = document.getElementById('lot-btn') as HTMLButtonElement;
 const resetBtn        = document.getElementById('reset-btn') as HTMLButtonElement;
+const reportBtn       = document.getElementById('report-btn') as HTMLButtonElement;
 const helpBtn         = document.getElementById('help-btn') as HTMLButtonElement;
 const preferencesBtn  = document.getElementById('preferences-btn') as HTMLButtonElement;
 const fileLabel       = document.getElementById('file-label')!;
@@ -105,6 +108,7 @@ const logPanel        = document.getElementById('log-panel')!;
 function setToolbarGroupVisible(visible: boolean): void {
   const display = visible ? '' : 'none';
   lotBtn.style.display = display;
+  reportBtn.style.display = display;
   resetBtn.style.display = display;
   for (const sep of document.querySelectorAll<HTMLElement>('#toolbar .tb-sep')) {
     sep.style.display = display;
@@ -269,7 +273,20 @@ const insightsOpts = () => ({
   onSavedFiltersChange: saveSavedFilters,
   onPickFiltersFile: () => platform.pickTextFile('definitions', 'Select a filters file to import', ['json']).then(f => f?.content ?? null),
   onPickPlotsFile: () => platform.pickTextFile('definitions', 'Select a plots file to import', ['json']).then(f => f?.content ?? null),
+  // Add to report / Remove from report on every Insights chart: changes the report configuration in use for this view
+  // (reportConfigs.ts), the one Report… opens on.
+  report: {
+    has: (id: string) => currentConfig(loadReportConfigs(), reportScope()).charts.includes(id),
+    toggle: (id: string, title: string) => {
+      const state = loadReportConfigs();
+      const config = toggleChart(currentConfig(state, reportScope()), id);
+      saveReportConfigs(withConfig(state, config));
+      log('info', `${config.charts.includes(id) ? 'Added to' : 'Removed from'} the report (${config.name}): ${title}.`);
+    },
+  },
 });
+/** The report the view in front makes: a wafer report of one map, a lot report of a gallery. */
+const reportScope = (): 'wafer' | 'lot' => (reportSource?.scope ?? (session.wafers.length === 1 ? 'wafer' : 'lot'));
 
 // Tracks the most recently loaded STDF/ATDF files so "Tests…" can re-parse them.
 // Whether the current test list came from the largest file only or all files —
@@ -318,6 +335,8 @@ let valueFilterMode = getValueFilter();
 let retestPolicy = getRetestPolicy();
 
 let cachedLotStats: NonNullable<Awaited<ReturnType<typeof buildLotStatsSummary>>> | null = null;
+/** The maps the view in front shows, for Report…: one map, or the lot's. Null with nothing shown. */
+let reportSource: { scope: 'wafer' | 'lot'; maps: Array<ReturnType<typeof buildWaferMap>> } | null = null;
 // The wmap controller for the map currently rendered into the main `container`
 // (full-window map/gallery view). Destroyed before the container is cleared so
 // wmap's observers/listeners are disconnected deterministically. The modal drilldown owns its own controller separately.
@@ -346,6 +365,7 @@ function destroyMainView() {
   settleGallery(); // whoever is awaiting this view will never hear from it now
   mainViewController?.destroy();
   mainViewController = null;
+  reportSource = null;
 }
 /** Invalidate the memoised lot-stats cache. Call whenever the loaded wafer set changes. */
 function clearLotStatsCache() {
@@ -455,14 +475,23 @@ logToggle.addEventListener('click', () => {
 
 log('info', `tsmap v${__APP_VERSION__} (${__BUILD_DATE__})`);
 
-// ── Drop-zone affordance ──────────────────────────────────────────────────────
-// The dashed frame around "Open file" advertised two things it didn't do: it
-// had `cursor:pointer` and a hover highlight but no click handler of its own
-// (only the nested button responded, so the frame itself was dead), and
-// `.drag-over` was styled in index.html but never applied by any code, so it
-// never reacted to a drag. Both are wired here.
+// ── Drop affordance ───────────────────────────────────────────────────────────
+// Files can be dropped anywhere in the window, so while a drag is over it the
+// whole window shows itself as the target (#drop-overlay, styled in index.html).
+// The overlay never takes the pointer: the drop lands on the page as before.
+const dropOverlay = document.createElement('div');
+dropOverlay.id = 'drop-overlay';
+dropOverlay.setAttribute('aria-hidden', 'true');
+const dropTarget = document.createElement('div');
+dropTarget.className = 'drop-target';
+dropTarget.textContent = 'Drop files to open them';
+const dropNote = document.createElement('span');
+dropNote.textContent = `STDF, ATDF, CSV, JSON, Parquet, or a zip of them${isTauri ? ', or a folder' : ''}`;
+dropTarget.appendChild(dropNote);
+dropOverlay.appendChild(dropTarget);
+document.body.appendChild(dropOverlay);
 
-/** Clicking the frame — not just the button inside it — opens the picker.
+/** Clicking around the Open files button — not just the button — opens the picker.
  *  Forwarding via `openBtn.click()` rather than duplicating the open logic
  *  keeps this inside the synchronous user-gesture chain, which the web build's
  *  file input depends on (see the `#file-input` note further down). */
@@ -471,20 +500,17 @@ dropZone.addEventListener('click', (e) => {
 });
 
 let dragActiveTimer: number | undefined;
-/** Highlight the frame while a file is being dragged. Deliberately triggered by
- *  a drag anywhere over the window, not just over the frame — dropping anywhere
- *  works, and the toolbar hint says so, so the frame is standing in as the
- *  indicator for the whole window. */
+/** Show the window as the drop target while files are dragged over it. */
 function setDragActive(on: boolean): void {
   window.clearTimeout(dragActiveTimer);
   if (on) {
-    dropZone.classList.add('drag-over');
+    document.body.classList.add('drag-active');
     // dragover fires continuously while the pointer moves; a short idle timeout
     // is far more reliable than dragleave, which also fires every time the
     // cursor crosses a child element's boundary.
-    dragActiveTimer = window.setTimeout(() => dropZone.classList.remove('drag-over'), 200);
+    dragActiveTimer = window.setTimeout(() => document.body.classList.remove('drag-active'), 200);
   } else {
-    dropZone.classList.remove('drag-over');
+    document.body.classList.remove('drag-active');
   }
 }
 
@@ -629,7 +655,9 @@ if (isTauri) {
 
   // Web drag-drop
   document.body.addEventListener('dragover', e => { e.preventDefault(); setDragActive(true); });
-  document.body.addEventListener('dragleave', () => { setDragActive(false); });
+  // Only when the drag leaves the window: crossing from one element to another inside it
+  // also fires dragleave, and would flash the full-window target off and on.
+  document.body.addEventListener('dragleave', e => { if (!e.relatedTarget) setDragActive(false); });
   document.body.addEventListener('drop', async e => {
     e.preventDefault();
     setDragActive(false);
@@ -1224,6 +1252,7 @@ async function renderWaferView(wafers: WaferData[]) {
     const statsSummary = analyzeWaferMap(waferMap, analysisOptions());
     logWmapWarnings(wafers[0].waferId, waferMap, statsSummary);
     logDefinitionsNotApplying([waferMap]);
+    reportSource = { scope: 'wafer', maps: [waferMap] };
     mainViewController = renderWaferMap(container, waferMap, {
       statsSummary,
       summaryPanel: { placement: 'right', defaultOpen: true },
@@ -1306,6 +1335,7 @@ async function renderWaferView(wafers: WaferData[]) {
       // picks the form; see `indicatorForm`.
       loadPhase('rendering', `Rendering ${items.length} wafers`, 0, items.length);
     }
+    reportSource = { scope: 'lot', maps: items };
     mainViewController = renderWaferGallery(container, progressive ? items.map(it => () => it) : items, {
       lotStatsSummary,
       // Fires once every card is built and the lot-wide surfaces have settled,
@@ -1400,22 +1430,15 @@ function clearViewForLoad(): void {
 
 
 /*
- * The "or drag files anywhere" line exists because drag and drop was advertised
- * only by the toolbar's #drop-hint, which a `max-width: 1100px` rule hides — and
- * the desktop window opens 1000px wide by default (tauri.conf.json). On a fresh
- * install the single place it was mentioned was therefore invisible, and the
- * empty state said nothing about it at all.
- *
- * The empty state is the better home: it is the moment the user needs to know,
- * and it has room, whereas the toolbar legitimately sheds decorative text when
- * cramped. The toolbar hint stays on as the reminder once data is loaded.
- *
- * The wording mentions a folder on desktop only: dropping one needs
- * `platform.isDirectory`, which the web platform does not implement. The
- * toolbar's Open files menu offers "Scan a folder…" on both builds.
+ * The start screen: the app's icon, what to do, which files work, Open files ▾ (the toolbar's menu) and Load sample
+ * data, then the privacy line (web) or the recent files (desktop). Dropping is mentioned here because the toolbar has
+ * no hint of its own; dragging over the window shows the full-window target (#drop-overlay). A folder is mentioned on
+ * desktop only: dropping one needs `platform.isDirectory`, which the web platform does not implement.
  */
 function showEmptyState() {
   session.wafers = [];
+  // No lot, so no file name in the toolbar (Clear files, or a fresh load given up on).
+  setFileIdentity('');
   session.testDefs = {};
   session.defsBySource = new Map();
   session.testDefCollisions = [];
@@ -1432,97 +1455,52 @@ function showEmptyState() {
   destroyMainView();
   container.classList.remove('gallery');
   container.innerHTML = `
-    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;
-                position:absolute;inset:0;gap:16px;color:var(--text-faint);user-select:none;">
-      <svg width="64" height="64" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-        <!-- Same wafer glyph as public/tsmap-favicon.ico/tsmap-favicon-*.png
-             (the wafertools icon family — wafer body, grid, notch, one
-             highlighted "anchor" die), shape data copied verbatim from
-             the icon family's template SVG.
-             Theme-tinted (var(--border-dim), matching the "Load sample
-             data" button's own border right below it), unlike the
-             favicon's fixed brand colours — this has to stay legible and
-             unobtrusive across all 8 themes as a background placeholder,
-             not read as a brand mark on its own. The highlight die keeps
-             tsmap's fixed brand green (#3fae52, same as the favicon/app
-             icon) as the one accent tying it back to the real icon.
-
-             Stroke widths are NOT copied verbatim from the template — its
-             values (2.5/6/9) were sized for direct rasterization at
-             1024px+; scaled live to this 64px display size they land at
-             sub-pixel widths (down to ~0.15px) that browsers barely render,
-             which is exactly what happened to the first version of this
-             icon (confirmed empirically — only the highlight die was
-             visible, everything else vanished). Multiplied roughly x3-6 so
-             real on-screen strokes land around 1-2px instead. -->
-        <defs>
-          <clipPath id="empty-state-wafer-clip">
-            <path d="M 96.17,481.73 A 417,417 0 1,1 98.20,564.54 L 145.11,521.97 Z"/>
-          </clipPath>
-        </defs>
-        <path d="M 96.17,481.73 A 417,417 0 1,1 98.20,564.54 L 145.11,521.97 Z"
-              fill="none" stroke="var(--border-dim)" stroke-width="32"/>
-        <g clip-path="url(#empty-state-wafer-clip)">
-          <g stroke="var(--border-dim)" stroke-width="14" opacity="0.5">
-            <line x1="197" y1="95" x2="197" y2="931"/>
-            <line x1="422" y1="95" x2="422" y2="931"/>
-            <line x1="647" y1="95" x2="647" y2="931"/>
-            <line x1="872" y1="95" x2="872" y2="931"/>
-            <line x1="95" y1="270" x2="931" y2="270"/>
-            <line x1="95" y1="495" x2="931" y2="495"/>
-            <line x1="95" y1="720" x2="931" y2="720"/>
-          </g>
-          <g stroke="var(--border-dim)" stroke-width="22" stroke-dasharray="20 16" opacity="0.9">
-            <line x1="95" y1="360" x2="931" y2="360"/>
-            <line x1="287" y1="95" x2="287" y2="931"/>
-          </g>
-          <g fill="none" stroke="var(--border-dim)" stroke-width="26">
-            <rect x="197" y="270" width="180" height="180" rx="22" fill="#3fae52" stroke="none"/>
-            <rect x="422" y="270" width="180" height="180" rx="22"/>
-            <rect x="647" y="270" width="180" height="180" rx="22"/>
-            <rect x="197" y="495" width="180" height="180" rx="22"/>
-            <rect x="422" y="495" width="180" height="180" rx="22"/>
-            <rect x="647" y="495" width="180" height="180" rx="22"/>
-          </g>
-        </g>
-      </svg>
-      <div style="font-size:15px;color:var(--text-dim);">Open files to get started</div>
-      <div style="font-size:12px;color:var(--text-veryfaint);">Supports STDF, ATDF, CSV, JSON and Parquet</div>
-      <div style="font-size:12px;color:var(--text-veryfaint);">${isTauri ? 'or drop files or a folder anywhere in this window' : 'or drop files anywhere in this window'}</div>
+    <div class="welcome">
+      <img class="welcome-icon" src="/pwa-192.png" alt="">
+      <h1 class="welcome-title">Open wafer test data</h1>
+      <p class="welcome-sub">STDF, ATDF, CSV, JSON and Parquet, or a zip of them. Or drop files${isTauri ? ' or a folder' : ''} anywhere in this window.</p>
+      <div class="welcome-actions"></div>
     </div>`;
 
   const column = container.firstElementChild as HTMLElement;
+  const actions = column.querySelector('.welcome-actions') as HTMLElement;
+
+  // The same menu as the toolbar's Open files ▾, anchored here: how to find the files is one question,
+  // asked the same way from either place.
+  const openHere = document.createElement('button');
+  openHere.type = 'button';
+  openHere.className = 'btn-primary btn-lg';
+  openHere.setAttribute('aria-haspopup', 'menu');
+  openHere.setAttribute('aria-expanded', 'false');
+  openHere.innerHTML = 'Open files <span class="tb-caret">▾</span>';
+  openHere.addEventListener('click', () => openPickMenu(openHere, false));
 
   // Loads a bundled synthetic lot through the normal load pipeline (test
   // selector, etc.) so a first-time user — or an evaluator getting past the
   // unsigned-installer security warning — can see the app work before
   // trusting it with their own files. Works on both platforms: desktop reads
   // it as a real bundled resource path, web fetches it as a static asset.
+  // Two lots, each built to show a different side of the app: a menu that names what each is for.
   const sampleBtn = document.createElement('button');
   sampleBtn.type = 'button';
-  sampleBtn.className = 'btn-secondary';
-  sampleBtn.style.cssText = 'margin-top:4px;';   // layout only
-  sampleBtn.textContent = 'Load sample data';
-  sampleBtn.addEventListener('click', async () => {
-    if (busy) return;
-    try {
-      const file = await platform.getSampleFile();
-      // Best-effort: a missing/failed splits fetch shouldn't block the load
-      // itself, so this deliberately doesn't throw — the lot is still a
-      // perfectly good demo without its splits.
-      const splitsCsv = await platform.getSampleSplitsCsv().catch(() => null);
-      if (splitsCsv) pendingSampleSplitSeed = parseSplitsCsv(splitsCsv);
-      handleFiles([file], false);
-    } catch (e) {
-      log('error', `Failed to load sample data: ${errMsg(e)}`);
-    }
+  sampleBtn.className = 'btn-secondary btn-lg';
+  sampleBtn.textContent = 'Load sample data ▾';
+  sampleBtn.setAttribute('aria-haspopup', 'menu');
+  sampleBtn.setAttribute('aria-expanded', 'false');
+  sampleBtn.addEventListener('click', () => {
+    sampleBtn.setAttribute('aria-expanded', 'true');
+    openAnchoredMenu(sampleBtn, {
+      minWidth: '300px', maxWidth: '420px', menu: { label: 'Load sample data' },
+      onClose: () => sampleBtn.setAttribute('aria-expanded', 'false'),
+    }, (popup, done) => appendSampleRows(popup, done));
   });
-  column.appendChild(sampleBtn);
+  actions.append(openHere, sampleBtn);
 
   if (!isTauri) {
-    const note = document.createElement('div');
-    note.style.cssText = 'margin-top:6px;font-size:12px;color:var(--text-dim);text-align:center';
-    note.textContent = NO_UPLOAD_NOTE;
+    // The browser's own folder prompt says "upload"; this states what actually happens.
+    const note = document.createElement('p');
+    note.className = 'welcome-note';
+    note.textContent = 'Your files are read in this browser. Nothing is uploaded.';
     column.appendChild(note);
   }
 
@@ -1531,10 +1509,10 @@ function showEmptyState() {
   // reachable from the toolbar's Recent button once data is loaded (openRecentMenu).
   if (isTauri && getRecentFiles().length > 0) {
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;margin-top:4px;width:320px;';
+    wrap.className = 'welcome-recent';
     const heading = document.createElement('div');
-    heading.style.cssText = 'font-size:12px;color:var(--text-veryfaint);text-transform:uppercase;' +
-      'letter-spacing:var(--tracking);margin-bottom:2px;text-align:center;';
+    heading.className = 'menu-heading';
+    heading.style.cssText = 'margin:0;padding:0 2px';
     heading.textContent = 'Recent';
     wrap.appendChild(heading);
     wrap.appendChild(buildRecentRows(() => {}, () => { showEmptyState(); }));
@@ -1719,7 +1697,15 @@ function setControlsBusy(isBusy: boolean): void {
 
 /** The topbar's only job. Survives every phase of a load. */
 function setFileIdentity(text: string): void {
-  fileLabel.textContent = text;
+  // "<name> — <what it holds>": the name is the title, the rest is set muted beside it.
+  const cut = text.indexOf(' — ');
+  if (cut < 0) { fileLabel.textContent = text; return; }
+  const name = document.createElement('span');
+  name.textContent = text.slice(0, cut);
+  const meta = document.createElement('span');
+  meta.className = 'file-meta';
+  meta.textContent = text.slice(cut);
+  fileLabel.replaceChildren(name, meta);
 }
 
 /**
@@ -2207,6 +2193,32 @@ let closePickMenu: (() => void) | null = null;
  * button and putting the picking method in its menu separates the two axes
  * without a button per combination.
  */
+/** Loads a bundled sample lot through the normal load pipeline, with its splits when it has them. */
+async function loadSample(lot: SampleLot): Promise<void> {
+  if (busy) return;
+  try {
+    const file = await platform.getSampleFile(lot);
+    // Best-effort: a missing/failed splits fetch shouldn't block the load
+    // itself, so this deliberately doesn't throw — the lot is still a
+    // perfectly good demo without its splits.
+    const splitsCsv = await platform.getSampleSplitsCsv(lot).catch(() => null);
+    if (splitsCsv) pendingSampleSplitSeed = parseSplitsCsv(splitsCsv);
+    handleFiles([file], false);
+  } catch (e) {
+    log('error', `Failed to load sample data: ${errMsg(e)}`);
+  }
+}
+
+/** One menu row per sample lot, each saying what it shows: shared by the start screen and Open files ▾. */
+function appendSampleRows(popup: HTMLElement, close: () => void): void {
+  for (const lot of Object.keys(SAMPLE_LOTS) as SampleLot[]) {
+    popup.appendChild(makeMenuRow(close, {
+      label: SAMPLE_LOTS[lot].label, hint: SAMPLE_LOTS[lot].hint, enabled: !busy,
+      onClick: () => { void loadSample(lot); },
+    }));
+  }
+}
+
 function openPickMenu(anchor: HTMLElement, isAppend: boolean) {
   if (closePickMenu) { closePickMenu(); return; }
   anchor.setAttribute('aria-expanded', 'true');
@@ -2231,6 +2243,12 @@ function openPickMenu(anchor: HTMLElement, isAppend: boolean) {
         onClick: () => { void scanFolderAndFilter(isAppend); },
       }));
 
+      // The sample lots replace what is open, so they are offered under Open only.
+      if (!isAppend) {
+        appendMenuHeading(popup, 'Sample data');
+        appendSampleRows(popup, close);
+      }
+
       // Recent files are a third way to answer "which file" — the same question
       // this caret exists for — so they belong here rather than behind a
       // separate toolbar button. Deliberately only under Open: reopening a
@@ -2240,11 +2258,7 @@ function openPickMenu(anchor: HTMLElement, isAppend: boolean) {
       // Desktop only, because reopening needs a native path.
       if (isAppend || !isTauri || getRecentFiles().length === 0) return;
 
-      const heading = document.createElement('div');
-      heading.style.cssText = 'font-size:12px;color:var(--text-veryfaint);text-transform:uppercase;'
-        + 'letter-spacing:var(--tracking);margin:8px 0 4px;';
-      heading.textContent = 'Recent';
-      popup.appendChild(heading);
+      appendMenuHeading(popup, 'Recent');
 
       // Re-entrant: removing the last entry from inside a row closes the menu.
       const rebuild = () => {
@@ -2479,7 +2493,7 @@ async function openFilterTests() {
           recentNote: recentDefinitionsNote(),
           // Reopening an existing lot is not an import: narrowing or relabelling
           // applies in memory, and only widening re-reads the files.
-          confirmLabel: (n) => (n === 0 ? 'Apply (bin data only) →' : `Apply to ${n} test${n !== 1 ? 's' : ''} →`),
+          confirmLabel: (n) => (n === 0 ? 'Apply: bin data only' : `Apply to ${n} test${n !== 1 ? 's' : ''}`),
           onLog: log,
           onAsk: (msg) => platform.confirm(msg),
         },
@@ -3028,15 +3042,6 @@ async function openBinDefinitionsDialog(): Promise<void> {
 
 let closeHelpMenu: (() => void) | null = null;
 
-/** A small caps heading inside an anchored menu, as the recents menus and Setup ▾ carry. */
-function appendMenuHeading(popup: HTMLElement, text: string, first = false): void {
-  const el = document.createElement('div');
-  el.style.cssText = 'font-size:12px;color:var(--text-veryfaint);text-transform:uppercase;'
-    + `letter-spacing:var(--tracking);margin:${first ? '0' : '8px'} 0 4px;`;
-  el.textContent = text;
-  popup.appendChild(el);
-}
-
 /** What the desktop update check needs from the app (see `updateCheck.ts`). */
 function updateCheckOptions(): UpdateCheckOptions {
   return {
@@ -3066,6 +3071,12 @@ function openPreferencesMenu(anchor: HTMLElement) {
     anchor,
     { stack: true, menu: { label: 'Preferences' }, onClose: () => { closePreferencesMenu = null; anchor.setAttribute('aria-expanded', 'false'); } },
     (popup, close) => {
+      popup.appendChild(makeMenuRow(close, {
+        label: 'Colour theme…',
+        hint: `Now: ${themeLabel(getTheme())}. Choose from the light and dark themes, or Auto to follow your system`,
+        onClick: showThemeDialog,
+      }));
+
       popup.appendChild(makeMenuRow(close, {
         label: 'Export or import settings…',
         hint: 'Save the column mappings or your other saved settings (theme, map preferences, pins, plots) as a file, or load one from another machine',
@@ -3405,6 +3416,34 @@ document.addEventListener('keydown', (e) => {
   if (isShortcutsKey(e)) { e.preventDefault(); showShortcutsDialog(); }
 });
 lotBtn.addEventListener('click', () => openLotMenu(lotBtn));
+reportBtn.addEventListener('click', () => {
+  const source = reportSource;
+  if (!source) { log('warn', 'Report…: nothing is shown yet. Load data first.'); return; }
+  const meta = (source.maps[0]?.wafer.metadata ?? {}) as Record<string, unknown>;
+  const text = (v: unknown): string | undefined => (v === undefined || v === null || v === '' ? undefined : String(v));
+  openReportDialog({
+    scope: source.scope,
+    maps: source.maps,
+    gallery: { attributes: wmapAttributes(), insights: insightsOpts(), viewOptions: { ...loadMapPrefs() } },
+    fields: { lot: text(meta.lot ?? meta.lotId), wafer: text(meta.waferId ?? meta.wafer), product: text(meta.product) },
+    sources: [...new Set(session.wafers.map(w => w.source?.sourceFile).filter((f): f is string => !!f))],
+    appVersion: __APP_VERSION__,
+    present: (html) => platform.openReport(html, 'Report'),
+    // The web build shows the report in a browser window of its own (Print → Save as PDF works there), opened at the
+    // click; the desktop app hands it to the system browser when it is ready, so needs nothing early.
+    presentStart: isTauri ? undefined : () => {
+      const win = window.open('', '_blank');
+      if (!win) return undefined;
+      win.document.write('<!DOCTYPE html><title>Report</title><p style="font:16px system-ui;margin:24px">Making the report\u2026</p>');
+      return {
+        show: (html) => { win.document.open(); win.document.write(html); win.document.close(); },
+        close: () => win.close(),
+      };
+    },
+    save: (html, name) => platform.saveTextFile(html, name, 'exports', 'Save report').then(r => !!r),
+    log,
+  });
+});
 
 // Replace the native `title` tooltips on tsmap's top-toolbar chrome with the
 // themed, instant tooltip (see tooltip.ts) so they match the wmap map toolbar
@@ -3479,24 +3518,8 @@ function refreshCurrentView(): void {
   void renderWaferView(session.wafers);
 }
 
-// Grouped theme picker. Uses the custom menuSelect (not a native <select>):
-// with this many themes it sits top-right where the native GTK popup clips
-// off-screen on the Linux WebView, and that popup ignores the theme's
-// color-scheme. The custom menu flips/scrolls to fit and is fully themed.
-// See menuSelect.ts.
-const themeSelect = makeMenuSelect(
-  THEME_GROUPS.map(g => ({ group: g.group, options: g.themes.map(t => ({ value: t.value, label: t.label })) })),
-  getTheme(),
-  v => setTheme(v as Theme),
-  { ariaLabel: 'Colour theme', className: 'tb-btn' },
-);
-themeSelect.id = 'theme-select';
-attachTooltip(themeSelect, 'Colour theme (Auto follows your system)');
-// Pin the theme picker, preferences and help buttons to the right end of the toolbar: the theme
-// picker carries `margin-left:auto` so it starts the right-aligned group.
-themeSelect.style.marginLeft = 'auto';
+// The right-hand group (Preferences, Help) is right-aligned by Preferences' own margin (index.html).
 helpBtn.style.marginLeft = '';
-preferencesBtn.before(themeSelect);
 
 onThemeChange(refreshCurrentView);
 

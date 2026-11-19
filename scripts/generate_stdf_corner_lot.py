@@ -4,7 +4,8 @@ matching wafer-splits CSV (tsmap's "Splits…" import format: `waferId,split`).
 
 Produces: 25 wafers (a full lot), ~220 dies each, 4-site parallel test, 6 PTR tests
 (NMOS/PMOS Vth, NMOS/PMOS Idsat, Ioff leakage, Fmax) + 8 FTR tests (scan chain, memory BIST, I/O loopback, PLL lock,
-DDR PHY, SerDes PRBS, JTAG ID, power sequencing).
+DDR PHY, SerDes PRBS, JTAG ID, power sequencing) + two supply-voltage sweeps of 7 PTR tests each, without limits
+(Fmax @ 0.65V … 0.95V in MHz, Iddq @ 0.65V … 0.95V in uA; SWEEP_TESTS).
 
 The lot was tested in five sessions. Each session is its own STDF file (one data stream, one MIR and SDR, the spec), and
 the five are written into one zip, `<LOT>.zip` (lot_files.py), which tsmap opens as one load. The sessions differ in the fields Group by offers, and each
@@ -121,7 +122,31 @@ FT_NUM, FT_NAME = 2001, 'scan_chain'
 EXTRA_FTR = [(2002, 'bist_mem', 0.006), (2003, 'io_loopback', 0.002), (2004, 'pll_lock', 0.002),
              (2005, 'ddr_phy', 0.004), (2006, 'serdes_prbs', 0.003), (2007, 'jtag_idcode', 0.0005),
              (2008, 'power_seq', 0.002)]
-NUM_TESTS = len(TESTS) + 1 + len(EXTRA_FTR)
+# Two characterisation sweeps over the supply voltage, each a run of tests in ONE unit whose names carry the swept
+# value ("Fmax @ 0.70V"), so a sweep can read its x axis from the names. No limits: they describe the silicon and decide
+# no bin. Each is computed from the die's own measured values, so a fast die is fast at every voltage:
+#   Fmax(V)  alpha-power law, f ∝ (V − Vt)^1.3 / V, through the die's fmax_MHz at the nominal 0.85 V, Vt the mean of its
+#            vth_n and vth_p;
+#   Iddq(V)  the die's leakage (ioff_nA) scaled to the core (×20 µA per nA) and rising e-fold every 0.15 V (DIBL).
+# Drawn from their own stream, so every other test keeps the values the lot has always had.
+SWEEP_VOLTS = [0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
+SWEEP_NOMINAL_V = 0.85
+SWEEP_TESTS = ([(3001 + i, f'Fmax @ {v:.2f}V', 'MHz') for i, v in enumerate(SWEEP_VOLTS)]
+               + [(3101 + i, f'Iddq @ {v:.2f}V', 'uA') for i, v in enumerate(SWEEP_VOLTS)])
+sweep_rng = random.Random(23)
+
+def sweep_values(values: dict[int, tuple[float, bool]]) -> dict[int, float]:
+    fmax_nom = values[1006][0]
+    vt = (values[1001][0] + values[1002][0]) / 2000.0           # mV → V
+    leak = max(values[1005][0], 0.05)                           # nA; a reading at or below zero still leaks a little
+    drive = lambda v: max(v - vt, 0.02) ** 1.3 / v
+    out = {}
+    for i, v in enumerate(SWEEP_VOLTS):
+        out[3001 + i] = fmax_nom * drive(v) / drive(SWEEP_NOMINAL_V) * (1 + sweep_rng.gauss(0, 0.01))
+        out[3101 + i] = 20.0 * leak * math.exp((v - SWEEP_NOMINAL_V) / 0.15) * (1 + sweep_rng.gauss(0, 0.03))
+    return out
+
+NUM_TESTS = len(TESTS) + 1 + len(EXTRA_FTR) + len(SWEEP_TESTS)
 WEAK_SITE, WEAK_SITE_EXTRA_FAIL_P = 3, 0.04
 # Probe site 3 keeps failing the original two extra functional tests only; the added ones are not contact-sensitive.
 WEAK_SITE_TESTS = {2002, 2003}
@@ -276,6 +301,8 @@ def generate(output_path: Path) -> None:
                     for tnum, tname, units, lsl, usl, _drive, _dir, _sig, _noise in TESTS:
                         val, passed = values[tnum]
                         buf += ptr_rec(tnum, site, val, passed, tname, lsl, usl, units, first=is_first)
+                    for (snum, sname, sunits), sval in zip(SWEEP_TESTS, sweep_values(values).values()):
+                        buf += ptr_rec(snum, site, sval, True, sname, None, None, sunits, first=is_first)
 
                     ft_passed = random.random() >= CORNER_FT_FAIL_P[corner]
                     if not ft_passed:
@@ -331,7 +358,7 @@ def generate(output_path: Path) -> None:
     corner_counts = {c: sum(1 for _, cc in WAFER_CORNERS if cc == c) for c in CORNER_CENTRES}
     print(f"Written {len(session_files)} session files → {zip_path}")
     print(f"  {len(WAFER_CORNERS)} wafers × ~{len(dies)} dies = ~{total_dies} die results")
-    print(f"  {len(TESTS)} PTR tests + {1 + len(EXTRA_FTR)} FTR tests")
+    print(f"  {len(TESTS)} PTR tests + {len(SWEEP_TESTS)} sweep PTR tests + {1 + len(EXTRA_FTR)} FTR tests")
     print(f"  Corners: " + ', '.join(f'{c}×{n}' for c, n in corner_counts.items()))
     print(f"Written splits definition → {splits_path}")
     print()

@@ -57,6 +57,7 @@
     ],
     "resources": {
       "../sample_data/sample-lot.zip": "sample-lot.zip",
+      "../sample_data/PROD-LOT-12.zip": "sample-lot-prod.zip",
       "../sample_data/PVT-LOT-05_splits.csv": "sample-lot-splits.csv"
     }
   }

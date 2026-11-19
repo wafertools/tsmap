@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Every theme's `--accent` must clear WCAG AA (4.5:1) as TEXT on every ground it
- * is actually painted on.
+ * Every theme's text tokens must clear WCAG AA (4.5:1) as TEXT on every ground
+ * they are painted on, and `--border-mid` must clear 3:1 (WCAG 1.4.11) as the
+ * edge of inputs and selects. `--accent` is measured on the most grounds:
  *
  * `--accent` is a text colour before it is anything else — `.tb-btn:hover`,
  * `.btn-row:hover`, `.btn-chip:hover`, `.btn-secondary:hover`, `.btn-caret.is-on`
@@ -206,11 +207,47 @@ for (const name of expected) {
   }
 }
 
+// ── Body text and control edges ──────────────────────────────────────────────
+// Every text token tsmap paints as text, on the three surfaces it is painted on,
+// at AA's 4.5:1; and `--border-mid` at WCAG 1.4.11's 3:1 against the grounds
+// its controls stand on, because it is the only thing that shows where a text
+// input, select or checkbox is. `--border-dim` (the toolbar buttons' outline) is
+// not measured: those buttons are identified by their text labels, which 1.4.11
+// does not ask a decorative outline to repeat. Same inheritance rule as above:
+// an undeclared token is the dark default's.
+const SURFACES = ['--bg-app', '--bg-toolbar', '--bg-overlay'];
+const TEXT_TOKENS = [
+  '--text-primary', '--text-secondary', '--text-tertiary', '--text-muted', '--text-dim',
+  '--text-faint', '--text-veryfaint', '--text-subdued', '--text-light',
+  '--info-text', '--ok-text',
+];
+const EDGE_PAIRS = [
+  ['--border-mid', ['--bg-app', '--bg-overlay']],
+];
+const AA_NON_TEXT = 3;
+for (const name of expected) {
+  const body = found.get(name);
+  if (!body) continue;
+  const tokenOf = t => (declared(body, t) !== undefined ? colorOf(body, t, name) : colorOf(darkBody, t, 'dark'));
+  const measure = (fg, grounds, floor) => {
+    const fgRgb = tokenOf(fg);
+    if (!fgRgb) { if (fgRgb === undefined) problems.push(`${name}: no ${fg}, declared or inherited — nothing to measure.`); return; }
+    for (const ground of grounds) {
+      const bg = tokenOf(ground);
+      if (!bg) continue;
+      const r = contrast(fgRgb, bg);
+      if (r < floor) problems.push(`${name}: ${fg} on ${ground} measures ${r.toFixed(2)}:1, under ${floor}:1`);
+    }
+  };
+  for (const t of TEXT_TOKENS) measure(t, SURFACES, AA_TEXT);
+  for (const [edge, grounds] of EDGE_PAIRS) measure(edge, grounds, AA_NON_TEXT);
+}
+
 if (problems.length) {
   console.error(`theme contrast FAILED (${problems.length}):\n  ` + problems.join('\n  '));
-  console.error('\nFix by adjusting that theme\'s text token (--accent, --warn-text or --error-text: darker on');
+  console.error('\nFix by adjusting that theme\'s text or border token (darker on');
   console.error('light grounds, lighter on dark), not the ground — the text colour is the token chosen for looks,');
   console.error('the ground is shared.');
   process.exit(1);
 }
-console.log(`theme contrast OK — --accent, --warn-text and --error-text clear AA as text on every ground in all ${expected.length} theme blocks (from THEME_GROUPS)`);
+console.log(`theme contrast OK — every text token clears AA (4.5:1) on its grounds and --border-mid clears 3:1, in all ${expected.length} theme blocks (from THEME_GROUPS)`);

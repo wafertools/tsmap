@@ -89,11 +89,15 @@ browser download nag. For the AppImage, mark it executable first:
 
 ### The toolbar and colour theme
 
-![Empty-state toolbar — Open files, Add files, theme picker, help](images/empty-toolbar.png)
+![Empty-state toolbar — Open files, Add files, Preferences, help](images/empty-toolbar.png)
 
-The **colour theme** picker sits at the right end of the toolbar, next to the help button. Choose
-Auto to follow your system's light/dark setting, or pick a theme explicitly. The list is grouped
-light-first:
+The toolbar starts with **Open files**. To open files you can also drop them anywhere in the
+window: while you drag, the whole window shows that it will take them. Once a lot is open, its
+file name and what it holds are shown in the toolbar.
+
+Choose the **colour theme** in **Preferences → Colour theme…**. A theme is shown as soon as you
+choose it; **Apply** keeps it and **Cancel** goes back. **Auto** follows your system's light/dark
+setting. The themes are grouped:
 
 - **Light** — Light, Light green, Solarized Light, Gruvbox Light, GitHub Light,
   Catppuccin Latte, High contrast.
@@ -102,6 +106,10 @@ light-first:
 
 Your choice is remembered. The theme applies to the whole app including the wafer map and
 its Insights charts, which follow tsmap's colours rather than keeping their own.
+
+A dialog that holds changes you have not applied yet asks **Discard your changes?** when you
+close it with ×, Escape or a click outside it: **Keep editing** returns to the dialog and
+**Discard** closes it. **Cancel** closes at once.
 
 ### Loading sample data
 
@@ -411,13 +419,13 @@ type filter narrows what they can reach:
   selects every test currently shown.
 
 Each test row shows the test number (in dim monospace), the test name, and — where defined
-in the file — the units and test limits. If a **Load definitions** (or `--tests`) has overridden a
+in the file — the units and test limits. If a loaded definitions file (or `--tests`) has overridden a
 test's limits, units, or type, the row shows those overridden values, with a tooltip noting
 they were loaded from file.
 
 #### Editing limits, units and type
 
-**Edit limits…** (next to Save definitions) opens a table of every listed test: its name, test
+**Edit limits…** (next to **Definitions file ▾**) opens a table of every listed test: its name, test
 limits, spec limits, validity limits, units, and whether it is parametric or functional. Type
 into a cell to change it; a number cell takes a number, and the **Data** column reads *changed* for any row that
 differs from what the data file states. Hover a column heading for what that kind of limit does.
@@ -441,11 +449,11 @@ hover or focus it. Press **Enter** or click away to commit the new name; press *
 discard the edit and restore the previous name. Renaming only changes the display name —
 nothing in the underlying data file changes — and the new name appears everywhere that test
 is shown: the selector, the map tooltip, and chart axis labels. Renames persist across
-**Setup ▾ → Tests…** re-opens and are included when you **Save definitions**.
+**Setup ▾ → Tests…** re-opens and are included when you save definitions (**Definitions file ▾ → Save definitions…**).
 
 #### Saving and loading test definitions
 
-The **Save definitions** and **Load definitions** buttons let you persist a selection and reuse
+**Definitions file ▾** holds **Load definitions…** and **Save definitions…**, which let you persist a selection and reuse
 it across sessions or files from the same product. Beyond just the selection and display names,
 a test definitions file can also carry **test limits and test type** — useful when a test
 program ships without limits (common for characterisation/test-vehicle work, where limits come
@@ -497,11 +505,11 @@ toggle if you didn't widen the scan at load time.
 - **Which tests are imported** — tick and untick, search, select a range.
 - **What they are called, and their limits** — rename a test in the list, or open **Edit limits…**
   to set test, spec and validity limits, units, and parametric/functional type in a table.
-- **Save definitions / Load definitions ▾** — the CSV round-trip described above.
+- **Definitions file ▾** — Load and Save, the CSV round-trip described above, with your recent files.
 
 **Narrowing or relabelling applies immediately, in memory.** Only *widening* the selection —
 asking for a test that was not imported — re-reads the files, and the button says
-**Apply to N tests →** rather than "Import" to reflect that.
+**Apply to N tests** rather than "Import" to reflect that.
 
 **One thing is refused, deliberately.** If the loaded files disagree about what a test number
 measures — test 1001 being a threshold voltage in one file and a leakage current in another —
@@ -899,7 +907,7 @@ front of the name — hover the mark for the expression. Select, deselect, renam
 them like any other test; a deselected derived test stays defined but is not computed. The
 **Derived** filter button shows only derived tests. It overlaps the other two: a derived
 test is also parametric or functional, and appears under that filter as well. Loading a
-definitions file replaces the derived tests along with the selection (the table above starts from whatever is defined); **Save definitions**
+definitions file replaces the derived tests along with the selection (the table above starts from whatever is defined); **Save definitions…**
 writes the selected ones back. The footer counts them ("84 of 84 tests selected (7
 derived)").
 
@@ -912,7 +920,7 @@ the tests it depends on by number and name. A derived test may read another. **A
 test would be dropped, so what you apply is what gets computed — including a read of a test that is
 listed but not selected for import, which the **Check** column names. Units that do not match across a
 `+` or `-` are flagged but not refused; give the derived test its own units. Changes take effect on
-import, like the rest of the selector, and **Save definitions** writes them to the file.
+import, like the rest of the selector, and **Save definitions…** writes them to the file.
 
 Derived tests stay defined from one load to the next, so they are ready for the next lot
 from the same test program. **Remove derived tests** in the selector footer drops them all,
@@ -988,7 +996,7 @@ whose dies are excluded from yield and shown dimmed on the map.
   together — leaving a pinned exclusion behind after the diameter reverts to auto-inferred
   would put the exclusion in an under-defined state, so the two always clear as a pair.
 
-Once set, both values persist across restarts (like the theme picker) and apply to every wafer
+Once set, both values persist across restarts (like the colour theme) and apply to every wafer
 in whatever's currently loaded — they're treated as fixed properties of your process, not
 something that varies per wafer the way [splits](#wafer-splits) do. They stay in effect for
 the next file you open too, until changed or cleared. `--wafer-diameter`/`--edge-exclusion` set
@@ -1109,7 +1117,7 @@ tsmap --help                               # full usage
 tsmap --version                            # print the version and exit
 ```
 
-`--tests` takes the same file a test selector's **Save definitions** button produces — selection,
+`--tests` takes the same file a test selector's **Save definitions…** button produces — selection,
 renames, and optionally test limits/test type (see
 [Test definitions file](#test-definitions-file)) — and `--splits` the same CSV the
 [Splits… dialog](#splits-file) saves and loads. `--tests` only
@@ -1338,10 +1346,10 @@ a product's bin-name table) before you have real tsmap data to save one from.
 #### Recently used definitions files
 
 If you follow a product or test-program series, you are likely to reload the same definitions
-file for every dataset. **Load definitions** has a **▾** beside it listing the files you have
-loaded or saved recently, so you can reapply one in a click instead of walking the file picker
-each time. The same list appears on the **Load…** button in **Setup ▾ → Tests…** and
-**Bin definitions…**; each type keeps its own list, so a bin-definitions file is never offered
+file for every dataset. In the test selector, **Definitions file ▾** lists the files you have
+loaded or saved recently under **Recent**, so you can reapply one in a click instead of walking the
+file picker each time. **Bin definitions…** has the same list behind the **▾** beside its **Load…**
+button; each type keeps its own list, so a bin-definitions file is never offered
 where a test-definitions file belongs.
 
 Each entry shows the filename and when you last used it. **What a recent entry gives you differs

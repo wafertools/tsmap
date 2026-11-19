@@ -11,6 +11,21 @@ describe('TableModel', () => {
     expect(new TableModel(rows()).editedIds()).toEqual([]);
   });
 
+  it('is dirty after an edit, an added row or a removed one, and clean once each goes back', () => {
+    const m = new TableModel(rows());
+    expect(m.isDirty()).toBe(false);
+    m.set('a', 'name', 'Beta');
+    expect(m.isDirty()).toBe(true);
+    m.set('a', 'name', 'Alpha');
+    expect(m.isDirty()).toBe(false);
+    m.add({ id: 'c', cells: { name: 'New' } });
+    expect(m.isDirty()).toBe(true);
+    m.remove('c');
+    expect(m.isDirty()).toBe(false);
+    m.remove('b');
+    expect(m.isDirty()).toBe(true);
+  });
+
   it('lists only the columns that moved', () => {
     const m = new TableModel(rows());
     m.set('a', 'on', false);

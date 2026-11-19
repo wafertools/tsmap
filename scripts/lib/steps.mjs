@@ -353,12 +353,12 @@ async function clickFindingByText(page, textFragment, containerSel = '#map-conta
 
 async function selectWmapDropdownItem(page, btnAriaLabel, itemLabel) {
   await page.evaluate((label) => {
-    const btn = [...document.querySelectorAll('button')].find(b => b.ariaLabel === label);
+    const btn = [...document.querySelectorAll('button')].find(b => (b.dataset.wmapModeButton ? 'Plot mode' : b.ariaLabel) === label);
     if (!btn) return;
     let el = btn.parentElement;
     while (el) { if (el.hasAttribute('data-wmap-toolbar')) { el.style.opacity = '1'; el.style.visibility = 'visible'; break; } el = el.parentElement; }
   }, btnAriaLabel);
-  await page.click(`button[aria-label="${btnAriaLabel}"]`);
+  await page.click(`button[aria-label="${btnAriaLabel}"], button[data-wmap-mode-button][aria-label^="${btnAriaLabel}: "]`);
   await page.waitForTimeout(300);
   const clicked = await page.evaluate((label) => {
     const menus = [...document.body.children].filter(el => el.tagName === 'DIV' && el.style.position === 'fixed');
@@ -375,7 +375,7 @@ async function selectWmapDropdownItem(page, btnAriaLabel, itemLabel) {
 
 async function openWmapDropdown(page, btnAriaLabel, highlightItem = null, strict = false) {
   const found = await page.evaluate((label) => {
-    const btn = [...document.querySelectorAll('button')].find(b => b.ariaLabel === label);
+    const btn = [...document.querySelectorAll('button')].find(b => (b.dataset.wmapModeButton ? 'Plot mode' : b.ariaLabel) === label);
     if (!btn) return false;
     let el = btn.parentElement;
     while (el) { if (el.hasAttribute('data-wmap-toolbar')) { el.style.opacity = '1'; el.style.visibility = 'visible'; break; } el = el.parentElement; }
@@ -688,12 +688,12 @@ async function runStep(page, name, args, baseUrl, { allowCosmetic, strict, tempD
     case 'clickToolbarBtn': {
       const label = args[0];
       await page.evaluate((lbl) => {
-        const btn = [...document.querySelectorAll('button')].find(b => b.ariaLabel === lbl);
+        const btn = [...document.querySelectorAll('button')].find(b => (b.dataset.wmapModeButton ? 'Plot mode' : b.ariaLabel) === lbl);
         if (!btn) return;
         let el = btn.parentElement;
         while (el) { if (el.hasAttribute('data-wmap-toolbar')) { el.style.opacity = '1'; el.style.visibility = 'visible'; break; } el = el.parentElement; }
       }, label);
-      await page.click(`button[aria-label="${label}"]`);
+      await page.click(`button[aria-label="${label}"], button[data-wmap-mode-button][aria-label^="${label}: "]`);
       await page.waitForTimeout(300);
       break;
     }

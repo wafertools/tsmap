@@ -4,7 +4,7 @@
 // diameter-gates-exclusion rule live in waferGeometry.ts; this module only
 // owns the dialog.
 
-import { openModal, clearCancelApplyRow } from './modal';
+import { openModal, clearCancelApplyRow, watchInputs } from './modal';
 import { normalizeWaferGeometry, type WaferGeometry } from './waferGeometry';
 
 // Three-tier hint, in order of trust: a WCR (Wafer Configuration Record)
@@ -29,7 +29,9 @@ export function showWaferGeometryDialog(
     'background:var(--bg-input);color:var(--text-secondary);font-size:12px',
   ].join(';');
 
+  let dirty = () => false;
   const modalHandle = openModal({
+    isDirty: () => dirty(),
     title: 'Diameter & edge exclusion',
     sizing: 'content',
     contentSize: { width: 'min(90vw, 440px)', height: 'auto' },
@@ -188,6 +190,7 @@ export function showWaferGeometryDialog(
       });
 
       body.append(diameterLabel, diameterHintText, exclusionLabel, exclusionHintText, errorText, buttonRow);
+      dirty = watchInputs(body);
       diameterInput.focus();
       diameterInput.select();
     },

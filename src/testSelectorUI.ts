@@ -4,10 +4,11 @@ import { webValueBudgetWarning, toWmapTestDefs } from './lib';
 import { ICONS } from '@wafertools/wafermap/render';
 import { DERIVED_MARK, DERIVED_KEY, fmtExact } from '@wafertools/wafermap';
 import { attachTooltip } from './tooltip';
+import { confirmDiscard, isModalOpen } from './modal';
 import { buildToggleGroup } from './toggleGroup';
 import { showTestEditor } from './testEditorUI';
 import { showDerivedEditor } from './derivedEditorUI';
-import { makeLoadDefinitionsButton, type RecentLoadRow } from './recentDefinitionsUI';
+import { makeDefinitionsFileMenu, type RecentLoadRow } from './recentDefinitionsUI';
 import { errMsg } from './lib';
 import { normalizeHeaderKey } from './headerKey';
 import { LIMIT_FIELD_LABEL, isAmbiguousLimitHeader, isLslUslHeader, limitFieldForHeader } from './limitNames';
@@ -687,7 +688,7 @@ export function showTestSelectorOverlay(
   closeBtn.innerHTML = ICONS.close;
   closeBtn.setAttribute('aria-label', 'Close');
   closeBtn.className = 'btn-icon';
-  closeBtn.addEventListener('click', () => { cleanup(); onCancel(); });
+  closeBtn.addEventListener('click', () => { void requestCancel(); });
 
   header.append(title, closeBtn);
 
@@ -1068,19 +1069,19 @@ export function showTestSelectorOverlay(
   setFooterNotes();
 
   const footerRow = document.createElement('div');
-  footerRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px';
+  footerRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
 
   const countLabel = document.createElement('span');
-  countLabel.style.cssText = 'font-size:12px;color:var(--text-dim)';
+  countLabel.style.cssText = 'font-size:12px;color:var(--text-dim);white-space:nowrap';
 
+  // Two groups: the file and the editors on the left, Cancel and the primary on the right. Labels stay on one line;
+  // the groups wrap rather than squeeze a label onto two.
+  const toolRow = document.createElement('div');
+  toolRow.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
   const btnRow = document.createElement('div');
-  btnRow.style.cssText = 'display:flex;gap:8px';
+  btnRow.style.cssText = 'display:flex;gap:8px;align-items:center;margin-left:auto';
 
-  if (options.onSave) {
-    const saveBtn = document.createElement('button');
-    saveBtn.textContent = 'Save definitions';
-    saveBtn.className = 'btn-secondary';
-    saveBtn.addEventListener('click', async () => {
+  const saveDefinitions = options.onSave ? async () => {
       // Iterate `entries` (already sorted by order, see above) rather than
       // `Array.from(selected).sort by number` — a saved list a user might
       // hand-edit should read in the file's own column order, not in the
@@ -1097,9 +1098,7 @@ export function showTestSelectorOverlay(
         const msg = errMsg(e);
         options.onLog?.('error', `Failed to save test definitions: ${msg}`);
       }
-    });
-    btnRow.appendChild(saveBtn);
-  }
+  } : undefined;
 
   /**
    * The dialog's state as handed back — on confirm, or to carry across a
@@ -1211,14 +1210,15 @@ export function showTestSelectorOverlay(
     setFooterNotes(notes.length ? notes.join(' ') : undefined);
   }
 
-  if (options.onLoad) {
+  if (options.onLoad || saveDefinitions) {
     // Applying is identical however the text was obtained — picker, recent row,
     // or the CLI's --tests preload. Only the source differs, which is what makes
     // a recents list cheap to add here.
-    btnRow.appendChild(makeLoadDefinitionsButton({
-      pick: () => options.onLoad!(),
-      recents: options.recentLoads,
+    toolRow.appendChild(makeDefinitionsFileMenu({
+      pick: () => options.onLoad ? options.onLoad() : Promise.resolve(null),
+      recents: options.onLoad ? options.recentLoads : undefined,
       note: options.recentNote,
+      save: saveDefinitions ? () => { void saveDefinitions(); } : undefined,
       onText: (text) => { applyLoadedList(text); renderList(); updateFooter(); },
       onError: (msg) => options.onLog?.('error', `Failed to load test definitions: ${msg}`),
     }));
@@ -1239,7 +1239,7 @@ export function showTestSelectorOverlay(
     updateFooter();
     options.onLog?.('info', `${n} derived test${n !== 1 ? 's' : ''} removed — applies on import`);
   });
-  btnRow.appendChild(clearDerivedBtn);
+  toolRow.appendChild(clearDerivedBtn);
 
   // Limits, units and type, in a table over the whole list. The selector's own Escape handler stands
   // down while it is open, so closing the editor never closes the selector under it.
@@ -1265,7 +1265,7 @@ export function showTestSelectorOverlay(
       onLog: (level, message) => options.onLog?.(level, message),
     });
   });
-  btnRow.appendChild(editBtn);
+  toolRow.appendChild(editBtn);
 
   // Derived tests: add, edit, delete, with wmap checking each expression. The measured tests an expression
   // may read are the ones that will be imported, so the check is told which those are.
@@ -1302,7 +1302,7 @@ export function showTestSelectorOverlay(
       onLog: (level, message) => options.onLog?.(level, message),
     });
   });
-  btnRow.appendChild(derivedBtn);
+  toolRow.appendChild(derivedBtn);
 
   const cancelBtn = document.createElement('button');
   cancelBtn.textContent = 'Cancel';
@@ -1401,29 +1401,29 @@ export function showTestSelectorOverlay(
       + (derivedSel ? ` (${derivedSel} derived)` : '');
     confirmBtn.textContent = options.confirmLabel
       ? options.confirmLabel(n)
-      : (n === 0 ? 'Import (bin data only) →' : `Import ${n} test${n !== 1 ? 's' : ''} →`);
+      : (n === 0 ? 'Import bin data only' : `Import ${n} test${n !== 1 ? 's' : ''}`);
     updateMemAdvisory();
     clearDerivedBtn.style.display = derivedTests.length > 0 ? '' : 'none';
   }
 
-  btnRow.append(cancelBtn, confirmBtn);
-  footerRow.append(countLabel, btnRow);
+  btnRow.append(countLabel, cancelBtn, confirmBtn);
+  footerRow.append(toolRow, btnRow);
   footer.append(scopeRow, footerNote, memAdvisory, footerRow);
 
   // ── Backdrop click ────────────────────────────────────────────────────────
 
   overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) { cleanup(); onCancel(); }
+    if (e.target === overlay) void requestCancel();
   });
 
   // ── Escape to cancel ──────────────────────────────────────────────────────
-  // Routes through the same cleanup + onCancel path as the backdrop/Cancel
-  // button so the load flow is restored consistently. Ignored while a nested
-  // native confirm (onAsk) is up — window.confirm is modal and consumes keys —
-  // so no extra guard is needed here.
+  // Routes through the same cleanup + onCancel path as the backdrop and the ✕,
+  // asking first when the selection, a definition or a derived test has changed.
+  // Stands down while an editor or any app modal (the discard question itself)
+  // is open over the selector, so Escape closes only that.
 
   function onKeyDown(e: KeyboardEvent): void {
-    if (e.key === 'Escape' && !editorOpen) { cleanup(); onCancel(); }
+    if (e.key === 'Escape' && !editorOpen && !isModalOpen()) void requestCancel();
   }
   document.addEventListener('keydown', onKeyDown);
 
@@ -1438,6 +1438,28 @@ export function showTestSelectorOverlay(
 
   renderList();
   updateFooter();
+
+  // What the selector started with (after a preloaded list), so the ✕, a backdrop
+  // click and Escape can tell whether closing would lose a change. Cancel itself
+  // closes at once: choosing it already says so.
+  const stateKey = (): string => JSON.stringify([
+    [...selected].sort((a, b) => a - b),
+    [...testOverrides].sort(([a], [b]) => a - b),
+    derivedTests,
+  ]);
+  const startKey = stateKey();
+  let asking = false;
+  async function requestCancel(): Promise<void> {
+    if (asking || !overlay.isConnected) return;
+    if (stateKey() !== startKey) {
+      asking = true;
+      const discard = await confirmDiscard();
+      asking = false;
+      if (!discard || !overlay.isConnected) return;
+    }
+    cleanup();
+    onCancel();
+  }
 
   // ── Cleanup ───────────────────────────────────────────────────────────────
 

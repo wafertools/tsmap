@@ -98,7 +98,7 @@ are all **TT**. Yield is tracking the process corner, not the slot number.
 
 Click the **⤢** expand icon on the `W10 · FF` card to open it on its own.
 
-Use the **Plot mode** button in the toolbar to switch between **Hard Bin** and **Soft Bin**.
+Use the **Plot mode** button in the toolbar to switch between **Hard bin** and **Soft bin**.
 Hard bin tells you *whether* a die failed; soft bin tells you *how* — the same failures,
 resolved into finer categories. Hover any die for its coordinates, bin, and test values.
 

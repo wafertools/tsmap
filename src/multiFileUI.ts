@@ -3,7 +3,7 @@
 import { hardBins, positions } from './columns';
 import type { FileDefs, ParsedFile, WaferData, WaferSource } from './types';
 import { makeWaferSource, escapeHtml as esc } from './lib';
-import { openModal } from './modal';
+import { openModal, confirmDiscard, isModalOpen, watchInputs } from './modal';
 import { waferLabels } from './splits';
 
 // ── Rename overlay ────────────────────────────────────────────────────────────
@@ -123,6 +123,19 @@ export function showRenameOverlay(
   };
 
   const cancel = () => { closeOverlay(); onCancel(); };
+  // Escape asks first once a label has been edited; the Cancel button closes at once.
+  const labelsChanged = watchInputs(overlay);
+  let asking = false;
+  const requestCancel = async () => {
+    if (asking) return;
+    if (labelsChanged()) {
+      asking = true;
+      const discard = await confirmDiscard();
+      asking = false;
+      if (!discard || !overlay.isConnected) return;
+    }
+    cancel();
+  };
 
   const confirm = () => {
     const inputs = overlay.querySelectorAll<HTMLInputElement>('.rename-input');
@@ -146,7 +159,8 @@ export function showRenameOverlay(
   // last label) and Escape cancels, matching the mapping overlay and the test
   // selector, which both route Escape through their own cancel path.
   function onKeyDown(e: KeyboardEvent): void {
-    if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+    if (isModalOpen()) return; // the discard question has the keyboard
+    if (e.key === 'Escape') { e.preventDefault(); void requestCancel(); }
     else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); confirm(); }
   }
   document.addEventListener('keydown', onKeyDown);

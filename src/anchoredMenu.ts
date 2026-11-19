@@ -231,3 +231,12 @@ export function makeMenuRow(close: () => void, opts: MenuRowOptions): HTMLButton
   if (opts.hint) attachTooltip(row, opts.hint);
   return row;
 }
+
+/** A group label inside an anchored menu ("Tests & bins", "Recent"): the `.menu-heading` style, lined up with the rows. */
+export function appendMenuHeading(popup: HTMLElement, text: string, first = false): void {
+  const el = document.createElement('div');
+  el.className = 'menu-heading';
+  if (first) el.style.marginTop = '0';
+  el.textContent = text;
+  popup.appendChild(el);
+}

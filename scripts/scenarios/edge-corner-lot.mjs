@@ -28,10 +28,10 @@
  *   - Clicking a group's row in the grouped boxplot drills in place to
  *     that group's own wafers (SS is the third row, after FF and TT); the
  *     drilled list starts at the top, so clicking its first row opens that wafer in
- *     a modal, PRE-SELECTED to the currently-synced test in Test Value
+ *     a modal, PRE-SELECTED to the currently-synced test in Test value
  *     mode (boxplot.ts's onOpen(waferIndex, testNumber) contract). This is
  *     the actual "back to the map on fmax_MHz" beat — there is no separate
- *     "select fmax_MHz in Test Value mode" step because the drill-through
+ *     "select fmax_MHz in Test value mode" step because the drill-through
  *     already lands there.
  *   - There is no per-test "flagged" navigation state in Distributions
  *     itself (all 6 tests render together on one boxplot/histogram) — the
@@ -191,9 +191,9 @@ export const scenario = {
             }
             return items;
           }),
-          expect: (items) => ['Hard Bin', 'Soft Bin', 'Test Value'].every(want =>
+          expect: (items) => ['Hard bin', 'Soft bin', 'Test value'].every(want =>
             items.some(i => i.startsWith(want))),
-          describe: 'Plot mode dropdown lists Hard Bin, Soft Bin, and Test Value',
+          describe: 'Plot mode dropdown lists Hard bin, Soft bin, and Test value',
         },
       ],
       shot: 'demo-04-plot-mode-menu',
@@ -269,7 +269,7 @@ export const scenario = {
 
     {
       id: '07-drill-to-ss-wafer-on-fmax',
-      title: 'Drill into SS in the boxplot — the opened wafer lands directly on fmax_MHz in Test Value mode',
+      title: 'Drill into SS in the boxplot — the opened wafer lands directly on fmax_MHz in Test value mode',
       steps: [
         // First click drills the grouped boxplot's SS row (third, after FF and
         // TT — the groups are listed in split order, and the check below fails
@@ -302,7 +302,7 @@ export const scenario = {
           get: async (page) => {
             const opened = await page.evaluate(() => {
               const modal = document.querySelector('.wmap-modal-box');
-              const btn = [...(modal?.querySelectorAll('button') ?? [])].find((b) => b.ariaLabel === 'Plot mode');
+              const btn = [...(modal?.querySelectorAll('button') ?? [])].find((b) => b.ariaLabel?.startsWith('Plot mode'));
               if (!btn) return false;
               btn.click();
               return true;
@@ -310,7 +310,7 @@ export const scenario = {
             if (!opened) return { opened: false };
             await page.waitForTimeout(250);
             const tvItem = await page.evaluateHandle(() =>
-              [...document.querySelectorAll('[role="menuitemradio"]')].find((i) => i.textContent?.startsWith('Test Value')));
+              [...document.querySelectorAll('[role="menuitemradio"]')].find((i) => i.textContent?.startsWith('Test value')));
             const box = await tvItem.asElement()?.boundingBox();
             if (box) {
               await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -333,7 +333,7 @@ export const scenario = {
             return { opened: true, items };
           },
           expect: (v) => v.opened && v.items.some((i) => i.text?.startsWith('fmax_MHz') && i.checked === 'true'),
-          describe: 'Plot mode\'s Test Value submenu shows fmax_MHz as the checked (currently active) test',
+          describe: 'Plot mode\'s Test value submenu shows fmax_MHz as the checked (currently active) test',
         },
       ],
       shot: 'demo-07-ss-wafer-fmax-ring',

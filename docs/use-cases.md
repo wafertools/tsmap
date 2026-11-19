@@ -25,7 +25,7 @@ losses are random or structured.
 3. Scroll to **Wafer Yield** and switch the **Slot | Yield** toggle to **Yield**. The list
    re-sorts worst-first.
 4. Expand the worst wafer (**⤢** on its card).
-5. Set **Plot mode → Soft Bin** to resolve *how* the dies failed rather than just whether.
+5. Set **Plot mode → Soft bin** to resolve *how* the dies failed rather than just whether.
 
 **What you should see:** a per-wafer yield ranking, and any spatial findings tsmap detected on
 its own — edge-local patterns, clustering, ring effects. Findings are always on; nothing needs
@@ -61,7 +61,7 @@ failing on its own or moving with something else.
 **You need:** a file with parametric (PTR) test values, and those tests imported — correlation
 needs the measured values, not just bins.
 
-1. Set **Plot mode → Test Value ▶** and pick the suspect test from the submenu. Tests are
+1. Set **Plot mode → Test value ▶** and pick the suspect test from the submenu. Tests are
    listed by name and unit, e.g. `leakage_nA (nA)`. The map becomes a heat map of that
    measurement.
 2. Open **Insights** and select the **Correlation** sub-tab.
@@ -112,7 +112,7 @@ carry them as `lvl` and `uvl` columns, and a [test-definitions file](user-guide.
 `hiValid`. `sample_data/VALID-LOT-09.csv` has them, with a few clamped readings per test.
 
 1. Open the file. The column mapping dialog reads `lvl` and `uvl` as the low and high validity limits.
-2. Choose **Plot mode → Test Value ▶** and pick a test. With **Setup ▾ → Exclude values outside limits…** on its default,
+2. Choose **Plot mode → Test value ▶** and pick a test. With **Setup ▾ → Exclude values outside limits…** on its default,
    **Validity limits**, the clamped dies are grey on the map: they are missing, not failing.
 3. Open the Summary panel's Test Values table. The count of excluded values sits beside **N**, in the **Excl.** column.
 4. Open **Insights → Distributions**. The histogram and box plot captions give the same count, and the scale follows the real readings.

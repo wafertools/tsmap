@@ -82,6 +82,26 @@ export interface FileHandle {
 
 export type StdfTestNames = Record<string, TestDef>;
 
+/** The bundled sample lots, each built to show a different side of the app (scripts/generate_stdf_*_lot.py). */
+export type SampleLot = 'corner' | 'production';
+export const SAMPLE_LOTS: Record<SampleLot, {
+  /** The menu row, and the lot's file name once loaded. */
+  label: string; hint: string; name: string;
+  /** Bundled resource name (desktop, tauri.conf.json `bundle.resources`) and the file under sample_data/ (web). */
+  resource: string; webFile: string;
+  /** Its splits CSV, bundled beside it; absent for a lot with no process groups. */
+  splitsResource?: string;
+}> = {
+  corner: {
+    label: 'Process corner lot', hint: '25 wafers in five process corners, tested in five sessions: compare groups of wafers, voltage sweeps',
+    name: 'PVT-LOT-05.zip', resource: 'sample-lot.zip', webFile: 'sample-lot.zip', splitsResource: 'sample-lot-splits.csv',
+  },
+  production: {
+    label: 'Production lot', hint: '25 wafers of one process at high yield: edge, scratch and cluster signatures, a reticle defect, a worn probe site',
+    name: 'PROD-LOT-12.zip', resource: 'sample-lot-prod.zip', webFile: 'PROD-LOT-12.zip',
+  },
+};
+
 export interface ScanResult {
   testDefs: StdfTestNames;
   dieCount: number;
@@ -226,7 +246,8 @@ export interface Platform {
   /** `title` — see `pickFiles`'s doc: desktop-only, replaces the OS's own
    *  generic default with copy naming what's being saved. */
   savePng(blob: Blob, stem: string, purpose: DialogPurpose, title?: string): Promise<void>;
-  openReport(html: string): void;
+  /** Shows an HTML report: in the system browser (desktop) or a window of its own (web). `title` names the in-page frame the web build falls back to when the window is refused. */
+  openReport(html: string, title?: string): void;
   /** Opens an external URL in the system browser (Tauri) / a new tab (web). */
   openExternal(url: string): void;
   /** Desktop only: the newest published tsmap release, from GitHub (see `updateCheck.ts`). Rejects when it cannot be reached. */
@@ -250,13 +271,12 @@ export interface Platform {
    *  remembered definitions file be re-read fresh instead of served from the
    *  copy cached at pick time (see recentDefinitions.ts). */
   pickTextFile(purpose: DialogPurpose, title?: string, extensions?: string[]): Promise<{ content: string; name: string; path?: string } | null>;
-  /** Returns a FileHandle for the bundled synthetic demo lot (25 wafers, 5
-   *  process corners), for the empty state's "Load sample data" action. */
-  getSampleFile(): Promise<FileHandle>;
-  /** Returns the CSV text for the demo lot's matching split assignments
-   *  (see splits.ts's parseSplitsCsv), or null if it can't be read — splits
+  /** Returns a FileHandle for a bundled sample lot ({@link SAMPLE_LOTS}), for "Load sample data". */
+  getSampleFile(lot: SampleLot): Promise<FileHandle>;
+  /** Returns the CSV text for a sample lot's matching split assignments
+   *  (see splits.ts's parseSplitsCsv), or null if it has none or it can't be read — splits
    *  are a bonus on top of the sample load, not required for it to succeed. */
-  getSampleSplitsCsv(): Promise<string | null>;
+  getSampleSplitsCsv(lot: SampleLot): Promise<string | null>;
   /** Files/tests-list/splits resolved from this process's own CLI args/stdin
    *  at launch (see cli_files.rs) — consumed exactly once. `null` on web
    *  (there is no CLI entry point there) or when tsmap was launched with no
@@ -587,7 +607,7 @@ function makeTauriPlatform(): Platform {
       return { content, name, path };
     },
 
-    async getSampleFile() {
+    async getSampleFile(lot) {
       const invoke = await getInvoke();
       // Bundled via tauri.conf.json's bundle.resources — a real OS path, so this reuses the exact same native commands
       // (path-based zip extraction, then the parsers) as any other open. The resources map must stay the
@@ -595,14 +615,16 @@ function makeTauriPlatform(): Platform {
       // outside src-tauri) is renamed `_up_/sample_data/…` and this name would not be found. bundled_resource looks
       // beside the executable first, so a build without a bundle uses its own copy, not an installed package's.
       // The lot's five probe sessions, one STDF each, in one zip (one MIR per file, the spec).
-      const path = await invoke<string>('bundled_resource', { name: 'sample-lot.zip' });
-      return { name: 'PVT-LOT-05.zip', bytes: new Uint8Array(0), path };
+      const path = await invoke<string>('bundled_resource', { name: SAMPLE_LOTS[lot].resource });
+      return { name: SAMPLE_LOTS[lot].name, bytes: new Uint8Array(0), path };
     },
 
-    async getSampleSplitsCsv() {
+    async getSampleSplitsCsv(lot) {
+      const splits = SAMPLE_LOTS[lot].splitsResource;
+      if (!splits) return null;
       try {
         const invoke = await getInvoke();
-        const path = await invoke<string>('bundled_resource', { name: 'sample-lot-splits.csv' });
+        const path = await invoke<string>('bundled_resource', { name: splits });
         return await invoke<string>('read_text_file', { path });
       } catch {
         return null;
@@ -686,9 +708,9 @@ function openFramedModal(title: string, source: { src: string } | { srcdoc: stri
       if ('src' in source) frame.src = source.src;
       else frame.srcdoc = source.srcdoc;
       frame.title = title;
-      // inset:0 on a positioned parent rather than height:100% — see the
-      // cross-platform CSS rules in CLAUDE.md.
-      frame.style.cssText = 'position:absolute;inset:0;width:100%;border:0;background:var(--bg-base)';
+      // inset:0 on a positioned parent (see the cross-platform CSS rules in CLAUDE.md), with the height stated too: an
+      // iframe is a replaced element, so inset alone leaves it at its default 150px tall.
+      frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg-base)';
       body.style.position = 'relative';
       body.appendChild(frame);
     },
@@ -1187,12 +1209,12 @@ function makeWebPlatform(): Platform {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
 
-    openReport(html) {
+    openReport(html, title) {
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       // Popup first — a real browser window keeps Ctrl+P / Save-as-PDF working,
       // which an iframe modal cannot offer. Fall back only when it's refused.
-      if (!openPopup(url)) openFramedModal('Summary report', { src: url });
+      if (!openPopup(url)) openFramedModal(title ?? 'Summary report', { src: url });
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     },
 
@@ -1269,18 +1291,21 @@ function makeWebPlatform(): Platform {
       });
     },
 
-    async getSampleFile() {
+    async getSampleFile(lot) {
       // `new URL(..., import.meta.url)` is Vite's asset-reference pattern —
       // resolved (and, for a build, copied/hashed) relative to this module,
       // so it works under both the Tauri dev absolute base and the relative
       // base used for the GitHub Pages web build. Fetched bytes still carry
       // the .gz suffix in their name; expandArchives() in handleFiles already
       // decompresses that via DecompressionStream, same as a dropped .gz file.
-      const url = new URL('../sample_data/sample-lot.zip', import.meta.url);
+      // One literal URL per lot: Vite finds the asset only in a `new URL('…', import.meta.url)` it can read.
+      const url = lot === 'production'
+        ? new URL('../sample_data/PROD-LOT-12.zip', import.meta.url)
+        : new URL('../sample_data/sample-lot.zip', import.meta.url);
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Failed to fetch sample data: ${res.status}`);
       const bytes = new Uint8Array(await res.arrayBuffer());
-      return { name: 'PVT-LOT-05.zip', bytes };
+      return { name: SAMPLE_LOTS[lot].name, bytes };
     },
 
     // No CLI entry point on web — these three are never actually invoked
@@ -1295,7 +1320,8 @@ function makeWebPlatform(): Platform {
     async getFileAssociationStatus() { throw new Error('File associations are not supported on web'); },
     async setFileAssociation() { throw new Error('File associations are not supported on web'); },
 
-    async getSampleSplitsCsv() {
+    async getSampleSplitsCsv(lot) {
+      if (!SAMPLE_LOTS[lot].splitsResource) return null;
       try {
         const url = new URL('../sample_data/PVT-LOT-05_splits.csv', import.meta.url);
         const res = await fetch(url);

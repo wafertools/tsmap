@@ -3,7 +3,7 @@
 // One value for every wafer loaded. Persistence and validation live in
 // reticle.ts; this module only owns the dialog.
 
-import { openModal, clearCancelApplyRow } from './modal';
+import { openModal, clearCancelApplyRow, watchInputs } from './modal';
 import { normalizeReticle, type ReticleSettings } from './reticle';
 
 export function showReticleDialog(
@@ -16,7 +16,9 @@ export function showReticleDialog(
   ].join(';');
   const hintCss = 'font-size:12px;color:var(--text-dim);min-height:16px';
 
+  let dirty = () => false;
   const modalHandle = openModal({
+    isDirty: () => dirty(),
     title: 'Reticle',
     sizing: 'content',
     contentSize: { width: 'min(90vw, 440px)', height: 'auto' },
@@ -123,6 +125,7 @@ export function showReticleDialog(
       });
 
       body.append(intro, sizeRow, anchorRow, anchorHint, errorText, buttonRow);
+      dirty = watchInputs(body);
       width.input.focus();
       width.input.select();
     },

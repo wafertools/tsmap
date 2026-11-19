@@ -30,6 +30,7 @@ const PORTABLE: Readonly<Record<string, Kind>> = {
   'tsmap:plots': 'json',
   'tsmap:insights-filter': 'json',
   'tsmap:saved-filters': 'json',
+  'tsmap:report-configs': 'json',
 };
 
 /** Left out on purpose, with the reason the dialog gives — a phrase that reads after the setting's name in brackets. */

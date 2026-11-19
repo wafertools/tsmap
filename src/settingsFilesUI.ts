@@ -42,6 +42,8 @@ export function showSettingsFilesDialog(opts: SettingsFilesOptions): void {
 
   const handle = openModal({
     title: 'Export or import settings',
+    // An imported file's items listed and ticked, not yet written.
+    isDirty: () => !!handle.body.querySelector('input[type="checkbox"]:checked'),
     sizing: 'content',
     contentSize: { width: 'min(92vw, 560px)', height: 'auto' },
     mount(body) {

@@ -50,9 +50,11 @@ export interface OpenModalOptions {
    * Override the fixed 'content' box's width/height cap (default CONTENT
    * below). Ignored for 'resizable'. Lets a wide-content modal (e.g. the user
    * guide, which needs room for readable screenshot images) size up without
-   * widening every other 'content' modal (e.g. the Splits dialog).
+   * widening every other 'content' modal (e.g. the Splits dialog). With
+   * `height: 'auto'` and a `maxHeight`, the box fits its content up to that
+   * height, so a short table leaves no empty space under it.
    */
-  contentSize?: { width: string; height: string };
+  contentSize?: { width: string; height: string; maxHeight?: string };
   /**
    * Extra icon buttons for the header, inserted before the maximize/close pair.
    * Each gets the shared button styling, hover treatment, and a themed tooltip.
@@ -70,6 +72,12 @@ export interface OpenModalOptions {
    * confirmation has nothing to gain from filling the window.
    */
   maximizable?: boolean;
+  /**
+   * Whether the dialog holds edits that are not applied yet. When it returns true, the header ✕, a backdrop click
+   * and Escape ask "Discard your changes?" before closing; the dialog's own Cancel button calls `close()` and
+   * closes at once, since choosing Cancel already says so.
+   */
+  isDirty?: () => boolean;
 }
 
 export interface HeaderAction {
@@ -90,6 +98,13 @@ const CONTENT = { width: 'min(90vw, 860px)', height: 'min(88vh, 900px)' };
 // Live `var(...)` strings, NOT cssVar() — this object is module-level, so
 // cssVar() would freeze the colours at the startup theme and never follow a
 // theme switch. var() lets the browser re-resolve on every theme change.
+/** Open modals, newest last: only the topmost one answers the keyboard, so Escape in a dialog opened over
+ * another (a confirmation, an editor over the test selector) never reaches the one underneath. */
+const openStack: HTMLElement[] = [];
+
+/** True while any `openModal` dialog is open (full-screen overlays stand their own Escape down while one is). */
+export function isModalOpen(): boolean { return openStack.length > 0; }
+
 const btnStyle: Partial<CSSStyleDeclaration> = {
   border: '1px solid var(--border-mid)', borderRadius: 'var(--radius-control)',
   background: 'var(--bg-input)', cursor: 'pointer',
@@ -105,7 +120,7 @@ const btnStyle: Partial<CSSStyleDeclaration> = {
  * keyboard, and lifecycle behaviour; callers supply only content and teardown.
  */
 export function openModal(options: OpenModalOptions): ModalHandle {
-  const { title, mount, onClose, sizing = 'resizable', bodyOverflow = 'hidden', contentSize, maximizable = true } = options;
+  const { title, mount, onClose, sizing = 'resizable', bodyOverflow = 'hidden', contentSize, maximizable = true, isDirty } = options;
   const resizable = sizing === 'resizable';
   const contentBox = contentSize ?? CONTENT;
 
@@ -142,8 +157,8 @@ export function openModal(options: OpenModalOptions): ModalHandle {
   // bar rather than just the content the caller mounted).
   box.className = 'wmap-modal-box tsmap-modal-box';
   Object.assign(box.style, {
-    background: cssVar('--bg-overlay'),
-    border: `1px solid ${cssVar('--border-subtle')}`,
+    background: 'var(--bg-overlay)',
+    border: '1px solid var(--border-subtle)',
     borderRadius: 'var(--radius-container)',
     overflow: 'hidden',
     display: 'flex', flexDirection: 'column',
@@ -158,14 +173,14 @@ export function openModal(options: OpenModalOptions): ModalHandle {
   Object.assign(header.style, {
     display: 'flex', alignItems: 'center', gap: '6px',
     padding: '10px 14px', flexShrink: '0',
-    borderBottom: `1px solid ${cssVar('--border-subtle')}`,
+    borderBottom: '1px solid var(--border-subtle)',
   } as Partial<CSSStyleDeclaration>);
 
   const titleEl = document.createElement('span');
   titleEl.id = titleId;
   titleEl.textContent = title;
   Object.assign(titleEl.style, {
-    flex: '1', fontWeight: '600', fontSize: '15px', color: cssVar('--text-primary'),
+    flex: '1', fontWeight: '600', fontSize: '15px', color: 'var(--text-primary)',
     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
   } as Partial<CSSStyleDeclaration>);
 
@@ -229,12 +244,15 @@ export function openModal(options: OpenModalOptions): ModalHandle {
   const previouslyFocused = document.activeElement as HTMLElement | null;
 
   document.body.appendChild(backdrop);
+  openStack.push(box);
   box.focus();
 
   let closed = false;
   function close() {
     if (closed) return; // guard: Esc + close-click could both fire
     closed = true;
+    const at = openStack.lastIndexOf(box);
+    if (at >= 0) openStack.splice(at, 1);
     document.removeEventListener('keydown', onKeyDown);
     document.body.style.overflow = savedOverflow;
     onClose?.();
@@ -280,19 +298,34 @@ export function openModal(options: OpenModalOptions): ModalHandle {
     maxBtn.innerHTML = maximized ? ICONS.minimize : ICONS.maximize;
     if (maximized) {
       box.style.borderRadius = '0'; box.style.resize = 'none';
-      box.style.width = '100vw'; box.style.height = '100vh';
+      box.style.width = '100vw'; box.style.height = '100vh'; box.style.maxHeight = '100vh';
     } else {
       const size = resizable ? RESIZABLE : contentBox;
       box.style.borderRadius = 'var(--radius-container)';   // must match openModal's own value
       box.style.resize = resizable ? 'both' : 'none';
       box.style.width = size.width;
       box.style.height = size.height;
+      box.style.maxHeight = (size as { maxHeight?: string }).maxHeight ?? '100vh';
     }
   };
   const toggleMaximize = () => { maximized = !maximized; applyMaximize(); };
   maxBtn.addEventListener('click', toggleMaximize);
 
+  // The ✕, a backdrop click and Escape: ask first when there are edits not applied yet.
+  let asking = false;
+  async function requestClose() {
+    if (closed || asking) return;
+    if (isDirty?.()) {
+      asking = true;
+      const discard = await confirmDiscard();
+      asking = false;
+      if (!discard) return;
+    }
+    close();
+  }
+
   function onKeyDown(e: KeyboardEvent) {
+    if (openStack[openStack.length - 1] !== box) return; // a dialog opened over this one has the keyboard
     const active = document.activeElement;
     const inInput = !!active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA');
     if (e.key === 'Tab') { trapTab(e); return; }
@@ -303,20 +336,89 @@ export function openModal(options: OpenModalOptions): ModalHandle {
       // split name used to tear the whole dialog down. Blur instead, which
       // reverts to the field's committed state and leaves a second Escape to
       // close the dialog as before.
-      if (inInput) { (active as HTMLElement).blur(); return; }
-      close();
+      // Only a field the reader types into: a radio, checkbox or button has no edit to abandon.
+      const typing = inInput && !(active instanceof HTMLInputElement
+        && ['radio', 'checkbox', 'button', 'submit', 'reset', 'color', 'range', 'file'].includes(active.type));
+      if (typing) { (active as HTMLElement).blur(); return; }
+      void requestClose();
       return;
     }
     if (maximizable && (e.key === 'f' || e.key === 'F') && !inInput) toggleMaximize();
   }
 
-  closeBtn.addEventListener('click', close);
-  backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
+  closeBtn.addEventListener('click', () => { void requestClose(); });
+  backdrop.addEventListener('click', e => { if (e.target === backdrop) void requestClose(); });
   document.addEventListener('keydown', onKeyDown);
 
   mount(body);
 
   return { box, body, close };
+}
+
+/**
+ * The one "Discard your changes?" question every dialog asks before a close would lose edits not applied yet.
+ * Resolves true to discard them and close, false to keep editing.
+ */
+export function confirmDiscard(): Promise<boolean> {
+  return confirmDialog({
+    title: 'Discard your changes?',
+    message: 'This window has changes that are not applied yet. If you close it, they are lost.',
+    confirmLabel: 'Discard',
+    cancelLabel: 'Keep editing',
+  });
+}
+
+/**
+ * Remembers every input, select and textarea under `root` as it is now, and returns a check for whether any has
+ * changed since: the `isDirty` of a dialog whose state is its fields. Call it once the fields hold their starting
+ * values (a pre-filled suggestion is a starting value, not an edit).
+ */
+export function watchInputs(root: HTMLElement): () => boolean {
+  const read = (el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) =>
+    el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio') ? String(el.checked) : el.value;
+  const fields = [...root.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')];
+  const start = fields.map(read);
+  return () => fields.some((el, i) => el.isConnected && read(el) !== start[i]);
+}
+
+/**
+ * A two-button confirmation: resolves true for the confirm button, false for the other button, the ✕, a backdrop
+ * click or Escape. Escape reaches only this dialog, since only the topmost modal answers the keyboard.
+ */
+export function confirmDialog(opts: { title: string; message: string; confirmLabel: string; cancelLabel?: string }): Promise<boolean> {
+  return new Promise(resolve => {
+    let result = false;
+    const handle = openModal({
+      title: opts.title,
+      sizing: 'content',
+      contentSize: { width: 'min(90vw, 480px)', height: 'auto' },
+      maximizable: false,
+      bodyOverflow: 'auto',
+      onClose: () => resolve(result),
+      mount: (body) => {
+        const wrap = document.createElement('div');
+        wrap.style.padding = '16px';
+        const p = document.createElement('p');
+        p.textContent = opts.message;
+        const row = document.createElement('div');
+        row.className = 'tsmap-modal-buttons';
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'btn-secondary';
+        cancel.textContent = opts.cancelLabel ?? 'Cancel';
+        cancel.addEventListener('click', () => handle.close());
+        const confirm = document.createElement('button');
+        confirm.type = 'button';
+        confirm.className = 'btn-primary';
+        confirm.textContent = opts.confirmLabel;
+        confirm.addEventListener('click', () => { result = true; handle.close(); });
+        row.append(cancel, confirm);
+        wrap.append(p, row);
+        body.appendChild(wrap);
+        cancel.focus();
+      },
+    });
+  });
 }
 
 /**
@@ -366,8 +468,10 @@ export function showChoiceDialog<T extends string>(opts: {
   onApply: (value: T) => void;
 }): void {
   const { title, intro, groupLabel, choices, current, fallback, onApply } = opts;
+  let selectedNow = (): T => current;
   const modalHandle = openModal({
     title,
+    isDirty: () => selectedNow() !== current,
     sizing: 'content',
     contentSize: { width: 'min(90vw, 480px)', height: 'auto' },
     mount(body) {
@@ -405,6 +509,7 @@ export function showChoiceDialog<T extends string>(opts: {
       }
 
       const selected = (): T => choices.find(c => radios.get(c.value)!.checked)?.value ?? fallback;
+      selectedNow = selected;
 
       const buttonRow = clearCancelApplyRow({
         onClear: () => { onApply(fallback); modalHandle.close(); },

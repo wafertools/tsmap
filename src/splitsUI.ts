@@ -50,6 +50,7 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
     title: `Wafer splits (${wafers.length} wafer${wafers.length !== 1 ? 's' : ''})`,
     sizing: 'content',
     bodyOverflow: 'hidden',
+    isDirty: () => changedWafers() > 0 || showSuffix !== options.showSplitSuffix,
     onClose: () => {
       if (applied) return;
       wafers.forEach((w, i) => { if (before[i]) w.fields = before[i]; else delete w.fields; });

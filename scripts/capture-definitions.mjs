@@ -267,27 +267,27 @@ export const CAPTURES = [
   {
     file: 'wafer-map-toolbar',
     group: 'maps',
-    description: 'Map toolbar with Plot mode dropdown open — Hard Bin highlighted',
+    description: 'Map toolbar with Plot mode dropdown open — Hard bin highlighted',
     setup: [
       ['loadFile', TD('correlated.stdf')],
       ['waitForOverlay', '#tsmap-test-selector-overlay'],
       ['dismissSelectorSelectNone'],
       ['hoverMapCard', 0],
-      ['openWmapDropdown', 'Plot mode', 'Hard Bin'],
+      ['openWmapDropdown', 'Plot mode', 'Hard bin'],
     ],
   },
 
-  // ── §5.2 Soft Bin map ─────────────────────────────────────────────────────
+  // ── §5.2 Soft bin map ─────────────────────────────────────────────────────
   {
     file: 'wafer-map-softbin',
     group: 'maps',
-    description: 'Map in Soft Bin mode — correlated.stdf gallery',
+    description: 'Map in Soft bin mode — correlated.stdf gallery',
     setup: [
       ['loadFile', TD('correlated.stdf')],
       ['waitForOverlay', '#tsmap-test-selector-overlay'],
       ['dismissSelectorSelectNone'],
       ['hoverMapCard', 0],
-      ['selectWmapMode', 'Soft Bin'],
+      ['selectWmapMode', 'Soft bin'],
       ['wait', 600],
       ['hoverMapCard', 0],
     ],
@@ -297,13 +297,13 @@ export const CAPTURES = [
   {
     file: 'wafer-map-testvalue',
     group: 'maps',
-    description: 'Map in Test Value mode — correlated.stdf gallery, parametric heatmap',
+    description: 'Map in Test value mode — correlated.stdf gallery, parametric heatmap',
     setup: [
       ['loadFile', TD('correlated.stdf')],
       ['waitForOverlay', '#tsmap-test-selector-overlay'],
       ['dismissSelector'],
       ['hoverMapCard', 0],
-      ['selectWmapMode', 'Test Value'],
+      ['selectWmapMode', 'Test value'],
       ['wait', 600],
       ['hoverMapCard', 0],
     ],
