@@ -175,7 +175,8 @@ src/
   mapPrefs.ts         — remembered wafer-map preferences (every key wmap classes as one)
   plotPrefs.ts        — the saved plots behind Insights' Plot tab (as wmap's own plots file) and the filter and the saved filters
   reportConfigs.ts    — the report configurations (sections, charts, order, title) by name, the two standard ones always there
-  reportDialogUI.ts   — Report…: choose a report's sections and charts, keep the choice by name, present it or save it as HTML
+  reportDialogUI.ts   — Report…: choose a report's sections and charts, keep the choice by name, present it or save it as HTML or PowerPoint
+  reportPptx.ts       — writes a report's slides (wmap's layout) as a PowerPoint file with pptxgenjs, loaded on first use
   binDefs.ts          — hard/soft bin names + pass/fail flags, overriding HBR/SBR or supplying them for CSV/JSON/Parquet
   savedMappings.ts / settingsFile.ts / settingsFilesUI.ts — the saved column mappings and the other saved settings as files (export, import), with Preferences → Export or import settings…
   setupFile.ts / setupFileUI.ts — the setup file: diameter, edge exclusion, reticle, retest policy and value filter in one CSV, with its Setup ▾ dialog and --setup

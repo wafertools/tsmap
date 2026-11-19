@@ -8,7 +8,7 @@ technical record, including internal changes.
 
 ### Added
 
-- **Report…** in the toolbar makes a report of what is shown as a slide deck: Present opens it in the browser (arrow keys, F for full screen; Print → Save as PDF makes a PDF) and Save as HTML… keeps it as one file. The dialog chooses the sections and the Insights charts and their order, and keeps the choice under a name; the standard wafer and lot reports can be edited and restored. Every Insights chart's ⋯ menu has **Add to report**. Configurations travel in the settings file.
+- **Report…** in the toolbar makes a report of what is shown as a slide deck: Present opens it in the browser (arrow keys, F for full screen; Print → Save as PDF makes a PDF), Save as HTML… keeps it as one file, and Save as PowerPoint… saves the same slides as a .pptx file with tables that can be edited. The dialog lists the report's sections with the Insights charts of each section under it, ticked and ordered in one list, and keeps the choice under a name. Ready-made configurations go from the least to the most (Summary only, Bin analysis, Region analysis, Test analysis, Complete report) beside the standard one; all can be edited and restored. Present and the Save buttons leave the dialog open. A configuration other than the standard one names the report ("Bin analysis — Lot PROD-LOT-12"), and the Title field shows the title the report will have. Every Insights chart's ⋯ menu has **Add to report**. Configurations travel in the settings file.
 
 ### Changed
 

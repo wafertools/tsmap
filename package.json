@@ -75,7 +75,8 @@
     "@tauri-apps/plugin-opener": "^2.7.2",
     "@wafertools/testdata-parser": "^0.16.4",
     "@wafertools/wafermap": "^0.40.1",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.3",
+    "pptxgenjs": "^4.0.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -96,6 +97,7 @@
     "basic-ftp": "^6.2.3",
     "puppeteer-core": "^25.16.0",
     "minimatch": "^11.0.4",
-    "glob": "^14.0.3"
+    "glob": "^14.0.3",
+    "image-size": "2.1.0"
   }
 }

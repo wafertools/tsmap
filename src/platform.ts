@@ -576,7 +576,7 @@ function makeTauriPlatform(): Platform {
       // dialog constrains — and appends — the offered extension, producing
       // `filter.json.csv`.
       const ext = defaultName.includes('.') ? defaultName.split('.').pop()!.toLowerCase() : 'csv';
-      const FILTER_NAMES: Record<string, string> = { csv: 'CSV', txt: 'Text', json: 'JSON' };
+      const FILTER_NAMES: Record<string, string> = { csv: 'CSV', txt: 'Text', json: 'JSON', pptx: 'PowerPoint' };
       const path = await dialogSave({
         title,
         defaultPath: await savePath(purpose, defaultName),
@@ -1254,7 +1254,7 @@ function makeWebPlatform(): Platform {
     },
 
     async saveTextFile(content, defaultName) {
-      const blob = new Blob([content], { type: 'text/plain' });   // a string or a Blob
+      const blob = typeof content === 'string' ? new Blob([content], { type: 'text/plain' }) : content;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

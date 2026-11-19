@@ -5,7 +5,7 @@ import { keepTests } from './columns';
 import { buildWaferMap, isYieldEligibleDie } from '@wafertools/wafermap';
 import type { WaferMapResult, BinDef, BinColors } from '@wafertools/wafermap';
 import type { WaferViewOptions } from '@wafertools/wafermap/render';
-import { renderWaferMap, renderWaferGallery, collectWarnings, severityOf, openWaferMapGuide, WMAP_VERSION, WMAP_BUILD_TIME } from '@wafertools/wafermap/render';
+import { renderWaferMap, renderWaferGallery, collectWarnings, severityOf, openWaferMapGuide, WMAP_VERSION, WMAP_BUILD_TIME, chartSection } from '@wafertools/wafermap/render';
 import { analyzeWaferMap, analyzeWaferLotAsync, setReportOpener } from '@wafertools/wafermap/stats';
 import type { StatsSummary } from '@wafertools/wafermap/stats';
 import { createPlatform, isTauri, canPickWebFilesByPurpose, pickWebFilesByPurpose, lastParseDecodeMs, SAMPLE_LOTS } from './platform';
@@ -33,7 +33,7 @@ import { binCounts } from './columns';
 import { loadMapPrefs, saveMapPrefs } from './mapPrefs';
 import { loadSavedPlots, savePlots, importPlotsText, loadInsightsFilter, saveInsightsFilter, loadSavedFilters, saveSavedFilters } from './plotPrefs';
 import { openReportDialog } from './reportDialogUI';
-import { currentConfig, loadReportConfigs, saveReportConfigs, toggleChart, withConfig } from './reportConfigs';
+import { currentConfig, loadReportConfigs, saveReportConfigs, toggleChart, withConfig, withSectionOn } from './reportConfigs';
 import type { BinDefEntry } from './binDefs';
 import type { WaferGeometry } from './waferGeometry';
 import { showWaferGeometryDialog } from './waferGeometryUI';
@@ -279,9 +279,14 @@ const insightsOpts = () => ({
     has: (id: string) => currentConfig(loadReportConfigs(), reportScope()).charts.includes(id),
     toggle: (id: string, title: string) => {
       const state = loadReportConfigs();
-      const config = toggleChart(currentConfig(state, reportScope()), id);
+      let config = toggleChart(currentConfig(state, reportScope()), id);
+      const added = config.charts.includes(id);
+      // A chart is in the report only with its section: adding one turns its section on.
+      const section = chartSection(id, reportScope());
+      const on = added ? withSectionOn(config, section) : { config, changed: false };
+      config = on.config;
       saveReportConfigs(withConfig(state, config));
-      log('info', `${config.charts.includes(id) ? 'Added to' : 'Removed from'} the report (${config.name}): ${title}.`);
+      log('info', `${added ? 'Added to' : 'Removed from'} the report (${config.name}): ${title}.${on.changed ? ' Its section is now in the report too.' : ''}`);
     },
   },
 });

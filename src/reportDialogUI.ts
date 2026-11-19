@@ -1,16 +1,18 @@
 // Report…: choose what a report holds (its sections and charts, in order), keep the choice under a name, and make the
-// report as a slide deck to present in the browser or save as HTML. A configuration is saved as it is changed, as plots
-// are, so Cancel only closes. wmap makes the report (`renderReportDeck`) and says what it can hold (`reportContents`);
-// this dialog is tsmap's choice of it (notes/designs/report-export.md §12a).
+// report as a slide deck to present in the browser, or save as HTML or PowerPoint. A configuration is saved as it is
+// changed, as plots are, so Close only closes. wmap makes the report (`renderReportDeck`, and `renderReportSlides` for
+// reportPptx.ts to write) and says what it can hold (`reportContents`); this dialog is tsmap's choice of it.
 
-import { reportContents, renderReportDeck } from '@wafertools/wafermap/render';
-import type { GalleryOptions, ReportContents, ReportScope, ReportSectionId } from '@wafertools/wafermap/render';
+import { reportContents, renderReportDeck, renderReportSlides } from '@wafertools/wafermap/render';
+import type { GalleryOptions, ReportContents, ReportDeckRequest, ReportScope, ReportSectionId } from '@wafertools/wafermap/render';
+import { writeReportPptx } from './reportPptx';
 import type { WaferMapResult } from '@wafertools/wafermap';
 import { openModal, confirmDialog } from './modal';
 import { makeMenuSelect } from './menuSelect';
 import { createRangeSelection } from './listSelection';
+import { attachTooltip } from './tooltip';
 import {
-  currentConfig, fillTitle, isStandard, loadReportConfigs, orderedSections, removeConfig, saveAs, saveReportConfigs, standardConfig,
+  currentConfig, fillTitle, isBuiltIn, isStandard, loadReportConfigs, shippedConfig, orderedCharts, orderedSections, withChartRows, removeConfig, saveAs, saveReportConfigs,
   withConfig, type ReportConfig, type ReportConfigs,
 } from './reportConfigs';
 
@@ -32,10 +34,13 @@ export interface ReportDialogOptions {
    * have `present` called when the report is ready. `close` is for a report that was cancelled or failed.
    */
   presentStart?: () => { show: (html: string) => void; close: () => void } | undefined;
-  save: (html: string, name: string) => Promise<boolean>;
+  /** Saves the report under `name`: the HTML deck as text, a PowerPoint file as a Blob. */
+  save: (content: string | Blob, name: string) => Promise<boolean>;
   log: (level: 'info' | 'warn' | 'error', message: string) => void;
 }
 
+/** Sections that hold only charts: not counted as sections in the summary line. */
+const CHART_ONLY: ReadonlySet<string> = new Set(['correlation', 'my-plots']);
 const TAB_LABELS: Readonly<Record<string, string>> = { overview: 'Overview', distributions: 'Distributions', correlation: 'Correlation', plots: 'My plots' };
 
 /** The wafertools mark for the title page, as a `data:` URL (the deck is one file); none when it cannot be read. */
@@ -104,13 +109,19 @@ export function openReportDialog(options: ReportDialogOptions): void {
       let naming: 'save-as' | 'rename' | undefined;
 
       const buildPicker = (): void => {
+        const mine = state.configs.filter((c) => c.scope === scope);
+        const option = (c: ReportConfig) => ({ value: c.id, label: c.name });
         const next = makeMenuSelect(
-          [{ group: scope === 'lot' ? 'Lot reports' : 'Wafer reports', options: state.configs.filter((c) => c.scope === scope).map((c) => ({ value: c.id, label: c.name })) }],
+          [
+            { group: 'Ready-made', options: mine.filter(isBuiltIn).map(option) },
+            ...(mine.some((c) => !isBuiltIn(c)) ? [{ group: 'Your configurations', options: mine.filter((c) => !isBuiltIn(c)).map(option) }] : []),
+          ],
           config.id,
           (id) => { const c = state.configs.find((x) => x.id === id); if (c) { commit(c); refresh(); } },
           { ariaLabel: 'Report configuration', className: 'btn-secondary' },
         );
         next.style.flex = '1';
+        attachTooltip(next, 'Choose which sections and charts the report has. Ready-made configurations can be changed, and restored as they ship.');
         picker.replaceWith(next);
         picker = next;
       };
@@ -133,6 +144,13 @@ export function openReportDialog(options: ReportDialogOptions): void {
         endNaming();
         refresh();
       };
+      attachTooltip(saveAsBtn, 'Keep this choice of sections and charts as a new configuration, under a new name');
+      attachTooltip(renameBtn, 'Give this configuration a new name. Ready-made configurations keep their names.');
+      attachTooltip(deleteBtn, () => (isBuiltIn(config)
+        ? 'Put this ready-made configuration back as it ships. Your changes to it are lost.'
+        : 'Delete this configuration'));
+      attachTooltip(nameOk, () => (naming === 'rename' ? 'Rename the configuration' : 'Save the configuration under this name'));
+      attachTooltip(nameCancel, 'Close the name field without saving');
       saveAsBtn.addEventListener('click', () => startNaming('save-as'));
       renameBtn.addEventListener('click', () => startNaming('rename'));
       nameOk.addEventListener('click', finishNaming);
@@ -142,10 +160,11 @@ export function openReportDialog(options: ReportDialogOptions): void {
         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endNaming(); }
       });
       deleteBtn.addEventListener('click', async () => {
-        if (isStandard(config)) {
-          // A standard configuration is never deleted; this puts it back as it ships.
-          if (!await confirmDialog({ title: 'Restore standard', message: `Put ${config.name} back as it ships? Your changes to it are lost.`, confirmLabel: 'Restore' })) return;
-          commit(standardConfig(scope));
+        const shipped = shippedConfig(config);
+        if (shipped) {
+          // A ready-made configuration is never deleted; this puts it back as it ships.
+          if (!await confirmDialog({ title: 'Restore', message: `Put ${config.name} back as it ships? Your changes to it are lost.`, confirmLabel: 'Restore' })) return;
+          commit(shipped);
         } else {
           if (!await confirmDialog({ title: 'Delete configuration', message: `Delete ${config.name}? This cannot be undone.`, confirmLabel: 'Delete' })) return;
           state = removeConfig(state, config);
@@ -156,128 +175,167 @@ export function openReportDialog(options: ReportDialogOptions): void {
       });
 
       // ── Title and subtitle ─────────────────────────────────────────────────
-      const field = (label: string, placeholder: string, read: () => string, write: (v: string) => void): HTMLElement => {
+      /**
+       * A text field of the configuration. `shown` is what it shows when the configuration holds nothing (the title the report
+       * will have), so the field always says what will be used; typing that same text, or clearing the field, keeps nothing.
+       */
+      const field = (label: string, placeholder: string, tip: string, read: () => string, write: (v: string) => void, shown: () => string = () => ''): HTMLElement => {
         const row = el('label', undefined, 'display:flex;gap:8px;align-items:center');
         const input = el('input', undefined, INPUT_STYLE);
         input.type = 'text';
         input.placeholder = placeholder;
-        input.addEventListener('input', () => write(input.value));
+        input.addEventListener('input', () => write(input.value.trim() === shown() ? '' : input.value));
+        input.addEventListener('blur', () => { if (!input.value.trim()) input.value = shown(); });
         row.append(el('span', label, 'min-width:84px;color:var(--text-secondary)'), input);
-        (row as HTMLElement & { sync?: () => void }).sync = () => { input.value = read(); };
+        // On the row once it holds its label, not on the field: the field keeps its label as its name.
+        attachTooltip(row, tip);
+        (row as HTMLElement & { sync?: () => void }).sync = () => { input.value = read() || shown(); };
         return row;
       };
-      const titleRow = field('Title', 'The report’s own title. {lot}, {wafer} and {product} are filled from the data.', () => config.title, (v) => commit({ ...config, title: v }));
-      const subtitleRow = field('Subtitle', 'A second line on the title page', () => config.subtitle, (v) => commit({ ...config, subtitle: v }));
-
-      // ── Sections and charts ────────────────────────────────────────────────
-      const lists = el('div', undefined, 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;flex:1;min-height:0');
-      const column = (heading: string): { col: HTMLElement; list: HTMLElement; up: HTMLButtonElement; down: HTMLButtonElement } => {
-        const col = el('div', undefined, 'display:flex;flex-direction:column;gap:6px;min-height:0');
-        const list = el('div', undefined, LIST_STYLE);
-        list.setAttribute('role', 'group');
-        list.setAttribute('aria-label', heading);
-        const up = button('Move up');
-        const down = button('Move down');
-        const moves = el('div', undefined, 'display:flex;gap:8px');
-        moves.append(up, down);
-        col.append(el('div', heading, 'font-weight:600;color:var(--text-primary);font-size:13px'), list, moves);
-        return { col, list, up, down };
+      // What the report is about, as a title names it: the lot, and for a wafer report the wafer.
+      const subject = (): string | undefined => {
+        const { lot, wafer } = options.fields;
+        return scope === 'lot' ? (lot ? `Lot ${lot}` : undefined) : [lot, wafer].filter(Boolean).join(' · ') || undefined;
       };
-      const sectionsCol = column('Sections');
-      const chartsCol = column('Charts');
-      lists.append(sectionsCol.col, chartsCol.col);
+      /**
+       * The title used when none is typed: a configuration other than the standard one names itself ("Bin analysis — Lot
+       * L1"), so the report says what it is; the standard one has the report's own title.
+       */
+      const defaultTitle = (): string => (isStandard(config) ? contents?.title ?? '' : [config.name, subject()].filter(Boolean).join(' — '));
+      const titleRow = field('Title', '{lot}, {wafer} and {product} are filled from the data',
+        'The title on the first slide. Leave it to use the title shown, or type your own: {lot}, {wafer} and {product} are filled from the data.',
+        () => config.title, (v) => commit({ ...config, title: v }), defaultTitle);
+      const subtitleRow = field('Subtitle', 'A second line on the title page', 'A second line under the title, for example the meeting or the purpose', () => config.subtitle, (v) => commit({ ...config, subtitle: v }));
 
-      const row = (label: string, on: boolean, note: string | undefined, onToggle: (on: boolean) => void): { row: HTMLElement; box: HTMLInputElement } => {
-        const r = el('label', undefined, 'display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--border-mid)');
-        r.style.cursor = 'pointer';
-        r.addEventListener('mouseenter', () => { r.style.background = 'var(--bg-hover-row)'; });
-        r.addEventListener('mouseleave', () => { r.style.background = ''; });
+      // ── Sections, each with its charts ─────────────────────────────────────
+      // One list: each section, then the Insights charts that belong to it, indented. A chart is in the report when it
+      // and its section are ticked; a section ticked off greys its charts but keeps their ticks. Ticking never moves a
+      // row; Move up / Move down move the focused section with its charts, or the focused chart within its section.
+      const lists = el('div', undefined, 'display:flex;flex-direction:column;gap:6px;flex:1;min-height:0');
+      const head = el('div', undefined, 'display:flex;gap:8px;align-items:center');
+      const allBtn = button('Select all');
+      const noneBtn = button('Select none');
+      head.append(el('div', 'Sections and their charts', 'font-weight:600;color:var(--text-primary);font-size:13px;flex:1'), allBtn, noneBtn);
+      const list = el('div', undefined, LIST_STYLE);
+      list.setAttribute('role', 'group');
+      list.setAttribute('aria-label', 'Sections and their charts');
+      const upBtn = button('Move up');
+      const downBtn = button('Move down');
+      attachTooltip(allBtn, 'Tick every section and every chart');
+      attachTooltip(noneBtn, 'Untick every section and every chart');
+      attachTooltip(upBtn, 'Move the selected section, with its charts, one place up; or the selected chart one place up within its section');
+      attachTooltip(downBtn, 'Move the selected section, with its charts, one place down; or the selected chart one place down within its section');
+      const moves = el('div', undefined, 'display:flex;gap:8px');
+      moves.append(upBtn, downBtn);
+      lists.append(head, list, moves);
+
+      type Key = string; // 's:<section id>' or 'c:<chart id>'
+      let focused: Key | undefined;
+      const sectionIds = (): ReportSectionId[] => (contents?.sections ?? []).map((x) => x.id);
+      const sectionsNow = (): Array<{ id: ReportSectionId; on: boolean }> => orderedSections(config, sectionIds());
+      const chartInfo = (id: string) => contents?.charts.find((c) => c.id === id);
+      const sectionOf = (id: string): ReportSectionId => chartInfo(id)?.section ?? 'my-plots';
+      const chartsNow = (): Array<{ id: string; on: boolean }> => orderedCharts(config, (contents?.charts ?? []).map((c) => c.id));
+      const sectionOn = (id: ReportSectionId): boolean => sectionsNow().find((x) => x.id === id)?.on ?? false;
+      /** Every row in list order: a section, then its charts. */
+      const rowsNow = (): Array<{ key: Key; id: string; chart: boolean; on: boolean }> => {
+        const charts = chartsNow();
+        return sectionsNow().flatMap((sec) => [
+          { key: `s:${sec.id}`, id: sec.id as string, chart: false, on: sec.on },
+          ...charts.filter((c) => sectionOf(c.id) === sec.id).map((c) => ({ key: `c:${c.id}`, id: c.id, chart: true, on: c.on })),
+        ]);
+      };
+      const setSection = (id: ReportSectionId, on: boolean): void => commit({ ...config, sections: sectionsNow().map((x) => (x.id === id ? { ...x, on } : x)) });
+      const setChart = (id: string, on: boolean): void => commit(withChartRows(config, chartsNow().map((c) => (c.id === id ? { ...c, on } : c))));
+      const setRow = (key: Key, on: boolean): void => (key.startsWith('s:') ? setSection(key.slice(2) as ReportSectionId, on) : setChart(key.slice(2), on));
+      const selection = createRangeSelection<Key>({
+        visibleIds: () => rowsNow().map((r) => r.key),
+        isSelected: (key) => rowsNow().find((r) => r.key === key)?.on ?? false,
+        setSelected: setRow,
+        onChanged: () => renderList(),
+        focusRow: (n) => list.querySelectorAll<HTMLInputElement>('input')[n]?.focus(),
+      });
+
+      /** A list row: a checkbox and its label; `note` greys it with the reason it has nothing to show, `tag` adds a grey word (a chart's tab). */
+      const row = (label: string, on: boolean, note: string | undefined, onToggle: (on: boolean) => void, tag?: string): { row: HTMLElement; box: HTMLInputElement } => {
+        const r = el('label', undefined, 'display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--border-mid);cursor:pointer');
+        r.className = 'click-row';
         const box = el('input');
         box.type = 'checkbox';
         box.checked = on;
         box.addEventListener('change', () => onToggle(box.checked));
-        const text = el('span', label, `flex:1;${note ? 'color:var(--text-dim)' : ''}`);
-        r.append(box, text);
-        if (note) r.append(el('span', note, 'color:var(--text-dim)'));
+        r.append(box, el('span', label, `flex:1;${note ? 'color:var(--text-dim)' : ''}`));
+        if (note) r.append(el('span', note, 'color:var(--text-dim);font-weight:400'));
+        if (tag) r.append(el('span', tag, 'color:var(--text-dim);font-size:12px;font-weight:400'));
         return { row: r, box };
       };
-      const groupLabel = (text: string): HTMLElement => el('div', text, 'padding:4px 8px;font-size:12px;color:var(--text-dim);background:var(--bg-overlay);border-bottom:1px solid var(--border-mid)');
 
-      // Move up / Move down act on the row last focused in their list.
-      let focusedSection: ReportSectionId | undefined;
-      let focusedChart: string | undefined;
-
-      const sectionIds = (): ReportSectionId[] => (contents?.sections ?? []).map((s) => s.id);
-      const sectionsNow = (): Array<{ id: ReportSectionId; on: boolean }> => orderedSections(config, sectionIds());
-      const sectionSel = createRangeSelection<ReportSectionId>({
-        visibleIds: () => sectionsNow().map((s) => s.id),
-        isSelected: (id) => sectionsNow().find((s) => s.id === id)?.on ?? false,
-        setSelected: (id, on) => commit({ ...config, sections: sectionsNow().map((s) => (s.id === id ? { ...s, on } : s)) }),
-        onChanged: () => renderSections(),
-        focusRow: (n) => sectionsCol.list.querySelectorAll<HTMLInputElement>('input')[n]?.focus(),
-      });
-      function renderSections(): void {
-        const list = sectionsCol.list;
+      function renderList(): void {
+        const scroll = list.scrollTop;
         list.replaceChildren();
-        const info = new Map((contents?.sections ?? []).map((s) => [s.id, s]));
-        for (const s of sectionsNow()) {
-          const i = info.get(s.id);
-          if (!i) continue;
-          const { row: r, box } = row(i.label, s.on, i.available ? undefined : i.empty, (on) => {
-            commit({ ...config, sections: sectionsNow().map((x) => (x.id === s.id ? { ...x, on } : x)) });
-            sectionSel.setAnchor(s.id);
-            renderSummary();
-          });
-          box.addEventListener('click', (e) => { if (sectionSel.handleClick(s.id, e)) e.preventDefault(); });
-          box.addEventListener('keydown', (e) => { if (sectionSel.handleKeydown(s.id, e)) e.preventDefault(); });
-          box.addEventListener('focus', () => { focusedSection = s.id; });
-          list.append(r);
+        const info = new Map((contents?.sections ?? []).map((x) => [x.id, x]));
+        for (const r of rowsNow()) {
+          let label: string, note: string | undefined, tag: string | undefined;
+          if (r.chart) {
+            const c = chartInfo(r.id);
+            label = c?.title ?? r.id;
+            note = c ? undefined : 'not offered for this data';
+            tag = c ? TAB_LABELS[c.tab] : undefined;
+          } else {
+            const i = info.get(r.id as ReportSectionId);
+            if (!i) continue;
+            label = i.label;
+            note = i.available ? undefined : i.empty;
+          }
+          const { row: el2, box } = row(label, r.on, note, (on) => {
+            setRow(r.key, on);
+            selection.setAnchor(r.key);
+            // A section's tick greys or ungreys its charts; a chart's changes its own box only.
+            if (r.chart) renderSummary(); else renderList();
+          }, tag);
+          if (r.chart) {
+            el2.style.paddingLeft = '32px';
+            // Greyed, not unticked, while its section is off: ticking the section again brings it back as it was.
+            if (!sectionOn(sectionOf(r.id))) {
+              el2.style.opacity = '0.5';
+              const sectionName = info.get(sectionOf(r.id) as ReportSectionId)?.label ?? sectionOf(r.id);
+              attachTooltip(el2, `Left out while its section, ${sectionName}, is unticked. Tick the section to bring it back.`);
+            }
+          } else {
+            el2.style.fontWeight = '600';
+            // All · None: tick or untick this section's charts only, leaving the section's own tick alone.
+            const mine = chartsNow().filter((c) => sectionOf(c.id) === r.id);
+            if (mine.length) {
+              const name = info.get(r.id as ReportSectionId)?.label ?? r.id;
+              const pick = (on: boolean): void => {
+                const ids = new Set(mine.map((c) => c.id));
+                commit(withChartRows(config, chartsNow().map((c) => (ids.has(c.id) ? { ...c, on } : c))));
+                renderList();
+              };
+              const link = (text: string, label: string, on: boolean): HTMLButtonElement => {
+                const b = el('button', text, 'padding:2px 4px;font-weight:400');
+                b.className = 'btn-link';
+                b.type = 'button';
+                b.setAttribute('aria-label', label);
+                attachTooltip(b, `${label}. The section's own tick does not change.`);
+                b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pick(on); });
+                return b;
+              };
+              el2.append(
+                link('All', `Tick all charts of ${name}`, true),
+                el('span', '·', 'color:var(--text-dim);font-weight:400'),
+                link('None', `Untick all charts of ${name}`, false),
+              );
+            }
+          }
+          box.addEventListener('click', (e) => { if (selection.handleClick(r.key, e)) e.preventDefault(); });
+          box.addEventListener('keydown', (e) => { if (selection.handleKeydown(r.key, e)) e.preventDefault(); });
+          box.addEventListener('focus', () => { focused = r.key; });
+          list.append(el2);
         }
+        list.scrollTop = scroll;
         renderSummary();
       }
-
-      const chartTitle = (id: string): string => contents?.charts.find((c) => c.id === id)?.title ?? id;
-      const chartSel = createRangeSelection<string>({
-        visibleIds: () => [...config.charts, ...(contents?.charts ?? []).map((c) => c.id).filter((id) => !config.charts.includes(id))],
-        isSelected: (id) => config.charts.includes(id),
-        setSelected: (id, on) => {
-          const has = config.charts.includes(id);
-          if (on && !has) commit({ ...config, charts: [...config.charts, id] });
-          else if (!on && has) commit({ ...config, charts: config.charts.filter((c) => c !== id) });
-        },
-        onChanged: () => renderCharts(),
-        focusRow: (n) => chartsCol.list.querySelectorAll<HTMLInputElement>('input')[n]?.focus(),
-      });
-      function renderCharts(): void {
-        const list = chartsCol.list;
-        list.replaceChildren();
-        const known = new Set((contents?.charts ?? []).map((c) => c.id));
-        const add = (id: string, on: boolean, note?: string): void => {
-          const { row: r, box } = row(chartTitle(id), on, note, (now) => {
-            commit({ ...config, charts: now ? [...config.charts, id] : config.charts.filter((c) => c !== id) });
-            chartSel.setAnchor(id);
-            renderCharts();
-            chartsCol.list.querySelectorAll<HTMLInputElement>('input')[[...chartSel_visible()].indexOf(id)]?.focus();
-          });
-          box.addEventListener('click', (e) => { if (chartSel.handleClick(id, e)) e.preventDefault(); });
-          box.addEventListener('keydown', (e) => { if (chartSel.handleKeydown(id, e)) e.preventDefault(); });
-          box.addEventListener('focus', () => { focusedChart = id; });
-          list.append(r);
-        };
-        // The report's charts first, in report order (Move up / Move down change it); then the rest, by Insights tab.
-        if (config.charts.length) {
-          list.append(groupLabel('In the report, in this order'));
-          for (const id of config.charts) add(id, true, known.has(id) ? undefined : 'not offered for this data');
-        }
-        for (const tab of ['overview', 'distributions', 'correlation', 'plots']) {
-          const rest = (contents?.charts ?? []).filter((c) => c.tab === tab && !config.charts.includes(c.id));
-          if (!rest.length) continue;
-          list.append(groupLabel(TAB_LABELS[tab]));
-          for (const c of rest) add(c.id, false);
-        }
-        renderSummary();
-      }
-      const chartSel_visible = (): string[] => [...config.charts, ...(contents?.charts ?? []).map((c) => c.id).filter((id) => !config.charts.includes(id))];
 
       const move = <T>(items: readonly T[], at: number, by: number): T[] | undefined => {
         const to = at + by;
@@ -286,36 +344,46 @@ export function openReportDialog(options: ReportDialogOptions): void {
         [out[at], out[to]] = [out[to], out[at]];
         return out;
       };
-      const moveSection = (by: number): void => {
-        const all = sectionsNow();
-        const next = move(all, all.findIndex((s) => s.id === focusedSection), by);
-        if (!next) return;
-        commit({ ...config, sections: next });
-        renderSections();
-        sectionsCol.list.querySelectorAll<HTMLInputElement>('input')[next.findIndex((s) => s.id === focusedSection)]?.focus();
+      const moveFocused = (by: number): void => {
+        if (!focused) return;
+        const id = focused.slice(2);
+        if (focused.startsWith('s:')) {
+          const all = sectionsNow();
+          const next = move(all, all.findIndex((x) => x.id === id), by);
+          if (!next) return;
+          commit({ ...config, sections: next });
+        } else {
+          // Within its section: swap with the chart before or after it there, the other sections' charts untouched.
+          const all = chartsNow();
+          const mine = all.filter((c) => sectionOf(c.id) === sectionOf(id));
+          const next = move(mine, mine.findIndex((c) => c.id === id), by);
+          if (!next) return;
+          let k = 0;
+          commit(withChartRows(config, all.map((c) => (sectionOf(c.id) === sectionOf(id) ? next[k++] : c))));
+        }
+        const key = focused;
+        renderList();
+        list.querySelectorAll<HTMLInputElement>('input')[rowsNow().findIndex((r) => r.key === key)]?.focus();
       };
-      const moveChart = (by: number): void => {
-        if (!focusedChart || !config.charts.includes(focusedChart)) return;
-        const next = move(config.charts, config.charts.indexOf(focusedChart), by);
-        if (!next) return;
-        commit({ ...config, charts: next });
-        renderCharts();
-        chartsCol.list.querySelectorAll<HTMLInputElement>('input')[next.indexOf(focusedChart)]?.focus();
+      upBtn.addEventListener('click', () => moveFocused(-1));
+      downBtn.addEventListener('click', () => moveFocused(1));
+      const selectAll = (on: boolean): void => {
+        commit(withChartRows({ ...config, sections: sectionsNow().map((x) => ({ ...x, on })) }, chartsNow().map((c) => ({ ...c, on }))));
+        renderList();
       };
-      sectionsCol.up.addEventListener('click', () => moveSection(-1));
-      sectionsCol.down.addEventListener('click', () => moveSection(1));
-      chartsCol.up.addEventListener('click', () => moveChart(-1));
-      chartsCol.down.addEventListener('click', () => moveChart(1));
+      allBtn.addEventListener('click', () => selectAll(true));
+      noneBtn.addEventListener('click', () => selectAll(false));
 
       // ── Summary line and footer ────────────────────────────────────────────
       const summary = el('div', undefined, 'color:var(--text-secondary)');
       function renderSummary(): void {
         if (!contents) return;
-        const info = new Map(contents.sections.map((s) => [s.id, s]));
-        const on = sectionsNow().filter((s) => s.on && info.get(s.id)?.available && s.id !== 'charts').length;
-        const charts = sectionsNow().find((s) => s.id === 'charts')?.on ? config.charts.length : 0;
-        summary.textContent = `${on} section${on === 1 ? '' : 's'} and ${charts} chart${charts === 1 ? '' : 's'}. The title page and the data details are always included.`
-          + (config.charts.length && !charts ? ' The Charts section is off, so no chart is included.' : '');
+        const info = new Map(contents.sections.map((x) => [x.id, x]));
+        const on = sectionsNow().filter((x) => x.on && info.get(x.id)?.available && !CHART_ONLY.has(x.id)).length;
+        const charts = config.charts.filter((id) => sectionOn(sectionOf(id))).length;
+        const greyed = config.charts.length - charts;
+        summary.textContent = `${on} section${on === 1 ? '' : 's'} and ${charts} chart${charts === 1 ? '' : 's'}. The title page, the contents and the data details are always included.`
+          + (greyed ? ` ${greyed} ticked chart${greyed === 1 ? ' is' : 's are'} left out because ${greyed === 1 ? 'its section is' : 'their sections are'} off.` : '');
       }
 
       const footer = el('div', undefined, 'display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap');
@@ -323,42 +391,58 @@ export function openReportDialog(options: ReportDialogOptions): void {
       const buttons = el('div', undefined, 'display:flex;gap:8px;align-items:center');
       const status = el('span', '', 'color:var(--text-secondary);display:none');
       status.setAttribute('role', 'status');
-      const cancelBtn = button('Cancel');
+      // Changes are saved as they are made, so this only closes; while a report is being made it stops it.
+      const cancelBtn = button('Close');
       const saveBtn = button('Save as HTML…');
+      const pptxBtn = button('Save as PowerPoint…');
       const presentBtn = button('Present', 'primary');
-      buttons.append(status, cancelBtn, saveBtn, presentBtn);
+      buttons.append(status, cancelBtn, saveBtn, pptxBtn, presentBtn);
+      attachTooltip(cancelBtn, () => (running ? 'Stop making the report' : 'Close this window. Your changes are already saved.'));
+      attachTooltip(saveBtn, 'Save the report as one HTML file. Open it in a browser to show the slides, or print it there to make a PDF.');
+      attachTooltip(pptxBtn, 'Save the report as a PowerPoint file (.pptx), with tables you can edit');
+      attachTooltip(presentBtn, 'Show the report as slides in the browser. The arrow keys move between slides; F is full screen.');
       footer.append(note, buttons);
 
       const busy = (on: boolean): void => {
-        status.style.display = on ? '' : 'none';
+        if (on) status.style.display = '';
+        cancelBtn.textContent = on ? 'Cancel' : 'Close';
         saveBtn.style.display = on ? 'none' : '';
+        pptxBtn.style.display = on ? 'none' : '';
         presentBtn.style.display = on ? 'none' : '';
-        for (const b of [saveAsBtn, renameBtn, deleteBtn, sectionsCol.up, sectionsCol.down, chartsCol.up, chartsCol.down]) b.disabled = on;
+        for (const b of [saveAsBtn, renameBtn, deleteBtn, upBtn, downBtn, allBtn, noneBtn]) b.disabled = on;
       };
       cancelBtn.addEventListener('click', () => { if (running) { running.abort(); } else handle.close(); });
 
-      const make = async (then: (html: string) => Promise<void> | void, onFail?: () => void): Promise<void> => {
+      /** Makes the report with `render` (as HTML, or as slides for PowerPoint), then does `then` with it. */
+      const make = async <T>(
+        render: (maps: readonly WaferMapResult[], request: ReportDeckRequest) => Promise<T>,
+        then: (report: T) => Promise<string | undefined> | string | undefined,
+        onFail?: () => void,
+      ): Promise<void> => {
         if (running) return;
         running = new AbortController();
         busy(true);
         try {
           const sections = sectionsNow().filter((s) => s.on).map((s) => s.id);
-          const html = await renderReportDeck(options.maps, {
+          const report = await render(options.maps, {
             scope,
             sections,
-            charts: sections.includes('charts') ? config.charts : [],
-            title: config.title.trim() ? fillTitle(config.title, options.fields) : undefined,
-            subtitle: config.subtitle.trim() || (isStandard(config) ? undefined : config.name),
+            // wmap leaves out the charts of a section that is off.
+            charts: config.charts,
+            title: config.title.trim() ? fillTitle(config.title, options.fields) : (isStandard(config) ? undefined : defaultTitle()),
+            subtitle: config.subtitle.trim() || undefined,
             producer: { name: 'tsmap', version: options.appVersion, url: 'https://wafertools.github.io', icon: await markDataUrl() },
             details: options.sources.length ? [{ label: options.sources.length === 1 ? 'Source file' : 'Source files', value: options.sources.join(', ') }] : [],
             gallery: options.gallery,
             onProgress: (message) => { status.textContent = message; },
             signal: running.signal,
           });
-          await then(html);
-          handle.close();
+          // The dialog stays open: a report presented can still be saved, and the other way round.
+          status.textContent = (await then(report)) ?? '';
+          if (!status.textContent) status.style.display = 'none';
         } catch (err) {
           onFail?.();
+          status.style.display = 'none';
           if ((err as { name?: string })?.name === 'AbortError') options.log('info', 'Report cancelled.');
           else options.log('error', `The report could not be made: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
@@ -369,14 +453,26 @@ export function openReportDialog(options: ReportDialogOptions): void {
       presentBtn.addEventListener('click', () => {
         // The window opens now, while the click still counts as the user's: a browser blocks one opened later.
         const early = options.presentStart?.();
-        void make((html) => {
+        void make(renderReportDeck, (html) => {
           if (early) early.show(html); else options.present(html);
           options.log('info', `Report opened: ${config.name}.`);
+          return 'Opened in the browser.';
         }, () => early?.close());
       });
-      saveBtn.addEventListener('click', () => void make(async (html) => {
-        const name = `${(options.fields.lot ?? options.fields.wafer ?? 'report').replace(/[^\w.-]+/g, '_')}-report.html`;
-        if (await options.save(html, name)) options.log('info', `Report saved: ${name}.`);
+      // The data's name, then the configuration's (unless standard): PROD-LOT-12-bin-analysis.html.
+      const fileName = (ext: string): string => {
+        const slug = (t: string): string => t.trim().toLowerCase().replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '');
+        return `${[options.fields.lot ?? options.fields.wafer ?? 'report', isStandard(config) ? 'report' : slug(config.name)].map((t) => t.replace(/[^\w.-]+/g, '_')).join('-')}.${ext}`;
+      };
+      const saved = async (content: string | Blob, name: string): Promise<string | undefined> => {
+        if (!await options.save(content, name)) return undefined;
+        options.log('info', `Report saved: ${name}.`);
+        return `Saved: ${name}.`;
+      };
+      saveBtn.addEventListener('click', () => void make(renderReportDeck, (html) => saved(html, fileName('html'))));
+      pptxBtn.addEventListener('click', () => void make(renderReportSlides, async (slides) => {
+        status.textContent = 'Writing the PowerPoint file…';
+        return saved(await writeReportPptx(slides), fileName('pptx'));
       }));
 
       // ── Assembly ───────────────────────────────────────────────────────────
@@ -386,17 +482,16 @@ export function openReportDialog(options: ReportDialogOptions): void {
 
       function refresh(): void {
         buildPicker();
-        deleteBtn.textContent = isStandard(config) ? 'Restore standard' : 'Delete';
-        renameBtn.disabled = isStandard(config);
+        deleteBtn.textContent = isBuiltIn(config) ? 'Restore' : 'Delete';
+        renameBtn.disabled = isBuiltIn(config);
         for (const r of [titleRow, subtitleRow]) (r as HTMLElement & { sync?: () => void }).sync?.();
-        renderSections();
-        renderCharts();
+        renderList();
       }
       refresh();
       void reportContents(options.maps, scope, options.gallery.insights?.plots ?? []).then((c) => {
         contents = c;
         loading.remove();
-        lists.style.display = 'grid';
+        lists.style.display = 'flex';
         refresh();
       }).catch((err: unknown) => {
         loading.textContent = `What this report can hold could not be read: ${err instanceof Error ? err.message : String(err)}`;
