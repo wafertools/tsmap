@@ -156,13 +156,13 @@ The main screen has eight areas. You will see them all numbered once, then descr
 
 ---
 
-<!-- covers: Load sample data; tsmap guide › Loading sample data -->
+<!-- covers: Load sample data ▾; Load sample data ▾ › Process corner lot; Load sample data ▾ › Production lot; tsmap guide › Loading sample data -->
 
 # Everything starts here
 
-**Load sample data** opens a synthetic lot of 25 wafers, so you can follow along without any files of your own. Most labs in these lessons use it.
+**Load sample data ▾** opens one of two synthetic lots of 25 wafers, so you can follow along without any files of your own. Most labs in these lessons use the **Process corner lot**.
 
-![The start screen, with Load sample data outlined](images/00/start-screen.png)
+![The start screen with the Load sample data menu open: Process corner lot and Production lot](images/00/start-screen.png)
 
 ---
 
@@ -275,7 +275,7 @@ Press **F** to fill the window, and **Esc** to close it.
 
 ---
 
-# Thirteen short lessons
+# Fourteen short lessons
 
 tsmap is quick to pick up. Load a file and you can start looking at it straight away, so you do not have to finish the lessons before using the app. They are there for when you want to go further.
 
@@ -291,7 +291,7 @@ tsmap is quick to pick up. Load a file and you can start looking at it straight 
 # Try it yourself
 
 1. Open the web app: [wafertools.github.io/tsmap/app](https://wafertools.github.io/tsmap/app/), or install the desktop app from the [releases page](https://github.com/wafertools/tsmap/releases/latest)
-2. Click **Load sample data**
+2. Click **Load sample data ▾**, then **Process corner lot**
 3. Find all eight areas from the tour
 4. Click **Insights**, then **Maps** to come back
 

@@ -100,7 +100,7 @@ export const scenario = {
     {
       id: '10b-reprobed-card',
       title: 'Insights: the Re-probed dies card shows where on the wafers the retests are',
-      steps: [['click', '[data-wmap-view="insights"]'], ['wait', 1500], ['scrollIntoView', '[data-wmap-chart-card][data-wmap-chart-title*="Re-probed"]', 70], ['hover', '#toolbar-title']],
+      steps: [['click', '[data-wmap-view="insights"]'], ['wait', 1500], ['click', '[data-wmap-overview-more="where"]'], ['wait', 600], ['scrollIntoView', '[data-wmap-chart-card][data-wmap-chart-title*="Re-probed"]', 70], ['hover', '#toolbar-title']],
       checks: [isVisible('[data-wmap-chart-card][data-wmap-chart-title*="Re-probed"]', 'the Re-probed card is showing')],
       shots: [{ name: 'reprobed-card', clip: { target: '[data-wmap-chart-card][data-wmap-chart-title*="Re-probed"]', pad: 8 } }],
     },

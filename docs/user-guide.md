@@ -31,8 +31,8 @@ The guide follows the order you meet things in:
 - [Reference](#reference) — command line, opening from a URL, file associations, every definitions file format, column-name detection, saved settings, desktop vs browser.
 
 **In the app**, this guide continues straight into the full wafer map guide in the same window —
-the wafer map toolbar, its plot modes, and every Insights tab panel (yield, per-test pass rate,
-bin pareto, process capability, boxplot, histogram, wafer-to-wafer trend, correlation, scatter)
+the wafer map toolbar, its plot modes, and every Insights chart (the Overview's Yield, Bins, Tests,
+Where and Why sections, the Distributions charts, correlation and scatter, the Data tables)
 are covered there, with no separate page to open. Reading this outside the app (e.g. the docs
 site), see the [wafer map guide](https://wafertools.github.io/wafermap/user-guide/) directly for
 that part.
@@ -113,11 +113,17 @@ close it with ×, Escape or a click outside it: **Keep editing** returns to the 
 
 ### Loading sample data
 
-The empty state has a **Load sample data** button that loads a bundled synthetic lot — 25
-wafers across 5 process corners — through the normal load flow, so
-you can see tsmap working before opening your own files. Available on both desktop and
-browser. Its process-corner [splits](#wafer-splits) apply automatically, so the loaded
-lot is ready to explore with **Group by → Split** right away.
+The start screen has a **Load sample data ▾** menu with two bundled synthetic lots, so you can see
+tsmap working before opening your own files. The same two lots are in the **Sample data** part of
+**Open files ▾**. Both load through the normal load flow, on the desktop and in the browser.
+
+- **Process corner lot** (`PVT-LOT-05`): 25 wafers in five process corners, tested in five sessions. Its
+  process-corner [splits](#wafer-splits) apply automatically, so the lot is ready to explore with
+  **Group by → Split** right away. It has two voltage sweeps with no limits, **Fmax @ 0.65V** to **0.95V**
+  (MHz) and **Iddq @ 0.65V** to **0.95V** (µA), which the Examples draw as sweep plots.
+- **Production lot** (`PROD-LOT-12`): 25 wafers of 593 dies of one process at high yield, on four test
+  sites, one STDF file per wafer. It shows what a running line sees: an edge leak on three wafers, a
+  scratch, a centre cluster, a reticle defect and a probe site that wears and is cleaned.
 
 #### Sample files
 
@@ -126,7 +132,8 @@ The repository's `sample_data/` folder holds synthetic lots for trying each feat
 
 | File | What it shows | Where to look |
 | --- | --- | --- |
-| `PVT-LOT-05.zip` with `PVT-LOT-05_splits.csv` | A full lot of 25 wafers across 5 process corners, as a zip of one STDF file per probe session. The five sessions differ in temperature, tester, program revision and burn-in time (each with its own effect on the data), on a 4-site probe card, with six parametric and eight functional tests. This is the lot behind **Load sample data**. | **Group by → Split**; the Insights correlation tab |
+| `PVT-LOT-05.zip` with `PVT-LOT-05_splits.csv` | A full lot of 25 wafers across 5 process corners, as a zip of one STDF file per probe session. The five sessions differ in temperature, tester, program revision and burn-in time (each with its own effect on the data), on a 4-site probe card, with six parametric and eight functional tests and two voltage sweeps. This is the **Process corner lot** of **Load sample data ▾**. | **Group by → Split**; the Insights correlation tab; the sweep Examples on **My plots** |
+| `PROD-LOT-12.zip` | A production lot of 25 wafers of 593 dies at high yield, as a zip of one STDF file per wafer, on four test sites: an edge leak on three wafers, a scratch, a centre cluster, a reticle defect, and a probe site that wears and is cleaned. This is the **Production lot** of **Load sample data ▾**. | The Summary panel's **Worth a look**; **Test sites**; Insights' **Where** section |
 | `PVT-LOT-05_testdefs.csv`, `_testdefs_spec.csv`, `_testdefs_edgecases.csv` | Test-definitions files for that lot: names and test limits; test limits **and** spec limits on the same tests; and a robustness check with an unrecognised column and malformed lines, each reported in the log without dropping the rest of the file. | **Setup ▾ → Tests…** → load. The spec file adds LSL/USL lines and a capability judged against the spec limits |
 | `RETEST-LOT-07.csv` | Dies probed more than once: most failing dies are retested and about two thirds recover, a few passing dies are re-probed and some of those fail, and a few recovered dies fail a third probe. | **Setup ▾ → Retests…**: each choice gives its own yield. The die tooltip's retest count; the log's note about repeated dies |
 | `MPW-LOT-08.csv` | A multi-project wafer: a small cluster of dies repeats in every reticle. | **Overlays ▾ → Compact layout** and **Layout diagnostics** |
@@ -135,7 +142,7 @@ The repository's `sample_data/` folder holds synthetic lots for trying each feat
 | `EDGE-LOT-01`, `HY-LOT-04`, `CLUST-LOT-03`, `PARAM-LOT-02` (`.zip` for the lot, holding its session STDFs; `_S1`… `.stdf`/`.atdf` per probe session, `_W01`… per wafer, `.csv` merged, `_splits.csv`) | Four lots, each with one story (an edge-ring defect, a high-yield lot, a failure cluster, a parametric shift) probed on four sites with five functional tests each, and its own wafer and die size: 300 mm with 10×8 mm dies (799 dies a wafer), 150 mm with 10 mm dies (145), 200 mm with 8×6 mm dies (581) and 300 mm with 5 mm dies (2,709). Each lot is probed in several sessions that differ in tester, handler, probe card, operator and date, and the wafers differ in a fab split; some of these change the data and one is a decoy (`HY-LOT-04` has none that do). The lot's `.stdf` is the sessions written one after another, `.csv` is the same lot as one export, and `_splits.csv` is the fab's split. Open several together for a mixed gallery and the file filter. | The Summary panel's findings; **Open files ▾ → Scan a folder…**; the gallery's **Columns** (keys **1** to **5**, **0** for Auto) on the 2,709-die lot |
 | `COORDLESS-LOT-01.stdf`, `TESTNUM-COORDLESS-01.{csv,json,parquet}`, `ALL-COORDLESS-01.csv` | Wafers whose dies have no reported position: one positioned, one mixed, one with none. | [Dies with no position](#dies-with-no-reported-position) |
 | `TESTNUM-LONG-01`, `TESTNUM-WIDE-01` (`.csv`, `.json`, `.parquet`) | Real test numbers in long format (no name column, with validity limits and boundary values) and in wide format (numeric column headers). | The column mapping dialog's test number choice |
-| `CORR-LOT-01.parquet`, `PARQUET-LOT-01.parquet`, `sample-lot.zip`, `large.zip` | Parquet with designed correlations, a general Parquet lot, the **Load sample data** lot (`PVT-LOT-05.zip` under another name), and a 66 MB zip holding a 358 MB STDF to try a large load. | Open directly: a `.zip`, `.gz` or `.bz2` file is read without unpacking |
+| `CORR-LOT-01.parquet`, `PARQUET-LOT-01.parquet`, `sample-lot.zip`, `large.zip` | Parquet with designed correlations, a general Parquet lot, the **Process corner lot** (`PVT-LOT-05.zip` under another name), and a 66 MB zip holding a 358 MB STDF to try a large load. | Open directly: a `.zip`, `.gz` or `.bz2` file is read without unpacking |
 
 ### Open files
 
@@ -613,7 +620,7 @@ low yield or distinctive bin patterns. These yield and bin findings are fast to 
 One category of finding takes longer to compute: regions that read unusually high or low on a
 specific *test value* ("the edge ring reads 8% high on VDD_CORE"). That comparison scales with the
 number of dies × tests, so it runs automatically only when the load is small enough to take about a
-second. A larger load shows a row at the top of What stands out instead, saying the test-value
+second. A larger load shows a note under the Summary panel's report buttons instead, saying the test-value
 findings are not included, how many tests and dies they would cover and roughly how long they would
 take, with an **Analyse** button. Analysing recomputes in place with no reload, for every wafer of the
 lot at once, and the findings stay for as long as the load is open.
@@ -744,8 +751,9 @@ reachable with nothing loaded.
 The [Chart reference](https://wafertools.github.io/wafermap/charts/) describes each chart, plot and table: what it shows, how to read it and where to find it.
 
 The **Insights** side of the **Maps | Insights** switch at the far right of the toolbar row (both the single-wafer view and the gallery have
-their own) switches to a grid of statistical panels — yield, per-test pass rate, bin pareto,
-process capability, boxplot, histogram, wafer-to-wafer trend, correlation, and scatter — sharing
+their own) switches to a grid of charts and tables — the Overview's Yield, Bins, Tests, Where and Why
+sections, the Distributions charts of one test and of all tests, the correlation matrix and scatter,
+and the Data tables — sharing
 the same parsed, in-memory data as the map, so switching never re-parses.
 
 **Every panel, its controls, and its grouping/drill-down behaviour are documented in full in
@@ -771,8 +779,8 @@ how tsmap feeds data into it:
 - A single-wafer load has nothing to group by, so every panel simply shows that one
   wafer's own data and the **Group by** control doesn't appear.
 
-If you loaded wafers to compare two process arms, the panel to reach for is **per-test pass
-rate** on the Overview: with **Group by** set to your split, it ranks the tests worst-first
+If you loaded wafers to compare two process arms, the chart to reach for is **Pass rate by test**
+in the Overview's Tests section: with **Group by** set to your split, it ranks the tests worst-first
 with one sub-bar per arm, which is the question a split experiment is usually run to answer.
 It reports rates rather than counts, so arms with different wafer counts stay comparable. The
 same comparison is written into the **lot summary report**, so it can leave the app.
@@ -839,6 +847,64 @@ to open that die's wafer with the die ringed, showing the test whose column you 
 To tabulate just some dies, select them on a map (or drag a rectangle on the Insights scatter) and right-click:
 the menu offers the same tables for the selection. With **Select the same dies on every wafer** on in the gallery
 toolbar, one selection covers those positions on every wafer.
+
+### Presentations: Report…
+
+**Report…** in the toolbar makes a presentation of what is shown: a slide deck with a title page, a contents
+slide, the maps, the tables and the Insights charts you choose, and a last slide with the data details (the
+source files, the pass bins, and the program and versions that made it). It is shown once a lot or a wafer is
+open.
+
+The dialog's three buttons make the same presentation in three ways. All three leave the dialog open, so you
+can present and save without choosing again:
+
+- **Present** opens it in the browser. The arrow keys move between slides and **F** is full screen. To make a
+  PDF, use the browser's **Print** and choose **Save as PDF**, **Landscape**: each slide is one page.
+- **Save as HTML…** keeps it as one HTML file, which opens in any browser.
+- **Save as PowerPoint…** saves the same slides as a `.pptx` file, with tables you can edit.
+
+**Ready-made presentations.** The picker at the top offers presentations ready to use:
+
+- **What stands out**, the default: the lot at a glance, then a slide for each item **Worth a look** lists,
+  with its chart and maps of its dies.
+- **Yield**, **Bins**, **Tests**, **Where** and **Why**, grouped as the Insights Overview groups its charts.
+- **Test report**, about tests you choose (up to six): **Choose tests…** asks for them. Its test tables, test
+  value maps and group comparison cover only those tests, with a chart of each.
+- **Full report**: every section.
+
+Several can be ticked together as one presentation ("Yield and Why"); Full report is only ever used alone.
+A presentation other than Full report is named in its title ("Yield and Why — Lot PROD-LOT-12"), and the
+**Title** field shows the title it will have. Type over it to use your own; `{lot}`, `{wafer}` and `{product}`
+are filled from the data. **Subtitle** adds a second line on the title page.
+
+**Sections and their charts.** The list under the title holds every section of the presentation, grouped
+under the Overview's headings, with the Insights charts of each section indented under it. Tick a section
+or a chart to include it; a chart is included when it and its section are ticked. Unticking a section greys
+its charts and keeps their ticks. **All · None** on a section's row ticks or unticks its charts only.
+**Move up** and **Move down** move the selected section with its charts, or a chart within its section.
+A section that has nothing to show for this data stays in the list, greyed, with the reason.
+
+Some sections have settings of their own:
+
+- **Worth a look items**: how many items get a slide of their own, whether the Low ones are listed in one
+  table or left out, and whether each item has maps of its dies.
+- **Wafer maps**: hard or soft bins; how many maps on a slide (as many as fit, or 12, 6 or 2, larger the
+  fewer there are, or one wafer to a slide); the order (as loaded, or the lowest yield first); a **Stacked
+  fails** map first; and whether each wafer's own map follows it.
+- **Bin breakdown**: stacked maps of the 3 or 5 largest fail bins.
+- **Test value maps**: each test's stacked map, or every wafer's.
+
+**Your own configurations.** Changes are saved as you make them. **Save as…** keeps the current choice under a
+new name, listed under **Your configurations**; **Rename…** and **Delete** act on your own, and **Restore**
+puts a ready-made one back as it ships. Configurations travel in the settings file
+([Taking settings to another machine](#taking-settings-to-another-machine)).
+
+**From a chart.** Every Insights chart's **⋯** menu has **Add to report**, which adds the chart to the
+configuration in use and ticks its section.
+
+A presentation is laid out for slides: short titles with a second line, large text, charts that fill the
+slide, and at most 8 table rows to a slide. A longer table shows its worst 8 rows and says what the rest hold.
+A load split by temperature or lot has a divider slide before each part.
 
 ### Sweeps
 

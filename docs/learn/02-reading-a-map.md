@@ -376,7 +376,7 @@ tsmap tells you when something about a map needs care. A **⚠** or **⛔** butt
 # Try it yourself
 
 1. Open the [single wafer](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-single-wafer.stdf&dataFormat=stdf) and find the toolbar's four groups
-2. **Clear files**, then **Load sample data**
+2. **Clear files**, then **Load sample data ▾ → Process corner lot**
 3. **Plot mode → Test Value → fmax_MHz**: which split reads lowest?
 4. **Overlays → Ring boundaries**, then back to **Hard Bin**
 5. Zoom into W04 · SS and hover a failing die

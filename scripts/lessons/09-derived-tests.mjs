@@ -81,13 +81,13 @@ export const scenario = {
     {
       id: '01f-close-selector',
       title: 'Close the selector without importing: the definitions file loaded next replaces this test',
-      steps: [['click', `${SELECTOR} button[aria-label="Close"]`], ['wait', 800], PARK],
+      steps: [['click', `${SELECTOR} button[aria-label="Close"]`], ['wait', 500], ['click', '[role="dialog"] button:has-text("Discard")'], ['wait', 800], PARK],
       shots: [],
     },
     {
       id: '02-load-definitions',
       title: 'Setup ▾ → Tests… and Load definitions: the file brings readable names and 7 derived tests',
-      steps: [['openTestsDialog'], ['chooseFile', SEL_BTN('Load definitions'), SWEEP_DEFS], ['wait', 600]],
+      steps: [['openTestsDialog'], ['click', SEL_BTN('Definitions file')], ['wait', 300], ['chooseFile', '[role="menuitem"]:has-text("Load definitions…")', SWEEP_DEFS], ['wait', 600]],
       checks: [hasText(SELECTOR, '7 derived')],
       shots: [{ name: 'selector-loaded', clip: { target: SELECTOR, pad: 12 } }],
     },
@@ -107,7 +107,7 @@ export const scenario = {
     {
       id: '05-plot-mode',
       title: 'A derived test is an ordinary test: it is in Plot mode, marked †',
-      steps: [['click', `${GT} button[aria-label="Plot mode"]`], ['wait', 400], ['hover', `[role="menu"][aria-label="Plot mode"] [role^="menuitem"]:has-text("Test Value")`], ['wait', 500], ['fillInput', 'input[placeholder^="Filter tests"]', 'plateau'], ['wait', 500]],
+      steps: [['click', `${GT} button:is([aria-label="Plot mode"], [aria-label^="Plot mode:"])`], ['wait', 400], ['hover', `[role="menu"][aria-label="Plot mode"] [role^="menuitem"]:has-text("Test Value")`], ['wait', 500], ['fillInput', 'input[placeholder^="Filter tests"]', 'plateau'], ['wait', 500]],
       checks: [isVisible('[role="menu"][aria-label="Plot mode"]', 'the Plot mode menu is open')],
       shots: [{ name: 'plot-mode-derived', clip: { rect: { x: 380, y: 40, width: 700, height: 320 } } }],
     },

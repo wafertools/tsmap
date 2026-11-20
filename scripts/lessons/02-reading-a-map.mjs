@@ -14,15 +14,15 @@ import { SAMPLEDATA } from '../lib/paths.mjs';
 
 const GT = '[data-wmap-toolbar="gallery"]';
 const CARD = '.wmap-gallery-card';
-const btn = (label) => `${GT} button[aria-label="${label}"]`;
+const btn = (label) => `${GT} button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
 const menu = (label) => `[role="menu"][aria-label="${label}"]`;
 const row = (text) => `[role^="menuitem"]:has-text("${text}")`;
-const cardBtn = (label) => `${CARD} >> nth=0 >> button[aria-label="${label}"]`;
+const cardBtn = (label) => `${CARD} >> nth=0 >> button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
 const PARK = ['hover', '#toolbar-title'];
 const SELECTOR = '#tsmap-test-selector-overlay [role="dialog"]';
 const LIMITS = '[role="dialog"]:has(p:has-text("Rename tests and set the limits"))';
 const SINGLE = '[data-wmap-toolbar="single"]';
-const one = (label) => `${SINGLE} button[aria-label="${label}"]`;
+const one = (label) => `${SINGLE} button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
 const SWITCH = '[data-wmap-view-switch]';
 
 /** A shot of an open toolbar menu: the menu and its button, with room round them. */
@@ -83,7 +83,7 @@ export const scenario = {
     {
       id: '01-sample-lot',
       title: 'The sample lot in Hard Bin mode, and the gallery toolbar',
-      steps: [['click', '#reset-btn'], ['wait', 800], ['click', 'button:has-text("Load sample data")'], ['waitForWafers'], PARK],
+      steps: [['click', '#reset-btn'], ['wait', 800], ['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'], PARK],
       checks: [hasText('[data-wmap-gallery-meta]', 'PVT-LOT-05'), hasText('[data-wmap-gallery-legend]', 'HARD BIN')],
       shots: [{ name: 'gallery-toolbar', clip: { target: GT, pad: 40 } }],
     },

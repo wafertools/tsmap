@@ -187,6 +187,18 @@ export interface MenuRowOptions {
    * Omit for an ordinary action row.
    */
   checked?: boolean;
+  /**
+   * The click leaves the menu open (a row of several that can be ticked together): `onClick` updates the rows itself,
+   * through `setMenuRowChecked`. Default false: the menu closes before `onClick` runs.
+   */
+  keepOpen?: boolean;
+}
+
+/** A toggle row's state, changed while its menu stays open (`MenuRowOptions.keepOpen`). */
+export function setMenuRowChecked(row: HTMLElement, on: boolean): void {
+  row.setAttribute('aria-checked', String(on));
+  const box = row.firstElementChild;
+  if (box) box.textContent = on ? '☑' : '☐';
 }
 
 /**
@@ -226,7 +238,7 @@ export function makeMenuRow(close: () => void, opts: MenuRowOptions): HTMLButton
   }
 
   if (enabled) {
-    row.addEventListener('click', () => { close(); opts.onClick(); });
+    row.addEventListener('click', () => { if (!opts.keepOpen) close(); opts.onClick(); });
   }
   if (opts.hint) attachTooltip(row, opts.hint);
   return row;

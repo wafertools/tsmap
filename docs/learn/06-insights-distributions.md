@@ -39,9 +39,15 @@ Yield tells you how many dies passed. The measurements behind it tell you how cl
 
 # The Distributions tab
 
-This tab is about how values spread: process capability, a box plot per wafer, a histogram and the trend across wafers. It answers "are my tests healthy, or close to failing?"
+This tab is about how values spread. It answers "are my tests healthy, or close to failing?" It is in two parts. **Test by test** comes first and shows one test in several charts. **All tests** follows, with every test on one chart.
 
 ![The Distributions tab](images/06/distributions.png)
+
+---
+
+# Which test it opens on
+
+When you open Distributions, **Test by test** shows the test the analysis points at: the test of the costliest item in Worth a look, or else the test with the lowest Ppk. In the sample lot that is **Fmax @ 0.65V**. You can pick any other test from the **Test** menu.
 
 ---
 
@@ -50,7 +56,7 @@ This tab is about how values spread: process capability, a box plot per wafer, a
 
 # Tests by wafer
 
-Which wafers behave differently from the rest? At the top of Distributions, **Tests by wafer** picks the tests whose wafers differ most and draws them as a grid. Each row is a test and each column is a wafer.
+Which wafers behave differently from the rest? Under **All tests**, **Tests by wafer** picks the tests whose wafers differ most and draws them as a grid. Each row is a test and each column is a wafer.
 
 ![The Tests by wafer grid, six tests by twenty-five wafers](images/06/tests-by-wafer.png)
 
@@ -161,23 +167,45 @@ When a test has both kinds, a **Limits** choice appears on the box plot, histogr
 ---
 
 <!-- _class: split -->
+<!-- _class: split -->
+<!-- covers: chart › Test value by site -->
+
+# Test value by site
+
+When the dies were tested on two sites or more, **Test value by site** draws a box for each site, for the same test. A site whose box sits apart from the others points at that site's hardware, not at the wafers.
+
+![Test value by site: a box per test site](images/06/by-site.png)
+
+---
+
+<!-- _class: split -->
+<!-- covers: chart › Probability plot of a test; wmap guide › The cumulative probability plot; Site chip -->
+
+# Probability plot of a test
+
+**Probability plot of a test** draws each die at the share of dies at or below its value, on a scale where a normal distribution falls on a straight line. There is a line for each site, or for each group with Group by on. A bend or a step in a line shows a second population.
+
+![The probability plot, one line per site](images/06/probability-plot.png)
+
+---
+
 <!-- covers: Wafer; Wafer menu › (one per wafer) -->
 
 # One wafer or all
 
-The histogram has a **Wafer** menu: all wafers pooled, or one wafer. Type to filter the list.
+The histogram has a **Wafer** menu: all wafers together, or one wafer. Type to filter the list.
 
 ![The Wafer menu on the value histogram](images/06/wafer-menu.png)
 
 ---
 
-<!-- covers: Bands on a line; chart › Wafer-to-wafer trend; wmap guide › Bands on a line -->
+<!-- covers: Bands on a line; chart › Test value by wafer order; wmap guide › Bands on a line -->
 
-# Wafer-to-wafer trend
+# Test value by wafer order
 
-Is the process drifting from wafer to wafer? This chart shows each wafer's mean in slot order, with a band of ±1 standard deviation. There is no sort, because a drift only shows in sequence.
+Is the process drifting from wafer to wafer? **Test value by wafer order** shows each wafer's mean in wafer order, with a band of ±1 standard deviation. Its axis names the wafers. There is no sort, because a drift only shows in sequence.
 
-![The wafer-to-wafer trend of ioff_nA](images/06/trend.png)
+![Test value by wafer order for ioff_nA](images/06/trend.png)
 
 ---
 
@@ -188,7 +216,7 @@ Is the process drifting from wafer to wafer? This chart shows each wafer's mean 
 
 **Control chart** shows the same wafers against control limits, with the points that break a rule marked.
 
-![The control chart view of the wafer-to-wafer card](images/06/trend-control.png)
+![The control chart view of Test value by wafer order](images/06/trend-control.png)
 
 ---
 
@@ -209,13 +237,12 @@ With Group by on, each group's bars are a share of its own dies, so groups of di
 ---
 
 <!-- _class: split -->
-<!-- covers: Cumulative; wmap guide › The cumulative probability plot -->
 
-# Histogram or cumulative
+# The probability plot when grouped
 
-**Cumulative** draws the same values as a curve instead of bars. Each die sits at the share of dies at or below its value, on a scale where a normal distribution falls on a straight line. A group whose curve is further right has higher values, and a steeper curve is a tighter spread.
+With Group by on, **Probability plot of a test** draws one line for each split. A split whose line is further right has higher values, and a steeper line is a tighter spread.
 
-![The same values drawn as a cumulative curve, one line per split](images/06/histogram-cumulative.png)
+![The probability plot, one line per split](images/06/histogram-cumulative.png)
 
 ---
 
@@ -254,11 +281,11 @@ Comparing groups raises a fair question: why not use every die? Because the dies
 
 ---
 
-<!-- covers: Comparing groups of wafers; wmap guide › Comparing groups of wafers; chart › Comparison by group; glossary › Welch test, Kruskal–Wallis and q-value -->
+<!-- covers: wmap guide › Comparing groups of wafers; chart › Comparison by group; glossary › Welch test, Kruskal–Wallis and q-value -->
 
 # Comparing groups
 
-When you compare groups, the table gives you three things to read.
+With Group by on, the cards that compare the groups follow under a heading of their own. Their table gives you three things to read.
 
 - [**Welch p**](https://wafertools.github.io/tsmap/learn/glossary/#welch-p), [**Rank p**](https://wafertools.github.io/tsmap/learn/glossary/#rank-p): how likely a difference this large is by chance
 - [**q**](https://wafertools.github.io/tsmap/learn/glossary/#q) corrects p for many tests: read q
@@ -272,7 +299,7 @@ When you compare groups, the table gives you three things to read.
 
 # Tests by group
 
-With Group by on, **Tests by wafer** becomes **Tests by split**: one column for each group instead of each wafer, in z-scores again. A group that is dark across several rows differs on several tests at once, which suggests one cause.
+With Group by on, **Tests by wafer** becomes **Tests by split**: one column for each group instead of each wafer, in z-scores again. A group that is strongly coloured across several rows differs on several tests at once, which suggests one cause.
 
 ![Tests by split, six tests by five splits](images/06/tests-by-split.png)
 
@@ -324,9 +351,28 @@ Every chart is drawn from numbers, and you can have them. **Data**, the tab afte
 
 # Statistics
 
-The **Data** tab holds the same numbers as tables, in three sub-tabs: Statistics, Wafers and Dies. Statistics has two tables, each with its own CSV button: <span class="badge" role="img" aria-label="callout 1">1</span> **Test values CSV** and <span class="badge" role="img" aria-label="callout 2">2</span> **Functional CSV**.
+The **Data** tab holds the same numbers as tables, in three sub-tabs: Statistics, Wafers and Dies. Statistics has two tables, each with its own CSV button: <span class="badge" role="img" aria-label="callout 1">1</span> **Test values CSV**, and **Functional CSV** under the table of functional tests. **Below lo** and **Above hi** count the dies outside each limit.
 
-![The Statistics table with its two CSV buttons outlined](images/06/data-statistics.png)
+![The Statistics table with the Test values CSV button outlined](images/06/data-statistics.png)
+
+---
+
+<!-- _class: split -->
+<!-- covers: By; By › Lot; By › Wafer; By › Site; Data › By › (a wafer field) -->
+
+# Statistics by group
+
+**By** compares the statistics across groups. Choose **Wafer**, **Site** or any wafer field, such as the split. You get one table with a row for each test and group, so a site or a split that reads differently is easy to see.
+
+![The By menu on the Statistics table](images/06/data-by.png)
+
+---
+
+# Statistics by site
+
+Here the statistics are **By** site: each test has a row for each of the four test sites. Compare the rows of one test to see whether a site reads high or low.
+
+![The Statistics table by site](images/06/data-by-site.png)
 
 ---
 
@@ -334,7 +380,7 @@ The **Data** tab holds the same numbers as tables, in three sub-tabs: Statistics
 
 # Wafers
 
-The Wafers table has one row per wafer: its lot fields, die counts, yield and the mean of each test.
+The Wafers table has one row per wafer: its lot fields, die counts, yield, a column for each bin, and the mean of each test.
 
 ![The Wafers table](images/06/data-wafers.png)
 
@@ -354,7 +400,7 @@ The Dies table has one row per die: position, ring, quadrant, site, bins, every 
 
 # Try it yourself
 
-1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data**, then switch to **Insights**
+1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data ▾ → Process corner lot**, then switch to **Insights**
 2. On **Distributions**, pick **ioff_nA** and turn on **Clip outliers**
 3. On **Data → Dies**, export the table
 

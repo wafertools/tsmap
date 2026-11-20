@@ -49,9 +49,9 @@ A gallery shows each wafer on its own card. This is [`EDGE-LOT-01`](https://wafe
 
 # Stack the lot
 
-One wafer's pattern can be chance. The same die positions failing on many wafers is not. Under **Lot aggregation**, three plot modes lay the wafers over one another, so what repeats stands out.
+One wafer's pattern can be chance. The same die positions failing on many wafers is not. Under **Lot aggregation**, four plot modes lay the wafers over one another, so what repeats stands out.
 
-![The Plot mode menu with its three stacked modes outlined](images/04/plot-mode-stacked.png)
+![The Plot mode menu with its four stacked modes outlined](images/04/plot-mode-stacked.png)
 
 ---
 
@@ -69,6 +69,14 @@ Stacked Hard Bins draws one card per bin. Each die position is coloured by how m
 Stacked Soft Bins does the same for soft bins, so each lot-level failure mode shows as its own map.
 
 ![Stacked Soft Bins for EDGE-LOT-01](images/04/stack-soft.png)
+
+---
+
+<!-- covers: Plot mode › Stacked fails -->
+
+# Stacked Fails
+
+Stacked Fails draws one map for the whole lot. Each die position is coloured by the number of wafers on which a die there fails, whatever its fail bin. It shows in one picture where failures repeat from wafer to wafer.
 
 ---
 

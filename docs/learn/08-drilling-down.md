@@ -269,7 +269,7 @@ Each card's **Charts and tables** button, the small chart icon in its toolbar, o
 
 # Try it yourself
 
-1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data**
+1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data ▾ → Process corner lot**
 2. **Filter…**, add **Split**, keep only **SS**, **Apply**
 3. **Remove** the filter. Drag a box on W02 · FF and right-click it
 4. Open **Value histogram**, then **Process capability**: which test has the lowest Ppk?

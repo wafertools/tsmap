@@ -128,7 +128,7 @@ The **Bin 1**, **Bin 2** and **Bin 3** buttons above the plot show or hide the d
 
 # The Mixed Split warning
 
-A strong r is not always real. Pooling splits can make a trend that is only the groups sitting at different levels, not a link inside each group (Simpson's paradox). The card warns when the dies mix a field, so you know to check.
+A strong r is not always real. Putting the dies of several splits together can make a trend that is only the groups sitting at different levels, not a link inside each group (Simpson's paradox). With **All dies together** chosen, the card warns when the dies mix a field, so you know to check.
 
 ![The Mixed Split warning above the matrix](images/07/mixed-warning.png)
 
@@ -146,7 +146,7 @@ The first check is to look at one wafer. The **Wafer** menu narrows the scatter 
 
 # Inside one wafer
 
-Looking at W07 alone, r is −0.564, not −0.81. Part of the pooled figure may come from the splits sitting at different levels. The warning is gone because only one wafer is left. The link is still there, but weaker than the pooled figure suggested.
+Looking at W07 alone, r is −0.564, not −0.81. Part of the figure for all the dies together may come from the splits sitting at different levels. The warning is gone because only one wafer is left. The link is still there, but weaker than the all-dies figure suggested.
 
 ![The scatter for W07 · TT only](images/07/one-wafer.png)
 
@@ -163,21 +163,24 @@ The second check is to look at each group. With Group by on, the scatter colours
 ---
 
 <!-- _class: split -->
-# Within groups
+<!-- covers: Within wafers; Between wafers; All dies together -->
 
-You can run the same check on the whole matrix. With Group by on, it offers **Pooled | Within Split**. Pooled is the matrix you have seen. **Within** takes each group's own mean off every test first.
+# Three ways to read the matrix
 
-![The matrix drawn Within Split, with Within outlined](images/07/within-groups.png)
+You can run the same check on the whole matrix. It has three views. **Within wafers** is the one it opens with: each wafer's own mean is taken off every test first. **Between wafers** (from five wafers) compares the wafers' means. **All dies together** takes every die as it is.
+
+![The matrix drawn Within wafers, with Within wafers outlined](images/07/within-groups.png)
 
 ---
 
-# Pooled or within
+# Within or together
 
-Compare the two views pair by pair.
+Compare the views pair by pair.
 
-- Taking the group means off means a difference in level between groups is not read as a link between tests
-- A pair that is strong pooled but weak within is the groups sitting at different levels, not the tests moving together
-- A pair that stays strong within is a link inside every group
+- Taking each wafer's mean off means a difference in level between wafers or splits is not read as a link between tests
+- A pair that is strong with all dies together but weak within wafers is the wafers or splits sitting at different levels, not the tests moving together
+- A pair that stays strong within wafers is a link on every wafer
+- Between wafers asks a different question: whether a wafer that is high on one test is high on another
 
 ---
 
@@ -185,7 +188,7 @@ Compare the two views pair by pair.
 
 # Group by
 
-You can also look at one group on its own. **Group by → Split**, then **Show → TT**: the matrix and scatter use only TT's dies. `idsat_p_uA` against `vth_p_mV` reads r = −0.41 inside TT, not −0.81 pooled. The link holds, but part of the pooled figure was the splits sitting at different levels.
+You can also look at one group on its own. **Group by → Split**, then **Show → TT**: the matrix and scatter use only TT's dies. `idsat_p_uA` against `vth_p_mV` reads r = −0.41 inside TT, not −0.81 for all the dies together. The link holds, but part of the larger figure was the splits sitting at different levels.
 
 ![The Correlation tab with Show set to TT](images/07/grouped.png)
 
@@ -211,7 +214,7 @@ To find out which dies sit at an extreme of the relationship, drag a rectangle o
 
 # Try it yourself
 
-1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data**, then **Insights → Correlation**
+1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data ▾ → Process corner lot**, then **Insights → Correlation**
 2. Click the cell for **idsat_p_uA** and **vth_p_mV**: what is r?
 3. Pick **W07 · TT** in the **Wafer** menu: how does r change?
 4. **Group by → Split**, then **Show → TT**, and pick the same two tests again in **X** and **Y**: does it still hold?
@@ -224,7 +227,7 @@ To find out which dies sit at an extreme of the relationship, drag a rectangle o
 # Check your results
 
 2. **`idsat_p_uA`** against **`vth_p_mV`** reads r = −0.81: when one rises the other falls. (`vth_n_mV` against `idsat_n_uA` reads −0.81 as well.)
-3. On W07 · TT alone r is **−0.564**, weaker than the pooled −0.81. The warning has gone, because one wafer is not a mix of splits.
+3. On W07 · TT alone r is **−0.564**, weaker than the −0.81 for all the dies together. The warning has gone, because one wafer is not a mix of splits.
 
 ---
 
@@ -232,7 +235,7 @@ To find out which dies sit at an extreme of the relationship, drag a rectangle o
 
 # Check your results, continued
 
-4. Inside TT, r is **−0.41**: still clearly negative, but weaker than pooled. Some of the pooled figure came from the splits sitting at different levels.
+4. Inside TT, r is **−0.41**: still clearly negative, but weaker than −0.81. Some of that figure came from the splits sitting at different levels.
 5. The menu names how many dies you selected; it depends on the box you drag.
 
 ---
@@ -241,7 +244,7 @@ To find out which dies sit at an extreme of the relationship, drag a rectangle o
 
 - The matrix shows every pair; a cell opens that pair as a scatter
 - r says two tests move together, not why
-- Check it wafer by wafer and group by group before trusting a pooled figure
+- Check it wafer by wafer and group by group before trusting a figure for all the dies together
 
 Next you will learn to filter and chart exactly the dies you care about.
 

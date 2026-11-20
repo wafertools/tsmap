@@ -351,8 +351,8 @@ More in the [user guide](../user-guide.md#reference)
 <!-- _class: next -->
 <!-- _paginate: false -->
 
-# That is every lesson
+# Next lesson
 
-Back to [the start](00-welcome.md), or open the app and try your own data.
+[13 · Presentations →](13-presentations.md)
 
-wafermap is the library tsmap is built on. To use it in your own application, see the [wafermap documentation](https://wafertools.github.io/wafermap/), [quickstart](https://wafertools.github.io/wafermap/quickstart/) and [developer guide](https://wafertools.github.io/wafermap/guide/).
+Turn what you found into slides.

@@ -3,7 +3,7 @@ marp: true
 theme: tsmap
 paginate: true
 title: "05 · Insights: where yield is lost"
-description: "Yield by wafer, bins, pass rates, part average testing, what divides yield, and Group by."
+description: "The Overview's sections: yield and bins by wafer, the bin pareto, pass rates, regions, what divides yield, part average testing, and Group by."
 teaser: "Which wafers, bins and tests lose yield, and what divides it."
 footer: "Learn tsmap · 05 Insights: where yield is lost"
 ---
@@ -45,36 +45,29 @@ The **Maps | Insights** switch <span class="badge" role="img" aria-label="callou
 
 ---
 
+<!-- covers: Yield; Bins; Tests; Where; Why -->
+
 # The Overview
 
-Read it from the top. **What stands out** comes first when something does, then **What divides yield**, then the standing cards: yield, bins, pass rates and regions. Scroll down: every card is a chart you can click.
+The Overview is in five sections: **Yield**, **Bins**, **Tests**, **Where** and **Why**. The links after **Sections:**, under the headline tiles, jump to each one. Scroll down: every card is a chart you can click.
 
 ![Insights Overview on the sample lot](images/05/insights-overview.png)
 
 ---
 
-# What stands out, as charts
-
-The Overview's **What stands out** is the same list as in the Summary panel (lesson 03), in the same categories and order, with each item drawn as the chart that shows it. Each card starts with the item's impact and strength, and a line saying why it is shown.
-
-A lot with nothing to show has no What stands out here, and its Overview starts with the standing cards.
-
----
-
 <!-- _class: split -->
-<!-- covers: Show on map -->
 
-# Show on map
+# One sentence first
 
-**Show on map** opens the map that shows a card's item. On a card about groups of wafers that leads with a test, the button names that test.
+Each section opens with one sentence. When **Worth a look** (lesson 03) holds an item for the section, the sentence is that item, with its importance. Otherwise it gives the plain figures, such as how much of the loss the largest bin holds.
 
-![A What stands out card, with Show on map outlined](images/05/worth-a-look.png)
+![The Where section's sentence, outlined](images/05/section-sentence.png)
 
 ---
 
-# Cards about groups of wafers
+# From the panel to the charts
 
-A card about groups of wafers has no **Show on map**, because it has no place on the map. It is a bar of yield for each group, such as each split. When Insights is already grouped by that field, the card is left out, because the yield card shows the same bars.
+The Summary panel and the Overview tell the same story. In the panel, **Chart** on a row and **all in Insights ▸** open the Overview at the section that holds the item, so you go straight from a row to its charts.
 
 ---
 
@@ -100,11 +93,22 @@ With **Sort: yield** on, the bars run from highest yield to lowest, so the weake
 ---
 
 <!-- _class: split -->
+<!-- covers: chart › Bins by wafer -->
+
+# Bins by wafer
+
+The Yield section also has **Bins by wafer**. Each wafer is one bar, divided into its bins as a share of its dies, in the bins' own colours. A wafer with a tall band of one fail bin shows which failure made it low.
+
+![Bins by wafer: each wafer's dies by bin](images/05/bins-by-wafer.png)
+
+---
+
+<!-- _class: split -->
 <!-- covers: Hard bins; Soft bins; chart › Bin pareto -->
 
 # Bin pareto
 
-The bin pareto shows where the lost dies went. A pareto chart is one bar per bin, largest first, with the running share of all dies as a line. The biggest bars are the ones to chase first. **Hard bins** or **Soft bins** switches the bin type. Click a bar to chart or tabulate its dies.
+The bin pareto, in the Bins section, shows where the lost dies went. A pareto chart is one bar per bin, largest first, with the running share of all dies as a line. The biggest bars are the ones to chase first. **Hard bins** or **Soft bins** switches the bin type. Click a bar to chart or tabulate its dies.
 
 ![The hard bin pareto, with Soft bins outlined](images/05/bin-pareto.png)
 
@@ -120,12 +124,18 @@ Soft bins (lesson 00) are numbered separately from hard bins, so the two charts 
 
 ---
 
+# Tests behind each bin
+
+Beside the pareto, **Tests behind each bin** is a table of the fail bins against the tests. Each cell counts the dies in that bin that fail that test, so you can see which test puts dies in which bin. A die that fails several tests counts under each. Click a count for its dies.
+
+---
+
 <!-- _class: split -->
 <!-- covers: Test limits; Tester flag; Functional; chart › Pass rate by test -->
 
 # Pass rate by test
 
-The share of judged dies that pass each test, lowest first, so the tests that cost you most are at the top. The three buttons choose how a die is judged.
+In the Tests section, this chart shows the share of judged dies that pass each test, lowest first, so the tests that cost you most are at the top. The three buttons choose how a die is judged. Above it, **Parametric tests outside limits** counts each test's dies below and above its limits.
 
 ![The pass rate card with its three judging buttons outlined](images/05/pass-rate.png)
 
@@ -156,7 +166,7 @@ The share of judged dies that pass each test, lowest first, so the tests that co
 
 # Ring yield by wafer
 
-Is the loss at the edge on every wafer, or just on a few? This grid answers it: a row for each ring and a column for each wafer, each cell coloured by its yield. Ring 1 is the centre and the last ring the edge. **Heatmap | Diagram** <span class="badge" role="img" aria-label="callout 1">1</span> in the card's header chooses how the rings are drawn.
+Is the loss at the edge on every wafer, or on a few? In the Where section, this grid has a row for each ring and a column for each wafer, coloured by yield. Ring 1 is the centre. **Heatmap | Diagram** <span class="badge" role="img" aria-label="callout 1">1</span> in the card's header chooses how the rings are drawn.
 
 ![Ring yield by wafer: rings down the side, wafers across, each cell coloured by yield, with Diagram outlined](images/05/ring-yield-by-wafer.png)
 
@@ -164,10 +174,10 @@ Is the loss at the edge on every wafer, or just on a few? This grid answers it: 
 
 # Reading the ring grid
 
-Look for the shape of the dark cells.
+Low yield is drawn in vermillion and high yield in pale green, from 50% to 100%. Look for the shape of the vermillion cells.
 
-- A dark row across every column is a process pattern: that ring loses yield on every wafer
-- A dark cell in one column is one wafer
+- A vermillion row across every column is a process pattern: that ring loses yield on every wafer
+- A vermillion cell in one column is one wafer
 - Click a cell for the dies in that ring on that wafer
 
 ---
@@ -177,18 +187,18 @@ Look for the shape of the dark cells.
 
 # Ring yield as a diagram
 
-**Diagram** draws the same rings as a wafer, pooled over every wafer, with each ring labelled with its yield. Use it to see the pattern across the wafer at a glance; use the heatmap to see which wafers it comes from. Click a region for its dies.
+**Diagram** draws the same rings as a wafer, counting every wafer, with each ring labelled with its yield. Use it to see the pattern across the wafer at a glance; use the heatmap to see which wafers it comes from. Click a region for its dies.
 
 ![The Ring yield diagram: four rings, each labelled with its yield](images/05/ring-yield.png)
 
 ---
 
 <!-- _class: split -->
-<!-- covers: chart › Quadrant yield by wafer -->
+<!-- covers: ▸ More charts *; chart › Quadrant yield by wafer -->
 
 # Quadrant yield by wafer
 
-Quadrant yield by wafer is the same grid, for the four quadrants. A quadrant that is low on every wafer points at something one-sided in the process; one that is low on a single wafer points at that wafer.
+The other region charts are folded under **▸ More charts**, at the end of the Where section. Quadrant yield by wafer is the same grid, for the four quadrants. A quadrant that is low on every wafer points at something one-sided in the process; one that is low on a single wafer points at that wafer.
 
 ![Quadrant yield by wafer: quadrants down the side, wafers across, each cell coloured by yield](images/05/quadrant-yield-by-wafer.png)
 
@@ -199,7 +209,7 @@ Quadrant yield by wafer is the same grid, for the four quadrants. A quadrant tha
 
 # Quadrant yield as a diagram
 
-With **Diagram** chosen, each quadrant is labelled with its yield, pooled over every wafer. A quadrant well below the rest shows a one-sided loss. Click a region for its dies.
+With **Diagram** chosen, each quadrant is labelled with its yield, counting every wafer. A quadrant well below the rest shows a one-sided loss. Click a region for its dies.
 
 ![The Quadrant yield diagram](images/05/quadrant-yield.png)
 
@@ -212,7 +222,7 @@ With **Diagram** chosen, each quadrant is labelled with its yield, pooled over e
 
 Many testers probe several dies at once, each through its own numbered **site**. When a lot's dies come from two or more sites, this card shows the yield of each site over every wafer, so you can tell a weak probe site from a weak wafer.
 
-![Yield by site: four sites, each with its pooled yield](images/05/yield-by-site.png)
+![Yield by site: four sites, each with its yield](images/05/yield-by-site.png)
 
 ---
 
@@ -279,9 +289,17 @@ Charts are not dead ends. Click a mark to go deeper.
 
 # What divides yield
 
-Yield differs between wafers. This card checks whether it differs along a line you know about: each wafer field, such as the split or the tester, is compared for yield and the top fail bins (four or more wafers). Each field is one row: two bars, the worst and the best group's mean yield, a sentence giving the gap in points, and a **Confidence** of **Clear**, **Possible** or **Not clear**. Clear means a low [**q**](https://wafertools.github.io/tsmap/learn/glossary/#q): the groups differ by more than noise, so it is where to look, not why. A button under a field opens its other measures. Fields that change together, such as the tester, node and probe card here, divide the wafers identically, so the card shows them as one row, since the wafers cannot tell them apart.
+Yield differs between wafers. The **Why** section checks whether it differs along a line you know about: each wafer field, such as the split or the tester, is compared for yield and the top fail bins (four or more wafers). Each field is one row: two bars, the worst and the best group's mean yield, and a sentence giving the gap in points.
 
 ![The What divides yield card](images/05/what-divides-yield.png)
+
+---
+
+# Confidence
+
+Each row of What divides yield has a **Confidence** of **High**, **Medium** or **Low**. High means a low [**q**](https://wafertools.github.io/tsmap/learn/glossary/#q): the groups differ by more than noise, so it is where to look, not why. A button under a field opens its other measures.
+
+Fields that change together, such as the tester, node and probe card here, divide the wafers identically. The card shows them as one row, because the wafers cannot tell them apart.
 
 ---
 
@@ -293,17 +311,17 @@ A field can also rank because it goes with a group that has an effect of its own
 
 ---
 
-<!-- covers: Part average testing (PAT); Show all 25 wafers; chart › Part average testing (PAT); glossary › Part average testing (PAT) -->
+<!-- covers: ▸ Part average testing; chart › Part average testing (PAT); glossary › Part average testing (PAT) -->
 
 # Part average testing
 
-Some dies pass every limit and still look wrong, because they sit far from the rest of their wafer. Part average testing (PAT) finds them. The card counts them per wafer; **Show all 25 wafers** lists every wafer.
+Some dies pass every limit and still look wrong, because they sit far from the rest of their wafer. Part average testing (PAT) finds them. At the foot of the Overview, click **▸ Part average testing** to open its card. The card counts these dies per wafer.
 
 ![The Part average testing card, left part](images/05/pat-card.png)
 
 ---
 
-<!-- covers: Map the verdicts; Plot mode › PAT verdict; chart › PAT verdict map -->
+<!-- covers: Plot mode › PAT verdict; chart › PAT verdict map -->
 
 # Map the verdicts
 
@@ -375,7 +393,7 @@ The bin pareto offers **Bin mix** when grouped: one bar per split, divided into 
 
 # Pass rate as a grid
 
-When grouped, **Pass rate by test** offers **Grid**: the worst 25 tests down the side and the splits across, each cell coloured by pass rate. A test that fails in one split stands out as one dark cell. With more than 25 tests the bar view also shows the worst 25; **All tests** shows the rest.
+When grouped, **Pass rate by test** offers **Grid**: the worst 25 tests down the side and the splits across, each cell coloured by pass rate. A test that fails in one split stands out as one vermillion cell. With more than 25 tests the bar view also shows the worst 25; **All tests** shows the rest.
 
 ![Pass rate by test as a grid of test by split](images/05/pass-rate-grid.png)
 
@@ -391,7 +409,7 @@ Beside **Group by** and **Show**, **Columns** sets how many columns of cards eve
 
 # Try it yourself
 
-1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data**, then switch to **Insights**
+1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data ▾ → Process corner lot**, then switch to **Insights**
 2. **Sort: yield**, then open **Pass rate by test**: which test passes least often?
 3. **Group by → Split**: which split has the lowest yield?
 
@@ -408,7 +426,7 @@ Beside **Group by** and **Show**, **Columns** sets how many columns of cards eve
 
 # Recap
 
-- **Overview** shows where yield is lost: by wafer, by bin and by test
+- **Overview** shows where yield is lost in five sections: Yield, Bins, Tests, Where and Why
 - Every chart has a **⋯** menu, and every mark opens something
 - **What divides yield** and **Part average testing** point at causes; **Group by** compares groups
 

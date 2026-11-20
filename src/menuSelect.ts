@@ -136,11 +136,14 @@ export function makeMenuSelect(
     let flatIdx = 0;
     const uid = Math.random().toString(36).slice(2, 8);
     for (const g of groups) {
-      const header = document.createElement('div');
-      header.setAttribute('role', 'presentation');
-      header.textContent = g.group;
-      header.style.cssText = `padding:4px 8px 2px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:var(--tracking);color:${cssVar('--text-muted')};`;
-      popup.appendChild(header);
+      // A group with no name (a plain list of choices) has no header.
+      if (g.group) {
+        const header = document.createElement('div');
+        header.setAttribute('role', 'presentation');
+        header.textContent = g.group;
+        header.style.cssText = `padding:4px 8px 2px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:var(--tracking);color:${cssVar('--text-muted')};`;
+        popup.appendChild(header);
+      }
 
       for (const o of g.options) {
         const idx = flatIdx++;

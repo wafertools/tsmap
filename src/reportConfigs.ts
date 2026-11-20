@@ -1,15 +1,26 @@
-// The user's report configurations: which sections and charts a report holds, in which order, and its title, by name,
-// for the wafer report and the lot report. Kept across loads and restarts, and carried in the settings file.
+// The user's presentation configurations: which sections and charts a presentation holds, in which order, how its maps are
+// shown, which tests it is about, and its title, by name, for a wafer and for a lot. Kept across loads and restarts, and
+// carried in the settings file.
 //
-// The two standard configurations always exist and can be edited like any other; Restore standard puts one back. A
-// configuration is a list of ids, never data: it applies to any lot, and an id the data or this version lacks is left out
-// of the report (a chart the data does not draw is named on the report's last slide).
+// The ready-made configurations are wmap's ready-made presentations (`presentationPresets`): What stands out, one per
+// Insights Overview group, Test report and Full report. Several can be ticked together as one (`combinePresets`). They
+// always exist and can be edited like any other; Restore puts one back as it ships, and only a changed one is stored. A
+// configuration is a list of ids and settings, never data: it applies to any lot, and an id the data or this version lacks
+// is left out (a chart the data does not draw is named on the presentation's last slide). A test it names that a lot does
+// not have is left out too.
 
-import type { ReportScope, ReportSectionId } from '@wafertools/wafermap/render';
+import { combinePresets, presentationPresets } from '@wafertools/wafermap/render';
+import type {
+  OverviewGroup, PresentationPreset, ReportItemsOptions, ReportMapOptions, ReportScope, ReportSectionId, ReportValueMapOptions,
+} from '@wafertools/wafermap/render';
 import { storageKey } from './storageKeys';
 
 const KEY = storageKey('tsmap:report-configs');
-const VERSION = 1;
+/**
+ * 3: the ready-made presentations come from wmap (`presentationPresets`) and can be ticked together. The copies earlier
+ * versions stored of their own ready-made configurations are dropped (Report… was not yet released).
+ */
+const VERSION = 3;
 
 export interface ReportConfig {
   id: string;
@@ -29,6 +40,18 @@ export interface ReportConfig {
   /** The report's title, with `{lot}`, `{wafer}` and `{product}` filled from the data; empty for the report's own. */
   title: string;
   subtitle: string;
+  /** How the wafers' bin maps are shown (bins, maps to a slide, order, Stacked fails, the wafers' maps, fail-bin stacks). */
+  maps?: ReportMapOptions;
+  /** How the test value maps are shown (stacked, or every wafer's). */
+  valueMaps?: Pick<ReportValueMapOptions, 'layout'>;
+  /** The tests the presentation is about, by test number (at most the library's limit); all when absent or empty. */
+  tests?: number[];
+  /** A presentation about chosen tests (Test report): choosing it asks for the tests when none are chosen. */
+  needsTests?: boolean;
+  /** The Overview groups whose items it shows; every group's when absent. */
+  topics?: OverviewGroup[];
+  /** How many items get a slide, what is done with the Low ones, and whether their maps are drawn. */
+  items?: ReportItemsOptions;
 }
 
 export interface ReportConfigs {
@@ -37,57 +60,68 @@ export interface ReportConfigs {
   lastUsed: Partial<Record<ReportScope, string>>;
 }
 
-const STANDARD_NAMES: Readonly<Record<ReportScope, string>> = { wafer: 'Standard wafer report', lot: 'Standard lot report' };
-export const standardId = (scope: ReportScope): string => `standard-${scope}`;
+// The ready-made ones, by id: `preset-<scope>-<key>`, or several keys joined by `+` for ready-made ones ticked together.
+const PREFIX = 'preset-';
+export const presetId = (scope: ReportScope, keys: readonly string[]): string => {
+  const order = presentationPresets(scope).map((p) => p.key);
+  return `${PREFIX}${scope}-${[...keys].sort((a, b) => order.indexOf(a) - order.indexOf(b)).join('+')}`;
+};
+/** The ready-made presentations a configuration is, by key: one, several ticked together, or none (one of the user's). */
+export function presetKeys(config: Pick<ReportConfig, 'id' | 'scope'>): string[] {
+  const head = `${PREFIX}${config.scope}-`;
+  if (!config.id.startsWith(head)) return [];
+  const keys = config.id.slice(head.length).split('+');
+  const known = new Set(presentationPresets(config.scope).map((p) => p.key));
+  return keys.length && keys.every((k) => known.has(k)) ? keys : [];
+}
+
+/** Full report: every section, in the library's order (and any a later version adds). Its title is the report's own. */
+export const standardId = (scope: ReportScope): string => presetId(scope, ['full']);
 export const isStandard = (config: ReportConfig): boolean => config.id === standardId(config.scope);
+/** The configuration a kind of report opens on the first time: What stands out. */
+const firstId = (scope: ReportScope): string => presetId(scope, ['worth']);
+
+function fromPreset(scope: ReportScope, keys: readonly string[], p: PresentationPreset): ReportConfig {
+  return {
+    id: presetId(scope, keys), name: p.name, scope,
+    sections: p.sections ? p.sections.map((id) => ({ id, on: true })) : null, ...(p.sections ? { othersOff: true } : {}),
+    charts: [...p.charts], title: '', subtitle: '',
+    ...(p.maps && Object.keys(p.maps).length ? { maps: { ...p.maps } } : {}),
+    ...(p.valueMaps ? { valueMaps: { ...p.valueMaps } } : {}),
+    ...(p.needsTests ? { needsTests: true } : {}),
+    ...(p.topics ? { topics: [...p.topics] } : {}),
+    ...(p.items ? { items: { ...p.items } } : {}),
+  };
+}
+
+/** The ready-made presentation as it ships: Full report alone, else every one ticked (`combinePresets`). */
+export function presetConfig(scope: ReportScope, keys: readonly string[]): ReportConfig | undefined {
+  const p = combinePresets(scope, keys);
+  return p ? fromPreset(scope, p.key.split('+'), p) : undefined;
+}
 
 export function standardConfig(scope: ReportScope): ReportConfig {
-  return { id: standardId(scope), name: STANDARD_NAMES[scope], scope, sections: null, charts: [], title: '', subtitle: '' };
+  return presetConfig(scope, ['full'])!;
 }
 
-/**
- * Ready-made configurations, from the least to the most, after each kind's standard one: a starting point to present as
- * it is or to change. Each names the sections it includes, in order (every other section is off), and its charts.
- */
-const READY: Readonly<Record<ReportScope, ReadonlyArray<{ key: string; name: string; sections: ReportSectionId[]; charts: string[] }>>> = {
-  lot: [
-    { key: 'summary', name: 'Summary only', sections: ['summary', 'highlights', 'wafer-yield', 'gallery', 'findings'], charts: ['card-yield'] },
-    { key: 'bins', name: 'Bin analysis', sections: ['summary', 'highlights', 'wafer-yield', 'gallery', 'bins', 'findings'], charts: ['card-bin-pareto', 'card-bins-by-wafer'] },
-    { key: 'regions', name: 'Region analysis', sections: ['summary', 'highlights', 'gallery', 'regions', 'findings', 'findings-by-wafer'], charts: ['card-ring-wafer', 'card-quadrant-wafer', 'card-ring-yield', 'card-quadrant-yield'] },
-    { key: 'tests', name: 'Test analysis', sections: ['summary', 'highlights', 'test-values', 'functional-tests', 'capability', 'group-comparison', 'correlation', 'findings'], charts: ['card-pass-rate', 'card-box', 'card-trend', 'card-capability', 'card-correlation'] },
-    {
-      key: 'complete', name: 'Complete report',
-      sections: ['summary', 'highlights', 'wafer-yield', 'gallery', 'bins', 'test-values', 'functional-tests', 'capability', 'regions', 'group-comparison', 'correlation', 'wafer-info', 'findings', 'findings-by-wafer'],
-      charts: ['card-yield', 'card-bin-pareto', 'card-bins-by-wafer', 'card-ring-wafer', 'card-quadrant-wafer', 'card-pass-rate', 'card-box', 'card-trend', 'card-capability', 'card-correlation'],
-    },
-  ],
-  wafer: [
-    { key: 'summary', name: 'Summary only', sections: ['summary', 'highlights', 'wafer-map', 'findings'], charts: [] },
-    { key: 'bins', name: 'Bin analysis', sections: ['summary', 'highlights', 'wafer-map', 'bins', 'findings'], charts: ['card-bin-pareto'] },
-    { key: 'regions', name: 'Region analysis', sections: ['summary', 'highlights', 'wafer-map', 'regions', 'findings'], charts: ['card-ring-yield', 'card-quadrant-yield'] },
-    { key: 'tests', name: 'Test analysis', sections: ['summary', 'highlights', 'test-values', 'functional-tests', 'capability', 'correlation', 'findings'], charts: ['card-pass-rate', 'card-box', 'card-histogram', 'card-capability', 'card-correlation'] },
-    {
-      key: 'complete', name: 'Complete report',
-      sections: ['summary', 'highlights', 'wafer-map', 'bins', 'test-values', 'functional-tests', 'capability', 'regions', 'correlation', 'wafer-info', 'findings'],
-      charts: ['card-bin-pareto', 'card-ring-yield', 'card-quadrant-yield', 'card-pass-rate', 'card-box', 'card-histogram', 'card-capability', 'card-correlation'],
-    },
-  ],
-};
-
-/** Every ready-made configuration of a kind, as shipped: the standard one first, then the examples from least to most. */
+/** Every ready-made presentation of a kind, as shipped, in wmap's order. */
 export function builtInConfigs(scope: ReportScope): ReportConfig[] {
-  return [standardConfig(scope), ...READY[scope].map((r): ReportConfig => ({
-    id: `example-${scope}-${r.key}`, name: r.name, scope,
-    sections: r.sections.map((id) => ({ id, on: true })), othersOff: true, charts: [...r.charts], title: '', subtitle: '',
-  }))];
+  return presentationPresets(scope).map((p) => fromPreset(scope, [p.key], p));
 }
 
-/** A configuration that ships with tsmap: it can be changed and restored, never deleted or renamed. */
-export const isBuiltIn = (config: ReportConfig): boolean => builtInConfigs(config.scope).some((b) => b.id === config.id);
+/** A configuration that ships with tsmap (one ready-made presentation, or several ticked together): restored, never deleted or renamed. */
+export const isBuiltIn = (config: ReportConfig): boolean => presetKeys(config).length > 0;
 
 /** A ready-made configuration as it ships, for Restore. */
-export function shippedConfig(config: ReportConfig): ReportConfig | undefined {
-  return builtInConfigs(config.scope).find((b) => b.id === config.id);
+export function shippedConfig(config: Pick<ReportConfig, 'id' | 'scope'>): ReportConfig | undefined {
+  const keys = presetKeys(config);
+  return keys.length ? presetConfig(config.scope, keys) : undefined;
+}
+
+/** The ready-made presentation behind a configuration: what it needs of the data (`needs`), greyed when that is missing. */
+export function presetOf(config: Pick<ReportConfig, 'id' | 'scope'>): PresentationPreset | undefined {
+  const keys = presetKeys(config);
+  return keys.length ? combinePresets(config.scope, keys) : undefined;
 }
 
 const isScope = (v: unknown): v is ReportScope => v === 'wafer' || v === 'lot';
@@ -105,6 +139,40 @@ function readConfig(v: unknown): ReportConfig | undefined {
   return {
     id: o.id, name: o.name, scope: o.scope, sections, ...(o.othersOff === true ? { othersOff: true } : {}), charts: strings(o.charts), ...(Array.isArray(o.chartOrder) ? { chartOrder: strings(o.chartOrder) } : {}),
     title: typeof o.title === 'string' ? o.title : '', subtitle: typeof o.subtitle === 'string' ? o.subtitle : '',
+    ...readSettings(o),
+  };
+}
+
+const PER_SLIDE = ['auto', 12, 6, 2, 1] as const;
+const TOPICS = ['yield', 'bins', 'tests', 'where', 'why'] as const;
+
+/** A configuration's map and test settings, each kept only when it is one this version knows. */
+function readSettings(o: Record<string, unknown>): Pick<ReportConfig, 'maps' | 'valueMaps' | 'tests' | 'needsTests' | 'topics' | 'items'> {
+  const m = (o.maps && typeof o.maps === 'object' ? o.maps : {}) as Record<string, unknown>;
+  const maps: ReportMapOptions = {
+    ...(m.bins === 'hard' || m.bins === 'soft' ? { bins: m.bins } : {}),
+    ...(PER_SLIDE.includes(m.perSlide as never) ? { perSlide: m.perSlide as ReportMapOptions['perSlide'] } : {}),
+    ...(m.order === 'loaded' || m.order === 'lowest' ? { order: m.order } : {}),
+    ...(m.stacked === true ? { stacked: true } : {}),
+    ...(m.grid === false ? { grid: false } : {}),
+    ...(m.binStacks === 3 || m.binStacks === 5 ? { binStacks: m.binStacks } : {}),
+  };
+  const it = (o.items && typeof o.items === 'object' ? o.items : undefined) as Record<string, unknown> | undefined;
+  const items: ReportItemsOptions | undefined = it ? {
+    ...(it.count === 5 || it.count === 10 || it.count === 'all' ? { count: it.count } : {}),
+    ...(it.low === 'table' || it.low === 'omit' ? { low: it.low } : {}),
+    ...(typeof it.maps === 'boolean' ? { maps: it.maps } : {}),
+  } : undefined;
+  const topics = strings(o.topics).filter((t): t is OverviewGroup => (TOPICS as readonly string[]).includes(t));
+  const v = (o.valueMaps && typeof o.valueMaps === 'object' ? o.valueMaps : {}) as Record<string, unknown>;
+  const tests = Array.isArray(o.tests) ? o.tests.filter((n): n is number => typeof n === 'number' && Number.isFinite(n)) : [];
+  return {
+    ...(Object.keys(maps).length ? { maps } : {}),
+    ...(v.layout === 'stacked' || v.layout === 'every' ? { valueMaps: { layout: v.layout } } : {}),
+    ...(tests.length ? { tests } : {}),
+    ...(o.needsTests === true ? { needsTests: true } : {}),
+    ...(topics.length ? { topics } : {}),
+    ...(items ? { items } : {}),
   };
 }
 
@@ -113,22 +181,35 @@ export function parseReportConfigs(text: string | null): ReportConfigs {
   let raw: unknown;
   try { raw = text ? JSON.parse(text) : undefined; } catch { raw = undefined; }
   const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-  const configs = (Array.isArray(o.configs) ? o.configs : []).flatMap((c) => { const r = readConfig(c); return r ? [r] : []; });
-  // The ready-made ones first, in their order (the stored copy where it was changed), then the user's own.
-  const builtIns = (['wafer', 'lot'] as const).flatMap((scope) => builtInConfigs(scope).map((b) => configs.find((c) => c.id === b.id) ?? b));
-  const own = configs.filter((c) => !builtIns.some((b) => b.id === c.id));
-  configs.splice(0, configs.length, ...builtIns, ...own);
+  // Earlier versions' ready-made configurations (standard-…, example-…) are gone; a copy of one would hide what ships now.
+  const old = (id: string): boolean => id.startsWith('standard-') || id.startsWith('example-');
+  const stored = (Array.isArray(o.configs) ? o.configs : []).flatMap((c) => { const r = readConfig(c); return r ? [r] : []; })
+    // A ready-made id this version does not know (a presentation since removed) is dropped.
+    .filter((c) => !c.id.startsWith(PREFIX) || isBuiltIn(c));
+  const kept = o.version === VERSION ? stored : stored.filter((c) => !old(c.id));
+  // The ready-made ones first, in their order (the stored copy where it was changed), then changed combinations, then the user's own.
+  const builtIns = (['wafer', 'lot'] as const).flatMap((scope) => builtInConfigs(scope).map((b) => kept.find((c) => c.id === b.id) ?? b));
+  const rest = kept.filter((c) => !builtIns.some((b) => b.id === c.id));
+  const configs = [...builtIns, ...rest.filter(isBuiltIn), ...rest.filter((c) => !isBuiltIn(c))];
   const last = (o.lastUsed && typeof o.lastUsed === 'object' ? o.lastUsed : {}) as Record<string, unknown>;
   const lastUsed: ReportConfigs['lastUsed'] = {};
   for (const scope of ['wafer', 'lot'] as const) {
     const id = last[scope];
-    if (typeof id === 'string' && configs.some((c) => c.id === id && c.scope === scope)) lastUsed[scope] = id;
+    if (typeof id === 'string' && (configs.some((c) => c.id === id && c.scope === scope) || shippedConfig({ id, scope }))) lastUsed[scope] = id;
   }
   return { configs, lastUsed };
 }
 
+/**
+ * The configurations to keep: the user's own, and a ready-made one only when it was changed, so one left as it ships takes
+ * what a later version ships.
+ */
 export function writeReportConfigs(state: ReportConfigs): string {
-  return JSON.stringify({ version: VERSION, configs: state.configs, lastUsed: state.lastUsed });
+  const changed = (c: ReportConfig): boolean => {
+    const ship = shippedConfig(c);
+    return !ship || JSON.stringify(ship) !== JSON.stringify(c);
+  };
+  return JSON.stringify({ version: VERSION, configs: state.configs.filter(changed), lastUsed: state.lastUsed });
 }
 
 export function loadReportConfigs(): ReportConfigs {
@@ -141,10 +222,14 @@ export function saveReportConfigs(state: ReportConfigs): void {
   try { localStorage.setItem(KEY, writeReportConfigs(state)); } catch { /* storage full or unavailable: kept for this session */ }
 }
 
-/** The configuration a kind of report uses now: the last one used, else its standard. */
+/** A configuration by id: a stored one, else a ready-made one (or combination) as it ships. */
+export function configById(state: ReportConfigs, scope: ReportScope, id: string): ReportConfig | undefined {
+  return state.configs.find((c) => c.id === id && c.scope === scope) ?? shippedConfig({ id, scope });
+}
+
+/** The configuration a kind of report uses now: the last one used, else What stands out. */
 export function currentConfig(state: ReportConfigs, scope: ReportScope): ReportConfig {
-  const id = state.lastUsed[scope] ?? standardId(scope);
-  return state.configs.find((c) => c.id === id) ?? state.configs.find((c) => c.id === standardId(scope))!;
+  return configById(state, scope, state.lastUsed[scope] ?? firstId(scope)) ?? configById(state, scope, firstId(scope))!;
 }
 
 /** Replaces a configuration (by id), or adds it. */

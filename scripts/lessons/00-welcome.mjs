@@ -34,19 +34,23 @@ export const scenario = {
     {
       id: '01-start-screen',
       title: 'The start screen, before anything is loaded',
+      // The sample menu open, so the slide shows the two lots and what each is for.
+      steps: [['click', 'button:has-text("Load sample data")'], ['wait', 400]],
       checks: [
-        hasText('#map-container', 'Open files to get started'),
-        isVisible('button:has-text("Load sample data")'),
+        hasText('#map-container', 'Open wafer test data'),
+        isVisible('[role="menu"][aria-label="Load sample data"] [role="menuitem"]:has-text("Process corner lot")'),
+        isVisible('[role="menuitem"]:has-text("Production lot")'),
       ],
       shots: [
-        { name: 'start-screen', clip: { target: 'text=Open files to get started', through: 'text=Folders are read in your browser', pad: 14 }, callouts: [['button:has-text("Load sample data")', {}]] },
+        { name: 'start-screen', clip: { target: '.welcome', through: '[role="menu"]', pad: 14 }, callouts: [['[role="menu"]', {}]] },
       ],
     },
     {
       id: '02-sample-lot',
       title: 'Load sample data: 25 wafers from five process corners',
       steps: [
-        ['click', 'button:has-text("Load sample data")'],
+        // The sample menu is still open from the beat before.
+        ['click', '[role="menu"][aria-label="Load sample data"] [role="menuitem"]:has-text("Process corner lot")'],
         ['waitForWafers'],
         // Park the pointer where it opens no tooltip.
         ['hover', '#toolbar-title'],
@@ -94,7 +98,7 @@ export const scenario = {
       steps: [['press', 'Escape'], ['desktopMode', true]],
       checks: [isVisible('text="Recent"', 'the start screen lists recent files')],
       shots: [
-        { name: 'desktop-start', clip: { target: 'text=Open files to get started', through: 'text=SWEEP-LOT-06.zip', pad: 30 }, callouts: [['text="or drop files or a folder anywhere in this window"', { badge: 1, pad: 3 }], ['text="Recent" >> nth=0', { badge: 2, pad: 3 }]] },
+        { name: 'desktop-start', clip: { target: 'text=Open wafer test data', through: 'text=SWEEP-LOT-06.zip', pad: 30 }, callouts: [['.welcome-sub', { badge: 1, pad: 3 }], ['text="Recent" >> nth=0', { badge: 2, pad: 3 }]] },
       ],
     },
   ],

@@ -202,7 +202,7 @@ function logPassBinCollisions(collisions: PassBinCollision[]): void {
   for (const c of collisions) {
     log('warn', `Hard bin ${c.bin} is a PASS bin in ${c.files[0]} but a FAIL bin in ${c.files[1]}. `
       + "Each file's wafers are counted using its own pass bins, so per-wafer yield is correct — "
-      + 'but any yield figure pooled across these files combines two different pass/fail conventions.');
+      + 'but any yield over these files together combines two different pass/fail conventions.');
   }
 }
 
@@ -3441,6 +3441,8 @@ reportBtn.addEventListener('click', () => {
       if (!win) return undefined;
       win.document.write('<!DOCTYPE html><title>Report</title><p style="font:16px system-ui;margin:24px">Making the report\u2026</p>');
       return {
+        // The charts are drawn in this window: it is in front, and a browser pauses drawing in the page behind it.
+        document: win.document,
         show: (html) => { win.document.open(); win.document.write(html); win.document.close(); },
         close: () => win.close(),
       };

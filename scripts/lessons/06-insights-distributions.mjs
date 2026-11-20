@@ -1,8 +1,9 @@
 /**
  * Lesson 06 — Insights: distributions and data. Screenshots for docs/learn/06-insights-distributions.md.
  *
- * The sample lot's Distributions tab (capability, the box plot, the histogram, the trend and their shared controls),
- * comparing groups of wafers under Group by, and the Data tables with their CSV buttons. Run by scripts/lesson-shots.mjs.
+ * The sample lot's Distributions tab (Test by test: the histogram, the box plot, Test value by site, the probability
+ * plot and Test value by wafer order, with their shared controls; All tests: capability and Tests by wafer), comparing
+ * groups of wafers under Group by, and the Data tables with their CSV buttons and the By menu. Run by scripts/lesson-shots.mjs.
  */
 
 import { isVisible, hasText } from '../lib/checks.mjs';
@@ -33,8 +34,7 @@ const radioOn = (title, label) => ({
   expect: (v) => v === 'true',
 });
 const top = (sel) => ['scrollIntoView', sel];
-/** The histogram's card once it is drawn as a cumulative curve (its title changes with the view). */
-const CUM_CARD = '[data-wmap-chart-card]:has(label:text-is("Cumulative"))';
+const ORDER = 'Test value by wafer order';
 const MENU = '[role="menu"], [role="listbox"]';
 
 export const scenario = {
@@ -47,7 +47,7 @@ export const scenario = {
     {
       id: '01-open-insights',
       title: 'Insights on the sample lot: at the foot of the Overview, a link to the Data tab',
-      steps: [['click', 'button:has-text("Load sample data")'], ['waitForWafers'], ['click', '[data-wmap-view="insights"]'], ['wait', 1500], ['scrollTop', '#map-container', 99999], PARK],
+      steps: [['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'], ['click', '[data-wmap-view="insights"]'], ['wait', 1500], ['scrollTop', '#map-container', 99999], PARK],
       checks: [isVisible('button[data-wmap-open-data-tab]', 'the Data tab link is showing')],
       shots: [{
         name: 'data-tab-link',
@@ -57,9 +57,9 @@ export const scenario = {
     },
     {
       id: '02-open-distributions',
-      title: 'Distributions tab: capability, the box plot, the histogram and the trend',
+      title: 'Distributions tab: Test by test first, then All tests',
       steps: [['scrollTop', '#map-container', 0], ['click', tab('Distributions')], ['wait', 1000], PARK],
-      checks: [onCard('Process capability')],
+      checks: [onCard('Value histogram'), onCard('Process capability')],
       shots: [{ name: 'distributions', clip: { rect: { x: 0, y: 50, width: 1280, height: 770 } } }],
     },
     {
@@ -110,6 +110,20 @@ export const scenario = {
       shots: [{ name: 'box-clipped', clip: cardClip('Test value distribution') }],
     },
     {
+      id: '21b-by-site',
+      title: 'Test value by site: a box per test site, for the same test',
+      steps: [['scrollIntoView', card('Test value by site'), 70], PARK],
+      checks: [onCard('Test value by site')],
+      shots: [{ name: 'by-site', clip: cardClip('Test value by site') }],
+    },
+    {
+      id: '21c-probability',
+      title: 'Probability plot of a test: a line per site, or per group with Group by on',
+      steps: [['scrollIntoView', card('Probability plot'), 70], PARK],
+      checks: [onCard('Probability plot')],
+      shots: [{ name: 'probability-plot', clip: cardClip('Probability plot') }],
+    },
+    {
       id: '22-histogram-wafer',
       title: 'The histogram has its own Wafer menu: all wafers pooled, or one wafer',
       steps: [['scrollIntoView', card('Value histogram')], ['click', `${card('Value histogram')} button[aria-label="Wafer"]`], ['wait', 300]],
@@ -118,15 +132,16 @@ export const scenario = {
     },
     {
       id: '23-trend',
-      title: 'The wafer-to-wafer trend keeps slot order, with a band of one standard deviation',
-      steps: [['press', 'Escape'], ['wait', 300], ['scrollIntoView', card('Wafer-to-wafer trend')], PARK],
-      shots: [{ name: 'trend', clip: cardClip('Wafer-to-wafer trend') }],
+      title: 'Test value by wafer order keeps the wafers in order, with a band of one standard deviation',
+      steps: [['press', 'Escape'], ['wait', 300], ['scrollIntoView', card(ORDER), 70], PARK],
+      checks: [onCard(ORDER)],
+      shots: [{ name: 'trend', clip: cardClip(ORDER) }],
     },
     {
       id: '24-comparing',
-      title: 'With Group by on, Distributions opens with Comparing groups of wafers',
+      title: 'With Group by on, the cards that compare the groups follow under a heading of their own',
       steps: [['scrollTop', '#map-container', 0], ['click', groupBy], ['wait', 300], ['click', '[role="option"]:has-text("Split")'], ['wait', 1200], ['scrollIntoView', card('Comparison by'), 70], PARK],
-      checks: [hasText('#map-container', 'Comparing')],
+      checks: [onCard('Comparison by')],
       shots: [{ name: 'comparing-groups', clip: cardClip('Comparison by') }],
     },
     {
@@ -153,9 +168,9 @@ export const scenario = {
     {
       id: '24d-trend-control',
       title: 'The trend offers a control chart of the same wafers',
-      steps: [['scrollIntoView', card('Wafer-to-wafer'), 70], ['click', radio('Wafer-to-wafer', 'Control chart')], ['wait', 600], PARK],
-      checks: [radioOn('Wafer-to-wafer', 'Control chart')],
-      shots: [{ name: 'trend-control', clip: cardClip('Wafer-to-wafer') }],
+      steps: [['scrollIntoView', card(ORDER), 70], ['click', radio(ORDER, 'Control chart')], ['wait', 600], PARK],
+      checks: [radioOn('Control chart by wafer', 'Control chart')],
+      shots: [{ name: 'trend-control', clip: cardClip('Control chart by wafer') }],
     },
     {
       id: '24e-box-radius',
@@ -165,39 +180,35 @@ export const scenario = {
       shots: [{ name: 'box-by-radius', clip: cardClip('Test value by radius'), callouts: [[radio('Test value by radius', 'By radius'), { pad: 2 }]] }],
     },
     {
-      id: '24f-histogram-cumulative',
-      title: 'The value histogram can be drawn as a cumulative curve',
-      steps: [['scrollIntoView', card('Value histogram'), 70], ['click', radio('Value histogram', 'Cumulative')], ['wait', 600], PARK],
-      checks: [{
-        name: 'cumulative-on', describe: 'Cumulative is selected on the histogram card',
-        get: (page) => page.locator(`${CUM_CARD} label:text-is("Cumulative")`).first().getAttribute('data-on'),
-        expect: (v) => v === 'true',
-      }],
-      shots: [{ name: 'histogram-cumulative', clip: { target: CUM_CARD, pad: 8 }, callouts: [[`${CUM_CARD} label:text-is("Cumulative")`, { pad: 2 }]] }],
+      id: '24f-probability-grouped',
+      title: 'Grouped, the probability plot draws a line per split',
+      steps: [['scrollIntoView', card('Probability plot'), 70], PARK],
+      checks: [onCard('Probability plot')],
+      shots: [{ name: 'histogram-cumulative', clip: cardClip('Probability plot') }],
     },
     {
       id: '24g-tests-by-split',
       title: 'Grouped, Tests by wafer becomes Tests by split: one column per group',
-      steps: [['scrollIntoView', card('Tests by Split'), 70], PARK],
-      checks: [onCard('Tests by Split')],
-      shots: [{ name: 'tests-by-split', clip: cardClip('Tests by Split') }],
+      steps: [['scrollIntoView', card('Tests by wafer'), 70], PARK],
+      checks: [onCard('Tests by wafer')],
+      shots: [{ name: 'tests-by-split', clip: cardClip('Tests by wafer') }],
     },
     {
       id: '24h-tests-by-temperature',
       title: 'Any wafer field groups: by Temperature, the hot wafers sit apart on several tests at once',
-      steps: [['click', groupBy], ['wait', 300], ['click', '[role="option"]:has-text("Temperature")'], ['wait', 1200], ['scrollIntoView', card('Tests by Temperature'), 70], PARK],
-      checks: [onCard('Tests by Temperature')],
-      shots: [{ name: 'tests-by-temperature', clip: cardClip('Tests by Temperature') }],
+      steps: [['click', groupBy], ['wait', 300], ['click', '[role="option"]:has-text("Temperature")'], ['wait', 1200], ['scrollIntoView', card('Tests by wafer'), 70], PARK],
+      checks: [onCard('Tests by wafer')],
+      shots: [{ name: 'tests-by-temperature', clip: cardClip('Tests by wafer') }],
     },
     {
       id: '25-data-statistics',
       title: 'Data: Statistics, the numbers behind the charts, with CSV buttons',
-      steps: [['click', groupBy], ['wait', 300], ['click', '[role="option"]:has-text("None")'], ['wait', 500], ['click', tab('Data')], ['wait', 800], PARK],
+      steps: [['click', groupBy], ['wait', 300], ['click', '[role="option"]:has-text("None")'], ['wait', 500], ['click', tab('Data')], ['wait', 800], ['scrollTop', '#map-container', 0], PARK],
       checks: [hasText('#map-container', 'Test values CSV')],
       shots: [{
         name: 'data-statistics',
         clip: { rect: { x: 0, y: 50, width: 1280, height: 470 } },
-        callouts: [['button:has-text("Test values CSV")', { badge: 1, pad: 2 }], ['button:has-text("Functional CSV")', { badge: 2, pad: 2 }]],
+        callouts: [['button:has-text("Test values CSV")', { badge: 1, pad: 2 }]],
       }],
     },
     {
@@ -207,17 +218,30 @@ export const scenario = {
       shots: [{ name: 'data-wafers', clip: { rect: { x: 0, y: 50, width: 1280, height: 470 } } }],
     },
     {
+      id: '26b-data-by',
+      title: 'Statistics By: the lot, each wafer, each test site or any wafer field',
+      steps: [['click', '[role="radiogroup"][aria-label="Table"] button:text-is("Statistics")'], ['wait', 800], ['click', 'button[aria-label="By"]'], ['wait', 400]],
+      checks: [isVisible('[role="menu"][aria-label="By"], [role="listbox"][aria-label="By"]', 'the By menu is open')],
+      shots: [{ name: 'data-by', clip: { target: '[role="menu"][aria-label="By"], [role="listbox"][aria-label="By"]', pad: 90, maxHeight: 460 }, callouts: [['button[aria-label="By"]', { pad: 2 }]] }],
+    },
+    {
+      id: '26c-data-by-site',
+      title: 'By site: one table, a row per test and site',
+      steps: [['click', '[role="listbox"][aria-label="By"] [role="option"]:has-text("Site")'], ['wait', 800], PARK],
+      shots: [{ name: 'data-by-site', clip: { rect: { x: 0, y: 50, width: 1280, height: 470 } } }],
+    },
+    {
       id: '27-data-dies',
       title: 'Dies: one row per die, with Export CSV, Copy and the Wide or Long layout',
-      steps: [['click', '[role="radiogroup"][aria-label="Table"] button:text-is("Dies")'], ['wait', 1200], PARK],
+      steps: [['press', 'Escape'], ['click', '[role="radiogroup"][aria-label="Table"] button:text-is("Dies")'], ['wait', 1200], PARK],
       shots: [{ name: 'data-dies', clip: { rect: { x: 0, y: 50, width: 1280, height: 470 } } }],
     },
     {
       id: '28-limits-choice',
       title: 'With a definitions file that adds spec limits, a Limits choice appears on the box plot',
       steps: [
-        ['click', '#reset-btn'], ['wait', 800], ['click', 'button:has-text("Load sample data")'], ['waitForWafers'],
-        ['openTestsDialog'], ['chooseFile', SEL_BTN('Load definitions'), SPEC_DEFS], ['wait', 600],
+        ['click', '#reset-btn'], ['wait', 800], ['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'],
+        ['openTestsDialog'], ['click', SEL_BTN('Definitions file')], ['wait', 300], ['chooseFile', '[role="menuitem"]:has-text("Load definitions…")', SPEC_DEFS], ['wait', 600],
         ['click', SEL_BTN('All')], ['wait', 300], ['click', `${SELECTOR} button:has-text("Apply to")`], ['wait', 2500],
         ['click', '[data-wmap-view="insights"]'], ['wait', 1500], ['click', tab('Distributions')], ['wait', 1200], ['scrollIntoView', card('Test value distribution'), 70], PARK,
       ],

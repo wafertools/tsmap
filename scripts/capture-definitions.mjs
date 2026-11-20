@@ -576,7 +576,7 @@ export const CAPTURES = [
       ['closeSplitsDialog'],
       ['openInsights'],
       ['setInsightsGroupBy', 'Split'],
-      ['clickChartRowByTitle', 'Yield by Split', 0],
+      ['clickChartRowByTitle', 'Yield by split', 0],
     ],
   },
 

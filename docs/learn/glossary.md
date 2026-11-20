@@ -44,7 +44,7 @@ One number measured on one die by one test, such as a threshold voltage or a lea
 A test with no measured value, only a pass or a fail, such as a scan chain. It has no value to colour on a gradient, so the map shows the tester's verdict, and it gets a pass rate instead of statistics such as Ppk. Lessons [00](00-welcome.md), [03](03-findings.md) and [05](05-insights-yield.md).
 
 ## Yield
-The share of dies that land in a pass bin. A wafer's yield counts that wafer's dies. A lot's **mean per-wafer yield** averages its wafers' yields, so each wafer counts once. A **pooled yield** counts every die once, so a wafer with more dies weighs more. The label always says which. Lessons [00](00-welcome.md) and [03](03-findings.md).
+The share of dies that land in a pass bin. A wafer's yield counts that wafer's dies. A lot's yield is its passing dies over its **tested dies** (the dies with a pass or fail result) across every wafer, so a wafer with more dies weighs more. A wafer is compared with the lot's median wafer yield. Lessons [00](00-welcome.md) and [03](03-findings.md).
 
 ## Edge exclusion
 A band at the rim of the wafer, measured in millimetres, that is left out of yield and drawn dimmed. Edge dies are handled roughly and may fall partly outside the exposed area. It needs a wafer diameter first. Lessons [02](02-reading-a-map.md) and [11](11-unusual-wafers.md).

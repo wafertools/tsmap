@@ -35,7 +35,7 @@ export const scenario = {
     {
       id: '13a-examples-view',
       title: 'Examples: one of each chart type this lot can show, marked as examples and not yet saved',
-      steps: [['click', 'button:has-text("Load sample data")'], ['waitForWafers'], ['click', '[data-wmap-view="insights"]'], ['wait', 1500], ['click', tab('My plots')], ['wait', 800], ['click', '[data-wmap-plot-examples]'], ['wait', 2500], PARK],
+      steps: [['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'], ['click', '[data-wmap-view="insights"]'], ['wait', 1500], ['click', tab('My plots')], ['wait', 800], ['click', '[data-wmap-plot-examples]'], ['wait', 2500], PARK],
       checks: [isVisible('[data-wmap-plot-examples-add-all]', 'Add all is showing')],
       shots: [{ name: 'examples-view', clip: hdr, callouts: [['[data-wmap-plot-views]', { pad: 4 }]] }],
     },
@@ -162,7 +162,7 @@ export const scenario = {
       id: '14-sweep-definitions',
       title: 'SWEEP-LOT-06 again, with its definitions file loaded as in lesson 09, so the sweep plots find their tests by name',
       steps: [
-        ['openTestsDialog'], ['chooseFile', SEL_BTN('Load definitions'), SWEEP_DEFS], ['wait', 600],
+        ['openTestsDialog'], ['click', SEL_BTN('Definitions file')], ['wait', 300], ['chooseFile', '[role="menuitem"]:has-text("Load definitions…")', SWEEP_DEFS], ['wait', 600],
         ['click', SEL_BTN('All')], ['wait', 300], ['click', `${SELECTOR} button:has-text("Apply to")`], ['wait', 2500],
         ['click', '[data-wmap-view="insights"]'], ['wait', 1500], ['click', tab('My plots')], ['wait', 1000],
         ['click', plotBtn('Delete all plots…')], ['wait', 600], ['click', '[role="dialog"] button:has-text("Delete ")'], ['wait', 800], PARK,

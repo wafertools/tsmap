@@ -2,33 +2,90 @@ import { describe, expect, it } from 'vitest';
 import { buildWaferMap } from '@wafertools/wafermap';
 import { reportContents } from '@wafertools/wafermap/render';
 import {
-  builtInConfigs, orderedCharts, withChartRows, withSectionOn, currentConfig, fillTitle, freeName, isBuiltIn, isStandard, orderedSections, shippedConfig, parseReportConfigs, removeConfig, saveAs, standardConfig,
-  standardId, toggleChart, withConfig, writeReportConfigs,
+  builtInConfigs, configById, orderedCharts, withChartRows, withSectionOn, currentConfig, fillTitle, freeName, isBuiltIn, isStandard, orderedSections, presetConfig, presetId, presetKeys,
+  shippedConfig, parseReportConfigs, removeConfig, saveAs, standardConfig, standardId, toggleChart, withConfig, writeReportConfigs,
 } from './reportConfigs';
 
 describe('report configurations', () => {
-  it('always has the ready-made configurations, the standard one first, even with nothing stored or a damaged store', () => {
+  it('always has wmap\u2019s ready-made presentations, opening on What stands out, even with nothing stored or a damaged store', () => {
     for (const text of [null, '', 'not json', '{"configs": 3}']) {
       const state = parseReportConfigs(text);
       expect(state.configs.filter((c) => c.scope === 'lot').map((c) => c.name)).toEqual(
-        ['Standard lot report', 'Summary only', 'Bin analysis', 'Region analysis', 'Test analysis', 'Complete report']);
-      expect(state.configs.filter((c) => c.scope === 'wafer')[0].name).toBe('Standard wafer report');
-      expect(currentConfig(state, 'lot').name).toBe('Standard lot report');
+        ['What stands out', 'Yield', 'Bins', 'Tests', 'Where', 'Why', 'Test report', 'Full report']);
+      expect(state.configs.filter((c) => c.scope === 'wafer').map((c) => c.name)).not.toContain('Why');
+      expect(currentConfig(state, 'lot').name).toBe('What stands out');
     }
   });
 
+  it('the lot ones that show the wafer maps start with Stacked fails; Test report asks for its tests', () => {
+    for (const c of builtInConfigs('lot')) {
+      const maps = c.sections === null || c.sections.some((x) => x.id === 'gallery');
+      expect(!!c.maps?.stacked, c.name).toBe(maps);
+    }
+    expect(builtInConfigs('lot').find((c) => c.name === 'Test report')!.needsTests).toBe(true);
+    expect(builtInConfigs('lot').find((c) => c.name === 'Where')!.topics).toEqual(['where']);
+  });
+
   it('a ready-made configuration includes only the sections it names, in its order', () => {
-    const summary = builtInConfigs('lot').find((c) => c.name === 'Summary only')!;
-    const all = ['summary', 'highlights', 'wafer-yield', 'gallery', 'bins', 'findings', 'findings-by-wafer'] as const;
-    expect(orderedSections(summary, all).filter((s) => s.on).map((s) => s.id)).toEqual(['summary', 'highlights', 'wafer-yield', 'gallery', 'findings']);
-    expect(isBuiltIn(summary)).toBe(true);
+    const yieldOne = builtInConfigs('lot').find((c) => c.name === 'Yield')!;
+    const all = ['summary', 'highlights', 'items', 'wafer-yield', 'gallery', 'bins', 'findings'] as const;
+    expect(orderedSections(yieldOne, all).filter((s) => s.on).map((s) => s.id)).toEqual(['summary', 'items', 'wafer-yield', 'gallery']);
+    expect(isBuiltIn(yieldOne)).toBe(true);
+  });
+
+  it('ready-made presentations ticked together are one configuration, named for them, Full report only alone', () => {
+    const state = parseReportConfigs(null);
+    const both = configById(state, 'lot', presetId('lot', ['why', 'yield']))!;
+    expect(both.id).toBe(presetId('lot', ['yield', 'why']));
+    expect(both.name).toBe('Yield and Why');
+    expect(presetKeys(both)).toEqual(['yield', 'why']);
+    expect(isBuiltIn(both)).toBe(true);
+    expect(both.sections!.map((s) => s.id)).toEqual(expect.arrayContaining(['wafer-yield', 'gallery', 'divides', 'group-comparison']));
+    expect(both.topics).toEqual(['yield', 'why']);
+    expect(presetConfig('lot', ['yield', 'full'])!.name).toBe('Full report');
+    // Left as it ships, a combination is not stored, yet it is still the one in use after a restart.
+    const used = { ...state, lastUsed: { lot: both.id } };
+    const reread = parseReportConfigs(writeReportConfigs(used));
+    expect(currentConfig(reread, 'lot').name).toBe('Yield and Why');
+    // Changed, it is stored, and Restore puts it back as the presentations combine.
+    const changed = withConfig(used, { ...both, subtitle: 'Weekly' });
+    const kept = parseReportConfigs(writeReportConfigs(changed));
+    expect(currentConfig(kept, 'lot').subtitle).toBe('Weekly');
+    expect(shippedConfig(currentConfig(kept, 'lot'))!.subtitle).toBe('');
+  });
+
+  it('a ready-made configuration left as it ships is not stored, so a later version’s takes its place', () => {
+    const state = parseReportConfigs(null);
+    const stored = JSON.parse(writeReportConfigs(state)) as { configs: unknown[] };
+    expect(stored.configs).toEqual([]);
+    // Earlier versions' ready-made ones are dropped, the user's own kept.
+    const v2 = JSON.stringify({ version: 2, configs: [{ id: 'standard-lot', name: 'Full report', scope: 'lot', sections: null, charts: [] }, { id: presetId('lot', ['bins']), name: 'Bin analysis', scope: 'lot', sections: null, charts: [] }, { id: 'mine', name: 'Mine', scope: 'lot', sections: null, charts: [] }], lastUsed: { lot: 'standard-lot' } });
+    const read = parseReportConfigs(v2);
+    expect(currentConfig(read, 'lot').name).toBe('What stands out');
+    expect(read.configs.some((c) => c.id.startsWith('standard-') || c.id.startsWith('example-'))).toBe(false);
+    expect(read.configs.some((c) => c.id === 'mine')).toBe(true);
+  });
+
+  it('keeps a configuration’s map and test settings, and only the ones it knows', () => {
+    const text = JSON.stringify({ version: 3, configs: [{ id: 'm', name: 'Maps', scope: 'lot', sections: null, charts: [],
+      maps: { bins: 'soft', perSlide: 12, order: 'lowest', stacked: true, grid: false, binStacks: 5, extra: 1 }, valueMaps: { layout: 'every' }, tests: [1050, 'x', 2010],
+      topics: ['why', 'nope'], items: { count: 'all', low: 'omit', maps: false, other: 1 } },
+    { id: 'n', name: 'Odd', scope: 'lot', sections: null, charts: [], maps: { perSlide: 7, bins: 'both' } }] });
+    const state = parseReportConfigs(text);
+    const m = state.configs.find((c) => c.id === 'm')!;
+    expect(m.maps).toEqual({ bins: 'soft', perSlide: 12, order: 'lowest', stacked: true, grid: false, binStacks: 5 });
+    expect(m.topics).toEqual(['why']);
+    expect(m.items).toEqual({ count: 'all', low: 'omit', maps: false });
+    expect(m.valueMaps).toEqual({ layout: 'every' });
+    expect(m.tests).toEqual([1050, 2010]);
+    expect(state.configs.find((c) => c.id === 'n')!.maps).toBeUndefined();
   });
 
   it('a changed ready-made configuration is kept, restored as it ships, and never removed', () => {
     let state = parseReportConfigs(null);
-    const bins = state.configs.find((c) => c.id === 'example-lot-bins')!;
+    const bins = state.configs.find((c) => c.id === presetId('lot', ['bins']))!;
     state = withConfig(state, toggleChart(bins, 'card-yield'));
-    const reread = parseReportConfigs(writeReportConfigs(state)).configs.find((c) => c.id === 'example-lot-bins')!;
+    const reread = parseReportConfigs(writeReportConfigs(state)).configs.find((c) => c.id === presetId('lot', ['bins']))!;
     expect(reread.charts).toContain('card-yield');
     expect(reread.othersOff).toBe(true);
     expect(shippedConfig(reread)!.charts).not.toContain('card-yield');
@@ -59,20 +116,20 @@ describe('report configurations', () => {
     expect(weekly.sections).toEqual([{ id: 'summary', on: true }, { id: 'bins', on: false }]);
     expect(state.configs.some((c) => c.id === 'b')).toBe(false);
     expect(currentConfig(state, 'lot').id).toBe('a');
-    expect(currentConfig(state, 'wafer').id).toBe('standard-wafer');
+    expect(currentConfig(state, 'wafer').id).toBe(presetId('wafer', ['worth']));
     expect(parseReportConfigs(writeReportConfigs(state))).toEqual(state);
   });
 
   it('a standard configuration can be edited but not removed', () => {
     let state = parseReportConfigs(null);
-    const std = currentConfig(state, 'lot');
+    const std = configById(state, 'lot', standardId('lot'))!;
     expect(isStandard(std)).toBe(true);
-    state = withConfig(state, toggleChart(std, 'card-yield'));
-    expect(currentConfig(state, 'lot').charts).toEqual(['card-yield']);
+    state = { ...withConfig(state, toggleChart(std, 'card-yield')), lastUsed: { lot: std.id } };
+    expect(currentConfig(state, 'lot').charts).not.toContain('card-yield');
     expect(removeConfig(state, currentConfig(state, 'lot'))).toBe(state);
-    // Restore standard: the standard written back.
+    // Restore: Full report as it ships.
     state = withConfig(state, standardConfig('lot'));
-    expect(currentConfig(state, 'lot').charts).toEqual([]);
+    expect(currentConfig(state, 'lot').charts).toContain('card-yield');
   });
 
   it('Save as makes a named copy, the one in use, never with a name already taken', () => {
@@ -84,11 +141,11 @@ describe('report configurations', () => {
     expect(saveAs(state, first.config, 'weekly yield review').config.name).toBe('weekly yield review (2)');
     expect(freeName(state, 'wafer', 'Weekly yield review')).toBe('Weekly yield review');
     state = removeConfig(state, first.config);
-    expect(currentConfig(state, 'lot').id).toBe('standard-lot');
+    expect(currentConfig(state, 'lot').id).toBe(presetId('lot', ['worth']));
   });
 
   it('a chart toggles in and out, and goes in at the end', () => {
-    const c = toggleChart(toggleChart(standardConfig('lot'), 'card-yield'), 'card-scatter');
+    const c = toggleChart(toggleChart({ ...standardConfig('lot'), charts: [] }, 'card-yield'), 'card-scatter');
     expect(c.charts).toEqual(['card-yield', 'card-scatter']);
     expect(toggleChart(c, 'card-yield').charts).toEqual(['card-scatter']);
   });
@@ -131,7 +188,7 @@ describe('report configurations', () => {
   it('turns a section on for a chart added from its card, only where the section is off', () => {
     const std = standardConfig('lot');
     expect(withSectionOn(std, 'bins').changed).toBe(false); // every section on already
-    const summary = builtInConfigs('lot').find((c) => c.name === 'Summary only')!;
+    const summary = builtInConfigs('lot').find((c) => c.name === 'Yield')!;
     const r = withSectionOn(summary, 'bins');
     expect(r.changed).toBe(true);
     expect(orderedSections(r.config, ['summary', 'bins', 'findings']).find((x) => x.id === 'bins')!.on).toBe(true);

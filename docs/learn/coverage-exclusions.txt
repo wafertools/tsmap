@@ -12,12 +12,15 @@
 
 fold Wafer chip (one per wafer) = Wafer info* | one per wafer; the lot's data decides how many
 fold Bin legend entry = re:^(\d+ · [^›]*|Bin \d[\d,.]*)%$ | one per bin in the loaded lot
-fold Finding category = re:^[▾▸](Groups of wafers|Tests outside limits|Patterns on the wafer|Test sites|Wafers|Low strength) | one per category the lot has something in
-fold Finding row = re:Impact: (High|Medium|Low)( · (Strength|Confidence): \w+)?$ | one per item the analysis produced
+fold Wafer below the mean = Outline * on the map | one per low wafer the Summary panel names under its strip
+fold Summary › bin row = re:^Bin \d+ .*\d%$ | one per fail bin in the loaded lot
+fold Summary › site row = re:^Site \d+[\d.]+%$ | one per test site in the loaded lot
+fold Summary › ring row = re:^Ring \d.*[\d.]+%$ | one per ring of the loaded wafer
+fold Finding row = re:^(High|Medium|Low)[A-Z0-9†] | one per item Worth a look lists for the loaded lot
 fold Findings under an item = re:^▸ \d+ findings?$ | the count depends on the item
 fold Tests under an item = re:^▸ \d+ tests$ | the count depends on the item
-fold More tests = re:^▸ \d+ more tests$ | the count depends on the lot's tests
-fold Table row = re:^›(Wafer yield|Regions|Bins|Hard bins|Soft bins|Parametric tests|Functional tests|Lot details|Wafer details|Stack details) | one per table; its headline is the lot's data
+fold More tests = re:^\d+ more tests ▸$ | the count depends on the lot's tests
+fold Lot details = re:^▸(Lot|Wafer|Stack) details | its headline is the lot's data
 fold Finding chart link = Chart: * | one per finding the analysis produced
 re:^(FF|FS|SF|SS|TT)$ | one button per split value in the loaded lot; the lot's data decides which
 fold More fields = * more field* | the count depends on the lot's metadata
@@ -38,8 +41,10 @@ fold Y axis menu entry = Y axis › * | one per test or die field
 fold Colour menu entry = Colour › * | one per test or die field
 fold Plot mode › (a test) = re:^Plot mode › (Idsat|Vth|Ioff|Continuity)( \(.*\))?$ | one per test in the demo lot
 fold Test selector › test row = re:^\d{4}\D.*[PF]$|^\d{4}[PF]$ | one per test in the file
-fold Apply to N tests → = re:^Apply to \d+ tests → | the label carries the selection count
 fold Correlation bin chip = re:^Bin \d+$ | one per bin in the lot
+fold Site chip = re:^Site \d+$ | one per test site in the lot, in a chart's legend
+fold Data › By › (a wafer field) = re:^By › (?!Lot$|Wafer$|Site$) | one per wafer field of the loaded lot
+fold Summary › test row = re:^[^›]+\d\.\d%$ | one per failing test in the loaded lot (after the bin, site and ring rows above)
 fold Column mapping › Role = re:^X positionY position | one per column; every row offers the same roles
 fold Column mapping › Subdivide file by this column = Subdivide file by this column* | one per column
 fold Filter files › Sort by column = Sort by * | one per metadata column found
@@ -85,3 +90,7 @@ chart › Die attribute map | needs per-die attributes, which tsmap does not sup
 glossary › TestDef | a library type name
 glossary › Gross die yield | a library option tsmap does not use
 glossary › Gross die per wafer | a library layout calculation tsmap does not show
+
+# ── Report… dialog: the sections and charts, which the loaded lot decides ───────
+
+fold Report section or chart = re:^Report… › (?!Presentation: |Save as|Rename|Restore|Choose tests|Select |Move |Close|Present$).+ | one row per section or chart of the presentation, and the settings of a section; lesson 13 teaches the list as a whole

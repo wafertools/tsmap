@@ -35,13 +35,13 @@ Most of the time, opening a file is a simple drag and drop. This lesson also cov
 
 ---
 
-<!-- covers: Load sample data; tsmap guide › Sample files -->
+<!-- covers: Load sample data ▾; Load sample data ▾ › Process corner lot; Load sample data ▾ › Production lot; Open files ▾ › Process corner lot; Open files ▾ › Production lot; tsmap guide › Sample files -->
 
 # The quickest start
 
-**Load sample data** opens an example lot: 25 wafers from five process corners. More sample lots, one per feature, are listed in the [user guide](../user-guide.md#sample-files).
+**Load sample data ▾** offers two example lots of 25 wafers each. The **Process corner lot** has wafers from five process corners. The **Production lot** is one process at high yield, with the defects a running line sees. More sample lots, one per feature, are listed in the [user guide](../user-guide.md#sample-files).
 
-![The start screen, with Load sample data outlined](images/01/load-sample.png)
+![The start screen with the Load sample data menu open](images/01/load-sample.png)
 
 ---
 
@@ -59,9 +59,9 @@ Whatever test data you have, you can probably open it in tsmap.
 
 # Drag and drop
 
-Drop one or more files anywhere in the window. It is the same as picking them. In the desktop app, dropping a folder scans it.
+Drop one or more files anywhere in the window. It is the same as picking them. While you drag files over it, the whole window shows that it will take them. In the desktop app, dropping a folder scans it.
 
-![The start screen: both drop hints outlined](images/01/drop-anywhere.png)
+![The start screen, with the line about dropping files outlined](images/01/drop-anywhere.png)
 
 ---
 
@@ -250,23 +250,23 @@ Every test you import costs memory, so a large lot asks you to choose before it 
 
 ---
 
-<!-- covers: Apply to N tests →; Close; tsmap guide › Renaming a test -->
+<!-- covers: Apply to * tests; Close; tsmap guide › Renaming a test -->
 
 # Rename a test
 
-Test names from a tester can be cryptic. Click into a name and type a clearer one. **Enter** keeps it; only the displayed name changes, not the data.
+Test names from a tester can be cryptic. Click into a name and type a clearer one. **Enter** keeps it; only the displayed name changes, not the data. **Apply to 28 tests** applies your changes to the open lot.
 
 ![Test 1006 renamed to Max frequency](images/01/test-rename.png)
 
 ---
 
-<!-- covers: Save definitions; Load definitions; Load a recently used definitions file; tsmap guide › Saving and loading test definitions -->
+<!-- covers: Definitions file ▾; tsmap guide › Saving and loading test definitions -->
 
 # Save and load definitions
 
-<span class="badge" role="img" aria-label="callout 4">4</span> **Save definitions** writes the selection, names, limits, units and test type to a CSV. <span class="badge" role="img" aria-label="callout 5">5</span> **Load definitions** reapplies it, which also gives limits to a program that shipped without them.
+The test selector keeps its file actions in one menu, **Definitions file ▾**. <span class="badge" role="img" aria-label="callout 4">4</span> **Load definitions…** reapplies a saved file, which also gives limits to a program that shipped without them. <span class="badge" role="img" aria-label="callout 5">5</span> **Save definitions…** writes the selection, names, limits, units and test type to a CSV. The files you used recently are listed under them.
 
-![The selector's Save definitions and Load definitions buttons](images/01/selector-definitions.png)
+![The Definitions file menu open in the test selector](images/01/selector-definitions.png)
 
 ---
 
@@ -392,19 +392,19 @@ A file may carry only bin numbers. Tables show them as bare numbers until you na
 ---
 
 <!-- _class: side -->
-<!-- covers: Colour theme; tsmap guide › The toolbar and colour theme -->
+<!-- covers: Preferences; Preferences › Colour theme…; tsmap guide › The toolbar and colour theme -->
 
 # Colour theme
 
-Choose a colour theme. Auto follows your system, or pick a light or dark theme. Your choice is remembered.
+To choose a colour theme, open **Preferences → Colour theme…**. A theme is shown as soon as you click it. **Apply** keeps it, **Cancel** goes back, and **Clear** returns to Auto, which follows your system.
 
-![The colour theme list](images/01/theme-menu.png)
+![The Colour theme window, with the themes in groups](images/01/theme-menu.png)
 
 ---
 
 # The whole app follows
 
-Maps, charts and panels all take the theme's colours.
+When you choose a theme, maps, charts and panels all take its colours.
 
 ![The sample CSV in the Dark theme](images/01/theme-dark.png)
 
@@ -433,10 +433,10 @@ Right-click in the log for **Select all** and **Copy all**, which puts every ent
 # Try it yourself
 
 1. Open the [small sample CSV in the web app](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-few-tests.csv&dataFormat=csv): check the roles, then **Continue →**
-2. **Clear files**, then **Load sample data**
+2. **Clear files**, then **Load sample data ▾ → Process corner lot**
 3. **Setup ▾ → Tests…**: rename a test, then apply
 4. Download and unzip the [scan-folder zip](https://wafertools.github.io/tsmap/samples/tsmap-scan-folder.zip), then **Open files ▾ → Scan a folder…**: how many files does it list?
-5. Switch to a dark theme, then open the log
+5. Switch to a dark theme in **Preferences → Colour theme…**, then open the log
 
 ---
 

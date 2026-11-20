@@ -28,12 +28,12 @@ The browser version needs no download and parses files entirely on your own mach
 is uploaded. Everything below works identically in the
 [desktop app](index.md) if you have it installed.
 
-You should see an empty toolbar with **Open files**, **Add files**, and — in the middle of the
-window — **Load sample data**.
+You should see the start screen: the app's icon, "Open wafer test data", and two buttons,
+**Open files ▾** and **Load sample data ▾**.
 
 ## 2. Load the sample lot
 
-Click **Load sample data**.
+Click **Load sample data ▾**, then **Process corner lot**.
 
 This loads `PVT-LOT-05`, a synthetic 25-wafer lot generated for demonstration — no real device
 data. It is a *process-corner* lot: each wafer was run at a deliberately different corner of
@@ -57,25 +57,29 @@ those were applied automatically along with the sample.
 
 ## 4. Read the lot summary
 
-Before looking at any single wafer, read the panel on the right. It reports:
+Before looking at any single wafer, read the panel on the right, from the top. It reports:
 
-- **25 wafers**, **66.2 %** mean per-wafer yield, **5,525** dies analysed.
-- **What stands out**, the list of what tsmap found, in categories: **Groups of wafers** (the split
-  difference), **Tests outside limits**, **Patterns on the wafer** and **Test sites**. Each category
-  says how important it is, and opens to its items.
+- **Yield 66.2 %**, the passing dies over the tested dies of all 25 wafers, with a strip of a bar per
+  wafer. The three lowest wafers are named under it.
+- **Where the dies go**, the largest bins, and **Failing tests**, the tests that fail the most dies.
+- **Test sites**, the yield of each of the four test sites.
+- **Worth a look**, the list of what tsmap found, costliest first. Each row has its importance (High,
+  Medium or Low), a few words and what it costs.
 
-Open **Patterns on the wafer**: **Near-full pattern, 3/25 wafers** and **Edge-local pattern, 7/25
-wafers**. **Test sites** holds a weak test site (site 3). tsmap found those on its own: nothing was
-configured to look for them.
+Read the first rows of **Worth a look**: **Split TT: yield higher**, then **Near-full pattern** on
+3 of the 25 wafers, and further down **Site 3 fails io_loopback and bist_mem more often**. tsmap
+found those on its own: nothing was configured to look for them. Click **Chart** on a row to see
+the chart behind it.
 
-> **Mean per-wafer yield is not lot yield.** It is the arithmetic mean of 25 per-wafer
-> percentages, so every wafer counts equally regardless of how many dies it has. The label
-> says which one it is — worth reading carefully whenever you quote a number from here.
+> **Which yield is this?** The lot's yield counts every die once: passing dies over tested
+> dies, across all the wafers. A mean of the wafers' own yields counts each wafer once instead,
+> so the two differ when wafers have different numbers of dies. Check which one a figure is
+> before you compare it with a number from somewhere else.
 
 ## 5. Find the worst wafer
 
-Click **Wafer yield**, under the categories. The panel shows every wafer with its yield, lowest
-first. Click a column heading to sort by it; **Back to summary** returns to the list.
+Click **All wafers ▸**, under the strip of wafers. The panel shows every wafer with its yield,
+lowest first. Click a column heading to sort by it; **Back to summary** returns to the panel.
 
 ![Lot gallery with the Wafer yield table, lowest wafers first](images/tutorial-yield-sorted.png)
 
@@ -124,8 +128,8 @@ to return.
 
 Any of these work from the lot view:
 
-- **Summary report** (top of the Summary panel) — a self-contained HTML report of the whole
-  lot.
+- **Summary report** (under the yield in the Summary panel) — a self-contained HTML report of the
+  whole lot.
 - **Data tables** (beside the report button) — the underlying numbers as tables of statistics, dies and wafers, each
   with **Export CSV** and **Copy**.
 - **Download gallery PNG** (camera icon in the toolbar) — the wafer grid as an image.
@@ -133,7 +137,8 @@ Any of these work from the lot view:
 ## What you have done
 
 - Loaded a 25-wafer lot and imported its tests.
-- Read a lot-level summary and let tsmap surface an edge-related pattern unprompted.
+- Read a lot-level summary and let tsmap find the split difference and a pattern on the wafers
+  unprompted.
 - Re-sorted by yield and found that the worst wafers sit in the skew process corners.
 - Switched between hard and soft bin to separate *whether* from *how*.
 - Grouped the whole analysis by split to compare corners rather than wafers.

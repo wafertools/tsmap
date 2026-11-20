@@ -69,7 +69,7 @@ export const scenario = {
     {
       id: '05-bin-definitions',
       title: 'Setup ▾ → Bin definitions…: Save…, Load… and a list of recently used files',
-      steps: [['press', 'Escape'], ['wait', 300], ['click', 'button:has-text("Load sample data")'], ['waitForWafers'], ['click', '#lot-btn'], ['wait', 300], ['click', 'button:has-text("Bin definitions")'], ['wait', 800]],
+      steps: [['press', 'Escape'], ['wait', 300], ['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'], ['click', '#lot-btn'], ['wait', 300], ['click', 'button:has-text("Bin definitions")'], ['wait', 800]],
       checks: [isVisible(DIALOG, 'the window is open')],
       shots: [{
         name: 'bin-definitions',

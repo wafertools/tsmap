@@ -16,7 +16,7 @@ const GT = '[data-wmap-toolbar="gallery"]';
 const CARD = '.wmap-gallery-card';
 const BIN = '[role="dialog"]:has(input[aria-label="Tick every row that matches the filter"])';
 const DIALOG = 'div[role="dialog"]';
-const btn = (label) => `${GT} button[aria-label="${label}"]`;
+const btn = (label) => `${GT} button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
 const SAME = `${GT} button[aria-label^="Select the same dies"]`;
 const menu = (label) => `[role="menu"][aria-label="${label}"]`;
 const row = (text) => `[role^="menuitem"]:has-text("${text}")`;
@@ -70,6 +70,7 @@ export const scenario = {
         [`${menu('Plot mode')} ${row('Stacked Test Values')}`, { pad: 2 }],
         [`${menu('Plot mode')} ${row('Stacked Hard Bins')}`, { pad: 2 }],
         [`${menu('Plot mode')} ${row('Stacked Soft Bins')}`, { pad: 2 }],
+        [`${menu('Plot mode')} ${row('Stacked Fails')}`, { pad: 2 }],
       ])],
     },
     {
@@ -114,7 +115,7 @@ export const scenario = {
     {
       id: '07b-sample-lot',
       title: 'The sample lot for the rest of the session: its corners are already assigned as splits',
-      steps: [['click', '#reset-btn'], ['wait', 800], ['click', 'button:has-text("Load sample data")'], ['waitForWafers'], ['click', '[data-wmap-summary-close]'], ['wait', 800], PARK],
+      steps: [['click', '#reset-btn'], ['wait', 800], ['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'], ['click', '[data-wmap-summary-close]'], ['wait', 800], PARK],
       checks: [{
         name: 'full-lot-cards',
         describe: 'the gallery shows 25 wafer cards',

@@ -1,8 +1,9 @@
 /**
  * Lesson 05 — Insights: where yield is lost. Screenshots for docs/learn/05-insights-yield.md.
  *
- * The sample lot's Insights view: the Maps | Insights switch and the tabs, then the Overview (yield by wafer, bin
- * pareto, pass rate, What divides yield, PAT), a chart's Expand and Chart actions menu, and Group by. Distributions and
+ * The sample lot's Insights view: the Maps | Insights switch and the tabs, then the Overview's sections (Yield: yield
+ * and bins by wafer; Bins: the pareto; Tests: pass rate; Where: rings, then quadrants and sites under More charts; Why:
+ * What divides yield; PAT at the foot), a chart's Expand and Chart actions menu, and Group by. Distributions and
  * the Data tables are lesson 06; Correlation and My plots have their own lessons. Run by scripts/lesson-shots.mjs.
  */
 
@@ -34,6 +35,8 @@ const radioOn = (title, label) => ({
 });
 const top = (sel) => ['scrollIntoView', sel];
 const MENU = '[role="menu"], [role="listbox"]';
+const SECTION = (id) => `[data-wmap-overview-section="${id}"]`;
+const SENTENCE = (id) => `[data-wmap-overview-sentence="${id}"]`;
 
 export const scenario = {
   session: '05',
@@ -45,7 +48,7 @@ export const scenario = {
     {
       id: '01-open-insights',
       title: 'Insights on the sample lot: the switch, the tabs and the headline tiles',
-      steps: [['click', 'button:has-text("Load sample data")'], ['waitForWafers'], ['click', '[data-wmap-view="insights"]'], ['wait', 1500], PARK],
+      steps: [['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'], ['click', '[data-wmap-view="insights"]'], ['wait', 1500], PARK],
       checks: [onCard('Yield by wafer')],
       shots: [
         { name: 'insights-overview', clip: { rect: { x: 0, y: 50, width: 1280, height: 770 } } },
@@ -55,6 +58,13 @@ export const scenario = {
           callouts: [['[data-wmap-view-switch]', { badge: 1, pad: 2 }], [tab('Overview'), { badge: 2, pad: 4 }]],
         },
       ],
+    },
+    {
+      id: '01b-section',
+      title: 'Each section opens with one sentence: here, what Where holds, with its importance',
+      steps: [['scrollIntoView', SECTION('where'), 70], PARK],
+      checks: [isVisible(SENTENCE('where'))],
+      shots: [{ name: 'section-sentence', clip: { target: `${SECTION('where')} h3`, through: SENTENCE('where'), pad: 10 }, callouts: [[SENTENCE('where'), { pad: 2 }]] }],
     },
     {
       id: '02-yield-by-wafer',
@@ -71,9 +81,16 @@ export const scenario = {
       shots: [{ name: 'yield-sorted', clip: cardClip('Yield by wafer') }],
     },
     {
+      id: '03b-bins-by-wafer',
+      title: 'Bins by wafer: each wafer\'s dies by bin, as a share',
+      steps: [['click', radio('Yield by wafer', 'Sort: wafer')], ['scrollIntoView', card('Bins by wafer'), 70], PARK],
+      checks: [onCard('Bins by wafer')],
+      shots: [{ name: 'bins-by-wafer', clip: cardClip('Bins by wafer') }],
+    },
+    {
       id: '04-pareto',
       title: 'Hard bin pareto, with Hard bins and Soft bins',
-      steps: [['click', radio('Yield by wafer', 'Sort: wafer')], ['scrollIntoView', card('bin pareto'), 70], PARK],
+      steps: [['scrollIntoView', card('bin pareto'), 70], PARK],
       checks: [radioOn('bin pareto', 'Hard bins')],
       shots: [{ name: 'bin-pareto', clip: cardClip('bin pareto'), callouts: [[radio('bin pareto', 'Soft bins'), { pad: 2 }]] }],
     },
@@ -108,17 +125,6 @@ export const scenario = {
       shots: [{ name: 'pass-rate-functional', clip: cardClip('pass rate') }],
     },
     {
-      id: '08b-worth-a-look',
-      title: 'Worth a look: the same items as What stands out, each drawn as a chart, with Show on map',
-      steps: [top('[data-wmap-worth-a-look] [data-wmap-chart-card]:has(button:has-text("Show on map")) >> nth=0'), PARK],
-      checks: [isVisible('[data-wmap-worth-a-look] [data-wmap-chart-card]:has(button:has-text("Show on map")) >> nth=0', 'the first Worth a look card with a Show on map button is showing')],
-      shots: [{
-        name: 'worth-a-look',
-        clip: { target: '[data-wmap-worth-a-look] [data-wmap-chart-card]:has(button:has-text("Show on map")) >> nth=0', pad: 8 },
-        callouts: [['[data-wmap-worth-a-look] button:has-text("Show on map") >> nth=0', { pad: 2 }]],
-      }],
-    },
-    {
       id: '08c-ring-by-wafer',
       title: 'Ring yield by wafer: each ring on each wafer as a colour, with a Heatmap | Diagram choice',
       steps: [['scrollIntoView', exact('Ring yield by wafer'), 70], PARK],
@@ -134,8 +140,8 @@ export const scenario = {
     },
     {
       id: '08e-quadrant-by-wafer',
-      title: 'Quadrant yield by wafer: each quadrant on each wafer as a colour',
-      steps: [['scrollIntoView', exact('Quadrant yield by wafer'), 70], PARK],
+      title: 'More charts opens the other region charts: quadrant yield by wafer first',
+      steps: [['click', '[data-wmap-overview-more="where"]'], ['wait', 600], ['scrollIntoView', exact('Quadrant yield by wafer'), 70], PARK],
       checks: [onCard('Quadrant yield by wafer')],
       shots: [{ name: 'quadrant-yield-by-wafer', clip: { target: exact('Quadrant yield by wafer'), pad: 8 } }],
     },
@@ -184,7 +190,7 @@ export const scenario = {
     {
       id: '10-pat',
       title: 'Part average testing: dies that pass every limit but sit far from their wafer\'s distribution',
-      steps: [['setViewport', 1280, 820], top(card('Part average testing')), ['scrollTop', '#map-container', 99999], PARK],
+      steps: [['setViewport', 1280, 820], ['click', 'button:has-text("Part average testing")'], ['wait', 800], top(card('Part average testing')), ['scrollTop', '#map-container', 99999], PARK],
       checks: [onCard('Part average testing')],
       shots: [{ name: 'pat-card', clip: cardClip('Part average testing', { maxWidth: 700 }), callouts: [[`${card('Part average testing')} button:has-text("Map the verdicts")`, { pad: 2 }]] }],
     },
@@ -205,16 +211,16 @@ export const scenario = {
     {
       id: '13-grouped',
       title: 'Grouped by Split: yield and the bin pareto draw a bar per group',
-      steps: [['click', '[role="option"]:has-text("Split")'], ['wait', 1000], ['scrollIntoView', card('Yield by Split'), 70], PARK],
-      checks: [onCard('Yield by Split')],
+      steps: [['click', '[role="option"]:has-text("Split")'], ['wait', 1000], ['scrollIntoView', card('Yield by split'), 70], PARK],
+      checks: [onCard('Yield by split')],
       shots: [{ name: 'grouped-overview', clip: { rect: { x: 0, y: 50, width: 1280, height: 770 } } }],
     },
     {
       id: '13b-grouped-nested',
-      title: 'Yield by Split offers each split with its wafers inside it',
-      steps: [['scrollIntoView', card('Yield by Split'), 70], ['click', radio('Yield by Split', ', then wafer')], ['wait', 600], PARK],
-      checks: [radioOn('Yield by Split', ', then wafer')],
-      shots: [{ name: 'yield-nested', clip: cardClip('Yield by Split') }],
+      title: 'Yield by split offers each split with its wafers inside it',
+      steps: [['scrollIntoView', card('Yield by split'), 70], ['click', radio('Yield by split', ', then wafer')], ['wait', 600], PARK],
+      checks: [radioOn('Yield by split', ', then wafer')],
+      shots: [{ name: 'yield-nested', clip: cardClip('Yield by split') }],
     },
     {
       id: '13c-bin-mix',

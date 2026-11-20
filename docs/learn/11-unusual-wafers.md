@@ -347,7 +347,7 @@ The tooltip on a grey die names the excluded value, and the Statistics table in 
 - **Retests…** chooses which probe stands for a die tested more than once
 - **Reticle…** and **Diameter & edge exclusion…** supply what the file does not say, and **Exclude values outside limits…** removes tester clamp values
 
-The last lesson covers automation.
+The next lesson covers automation.
 
 More in the [user guide](../user-guide.md#analysing-your-data)
 

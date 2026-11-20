@@ -45,7 +45,7 @@ The quickest way to start is to look at examples. On the sample lot, the **My pl
 
 ---
 
-<!-- covers: Add all; Add to my plots; Fit lines, R² and y = x; The cumulative probability plot; Ranges, panels and what-if limits; Control charts -->
+<!-- covers: Add all; Add to my plots; Fit lines, R² and y = x; The cumulative probability plot; Ranges, panels and what-if limits -->
 
 # Keeping examples
 
@@ -360,7 +360,7 @@ A sweep is saved with the names of its tests. If a later lot uses the same test 
 
 # Try it yourself
 
-1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data**, then **Insights → My plots → Examples → Add all**
+1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data ▾ → Process corner lot**, then **Insights → My plots → Examples → Add all**
 2. **Edit** the first plot and set **Chart type** to **Box**
 3. Set **X axis** to **Split**: which split differs most?
 4. Open **Customise** and put a reference line on the value axis

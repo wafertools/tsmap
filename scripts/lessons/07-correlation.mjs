@@ -30,7 +30,7 @@ export const scenario = {
       id: '01-open-correlation',
       title: 'The Correlation tab: a matrix of every pair of tests and a scatter of one pair',
       steps: [
-        ['click', 'button:has-text("Load sample data")'], ['waitForWafers'],
+        ['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'],
         ['click', '[data-wmap-view="insights"]'], ['wait', 1200], ['click', tab('Correlation')], ['wait', 1200], PARK,
       ],
       checks: [isVisible(MATRIX, 'the correlation matrix is showing'), isVisible(SCATTER, 'the test scatter is showing')],
@@ -69,8 +69,8 @@ export const scenario = {
     },
     {
       id: '05-simpson',
-      title: 'The Mixed Split warning: pooled groups can invent a trend',
-      steps: [['click', `${SCATTER} button:has-text("Bin 1")`], ['wait', 500], PARK],
+      title: 'All dies together: the Mixed Split warning, and the matrix reading the splits as well as the tests',
+      steps: [['click', `${SCATTER} button:has-text("Bin 1")`], ['wait', 500], ['click', `${MATRIX} label:has-text("All dies together")`], ['wait', 900], PARK],
       checks: [hasText(MATRIX, 'Mixed')],
       shots: [{ name: 'mixed-warning', clip: cardClip(MATRIX, { maxHeight: 250 }) }],
     },
@@ -137,15 +137,14 @@ export const scenario = {
     },
     {
       id: '13-within-groups',
-      title: 'With Group by on, the matrix can take each group\'s own mean off first: Within Split',
+      title: 'The matrix opens Within wafers: each wafer\'s own mean is taken off every test first',
       steps: [
         ['click', `${SCATTER} label:has-text("Log X")`], ['click', `${SCATTER} label:has-text("Log Y")`],
-        ['click', groupBy], ['wait', 300], ['click', '[role="option"]:has-text("Split")'], ['wait', 1200],
         ['click', `${MATRIX} label:has-text("Values")`], ['wait', 600],
-        ['click', `${MATRIX} label:has-text("Within")`], ['wait', 900], PARK,
+        ['click', `${MATRIX} label:has-text("Within wafers")`], ['wait', 900], PARK,
       ],
-      checks: [{ name: 'within-on', describe: 'Within is selected on the matrix', get: (page) => page.locator(`${MATRIX} label:has-text("Within")`).first().getAttribute('data-on'), expect: (v) => v === 'true' }],
-      shots: [{ name: 'within-groups', clip: cardClip(MATRIX), callouts: [[`${MATRIX} label:has-text("Within")`, { pad: 2 }]] }],
+      checks: [{ name: 'within-on', describe: 'Within wafers is selected on the matrix', get: (page) => page.locator(`${MATRIX} label:has-text("Within wafers")`).first().getAttribute('data-on'), expect: (v) => v === 'true' }],
+      shots: [{ name: 'within-groups', clip: cardClip(MATRIX), callouts: [[`${MATRIX} label:has-text("Within wafers")`, { pad: 2 }]] }],
     },
   ],
 };

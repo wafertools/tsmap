@@ -3,16 +3,17 @@
 // changed, as plots are, so Close only closes. wmap makes the report (`renderReportDeck`, and `renderReportSlides` for
 // reportPptx.ts to write) and says what it can hold (`reportContents`); this dialog is tsmap's choice of it.
 
-import { reportContents, renderReportDeck, renderReportSlides } from '@wafertools/wafermap/render';
+import { presentationPresets, reportContents, renderReportDeck, renderReportSlides } from '@wafertools/wafermap/render';
 import type { GalleryOptions, ReportContents, ReportDeckRequest, ReportScope, ReportSectionId } from '@wafertools/wafermap/render';
 import { writeReportPptx } from './reportPptx';
 import type { WaferMapResult } from '@wafertools/wafermap';
 import { openModal, confirmDialog } from './modal';
 import { makeMenuSelect } from './menuSelect';
+import { appendMenuHeading, makeMenuRow, openAnchoredMenu, setMenuRowChecked } from './anchoredMenu';
 import { createRangeSelection } from './listSelection';
 import { attachTooltip } from './tooltip';
 import {
-  currentConfig, fillTitle, isBuiltIn, isStandard, loadReportConfigs, shippedConfig, orderedCharts, orderedSections, withChartRows, removeConfig, saveAs, saveReportConfigs,
+  configById, currentConfig, fillTitle, isBuiltIn, isStandard, loadReportConfigs, presetId, presetKeys, presetOf, shippedConfig, orderedCharts, orderedSections, withChartRows, removeConfig, saveAs, saveReportConfigs,
   withConfig, type ReportConfig, type ReportConfigs,
 } from './reportConfigs';
 
@@ -33,7 +34,7 @@ export interface ReportDialogOptions {
    * browser blocks a window opened later) opens it here and returns how to show the report in it, or `undefined` to
    * have `present` called when the report is ready. `close` is for a report that was cancelled or failed.
    */
-  presentStart?: () => { show: (html: string) => void; close: () => void } | undefined;
+  presentStart?: () => { show: (html: string) => void; close: () => void; /** Where the charts are drawn: the window in front. */ document?: Document } | undefined;
   /** Saves the report under `name`: the HTML deck as text, a PowerPoint file as a Blob. */
   save: (content: string | Blob, name: string) => Promise<boolean>;
   log: (level: 'info' | 'warn' | 'error', message: string) => void;
@@ -94,11 +95,10 @@ export function openReportDialog(options: ReportDialogOptions): void {
 
       // ── Configuration ──────────────────────────────────────────────────────
       const configRow = el('div', undefined, 'display:flex;gap:8px;align-items:center;flex-wrap:wrap');
-      const configLabel = el('span', 'Configuration', 'min-width:84px;color:var(--text-secondary)');
+      const configLabel = el('span', 'Presentation', 'min-width:84px;color:var(--text-secondary)');
       const saveAsBtn = button('Save as…');
       const renameBtn = button('Rename…');
       const deleteBtn = button('Delete');
-      let picker: HTMLButtonElement = document.createElement('button');
       const nameRow = el('div', undefined, 'display:none;gap:8px;align-items:center');
       const nameInput = el('input', undefined, INPUT_STYLE);
       nameInput.type = 'text';
@@ -108,22 +108,74 @@ export function openReportDialog(options: ReportDialogOptions): void {
       nameRow.append(el('span', 'Name', 'min-width:84px;color:var(--text-secondary)'), nameInput, nameOk, nameCancel);
       let naming: 'save-as' | 'rename' | undefined;
 
+      // The picker: the ready-made presentations, which can be ticked together (Full report only alone), then the user's own,
+      // one at a time. Ticking keeps the menu open, so several can be ticked in turn.
+      const presets = presentationPresets(scope);
+      /** A ready-made presentation has something to show for this data unless none of its own sections has. */
+      const offered = (key: string): boolean => {
+        const needs = presets.find((p) => p.key === key)?.needs;
+        if (!needs?.length || !contents) return true;
+        return needs.some((id) => contents?.sections.find((x) => x.id === id)?.available);
+      };
+      const choose = (c: ReportConfig): void => {
+        commit(c);
+        refresh();
+        // A presentation about chosen tests asks for them when none are chosen yet.
+        if (c.needsTests && !chosenTests().length) { closeMenu?.(); pickTests(); }
+      };
+      let closeMenu: (() => void) | undefined;
+      const openPicker = (): void => {
+        if (closeMenu) { closeMenu(); return; }
+        closeMenu = openAnchoredMenu(picker, {
+          minWidth: `${picker.offsetWidth}px`, maxWidth: '520px', fontSize: '12px', stack: true,
+          menu: { label: 'Presentation' }, onClose: () => { closeMenu = undefined; },
+        }, (popup, close) => {
+          appendMenuHeading(popup, 'Ready-made: tick several to combine them', true);
+          const rows = new Map<string, HTMLButtonElement>();
+          const sync = (): void => { const on = new Set(presetKeys(config)); for (const [k, r] of rows) setMenuRowChecked(r, on.has(k)); };
+          for (const p of presets) {
+            const ok = offered(p.key);
+            const r = makeMenuRow(close, {
+              label: p.name, checked: presetKeys(config).includes(p.key), keepOpen: true, enabled: ok,
+              hint: ok ? p.description : `${p.description} This data has nothing for it to show.`,
+              onClick: () => {
+                const now = presetKeys(config);
+                const keys = p.key === 'full' ? ['full']
+                  : now.includes(p.key) ? now.filter((k) => k !== p.key)
+                    : [...now.filter((k) => k !== 'full'), p.key];
+                // Unticking the last one leaves it ticked: a presentation always has something in it.
+                const next = configById(state, scope, presetId(scope, keys.length ? keys : [p.key]));
+                if (next) choose(next);
+                sync();
+              },
+            });
+            rows.set(p.key, r);
+            popup.append(r);
+          }
+          const own = state.configs.filter((c) => c.scope === scope && !isBuiltIn(c));
+          if (own.length) {
+            appendMenuHeading(popup, 'Your configurations');
+            for (const c of own) {
+              const r = makeMenuRow(close, { label: c.name, onClick: () => choose(c), hint: 'Use this configuration' });
+              r.setAttribute('role', 'menuitemradio');
+              r.setAttribute('aria-checked', String(c.id === config.id));
+              if (c.id === config.id) r.style.fontWeight = '600';
+              popup.append(r);
+            }
+          }
+        });
+      };
+      const picker = el('button', '', 'flex:1;text-align:left;display:flex;align-items:center;gap:6px');
+      picker.type = 'button';
+      picker.className = 'btn-secondary';
+      picker.setAttribute('aria-haspopup', 'menu');
+      const pickerText = el('span', '', 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap');
+      picker.append(pickerText, el('span', '▾', 'color:var(--text-dim)'));
+      picker.addEventListener('click', openPicker);
+      attachTooltip(picker, () => presetOf(config)?.description ?? 'Choose which sections and charts the presentation has. Ready-made ones can be ticked together, changed, and restored as they ship.');
       const buildPicker = (): void => {
-        const mine = state.configs.filter((c) => c.scope === scope);
-        const option = (c: ReportConfig) => ({ value: c.id, label: c.name });
-        const next = makeMenuSelect(
-          [
-            { group: 'Ready-made', options: mine.filter(isBuiltIn).map(option) },
-            ...(mine.some((c) => !isBuiltIn(c)) ? [{ group: 'Your configurations', options: mine.filter((c) => !isBuiltIn(c)).map(option) }] : []),
-          ],
-          config.id,
-          (id) => { const c = state.configs.find((x) => x.id === id); if (c) { commit(c); refresh(); } },
-          { ariaLabel: 'Report configuration', className: 'btn-secondary' },
-        );
-        next.style.flex = '1';
-        attachTooltip(next, 'Choose which sections and charts the report has. Ready-made configurations can be changed, and restored as they ship.');
-        picker.replaceWith(next);
-        picker = next;
+        pickerText.textContent = config.name;
+        picker.setAttribute('aria-label', `Presentation: ${config.name}`);
       };
       configRow.append(configLabel, picker, saveAsBtn, renameBtn, deleteBtn);
 
@@ -201,11 +253,104 @@ export function openReportDialog(options: ReportDialogOptions): void {
        * The title used when none is typed: a configuration other than the standard one names itself ("Bin analysis — Lot
        * L1"), so the report says what it is; the standard one has the report's own title.
        */
-      const defaultTitle = (): string => (isStandard(config) ? contents?.title ?? '' : [config.name, subject()].filter(Boolean).join(' — '));
+      const defaultTitle = (): string => {
+        if (isStandard(config)) return contents?.title ?? '';
+        // About chosen tests, the title names them: "Test report — iddq_uA, Lot PROD-LOT-12".
+        const about = [chosenTests().map(testName).join(', '), subject()].filter(Boolean).join(', ');
+        return [config.name, about].filter(Boolean).join(' — ');
+      };
       const titleRow = field('Title', '{lot}, {wafer} and {product} are filled from the data',
         'The title on the first slide. Leave it to use the title shown, or type your own: {lot}, {wafer} and {product} are filled from the data.',
         () => config.title, (v) => commit({ ...config, title: v }), defaultTitle);
       const subtitleRow = field('Subtitle', 'A second line on the title page', 'A second line under the title, for example the meeting or the purpose', () => config.subtitle, (v) => commit({ ...config, subtitle: v }));
+
+      // ── Tests ──────────────────────────────────────────────────────────────
+      // The tests the presentation is about: its test tables, test value maps and group comparison cover only these, and a
+      // chart of one test is drawn once for each. A test this data lacks is left out.
+      const chosenTests = (): number[] => (config.tests ?? []).filter((n) => !contents || contents.tests.some((t) => t.testNumber === n));
+      const testName = (n: number): string => contents?.tests.find((t) => t.testNumber === n)?.name ?? `Test ${n}`;
+      const testsRow = el('div', undefined, 'display:flex;gap:8px;align-items:center');
+      const testsText = el('span', 'All tests', 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary)');
+      const chooseTestsBtn = button('Choose tests…');
+      const allTestsBtn = button('All tests');
+      testsRow.append(el('span', 'Tests', 'min-width:84px;color:var(--text-secondary)'), testsText, chooseTestsBtn, allTestsBtn);
+      attachTooltip(chooseTestsBtn, () => `Choose up to ${contents?.maxTests ?? 6} tests: the test tables, the test value maps and the group comparison cover only those, and a chart of one test is drawn for each`);
+      attachTooltip(allTestsBtn, 'Cover every test again');
+      const syncTests = (): void => {
+        const t = chosenTests();
+        testsText.textContent = t.length ? t.map(testName).join(', ') : 'All tests';
+        allTestsBtn.style.display = t.length ? '' : 'none';
+        chooseTestsBtn.disabled = !contents?.tests.length;
+      };
+      allTestsBtn.addEventListener('click', () => { const { tests: _t, ...rest } = config; commit(rest); refresh(); });
+      chooseTestsBtn.addEventListener('click', () => pickTests());
+
+      /** The test picker: a filtered list of the data's tests, at most the library's limit ticked. */
+      function pickTests(): void {
+        if (!contents?.tests.length) return;
+        const all = contents.tests;
+        const max = contents.maxTests;
+        const picked = new Set(chosenTests());
+        const picker = openModal({
+          title: 'Choose tests',
+          sizing: 'content',
+          contentSize: { width: 'min(92vw, 520px)', height: 'min(80vh, 600px)' },
+          bodyOverflow: 'hidden',
+          maximizable: false,
+          mount(b) {
+            css(b, b.style.cssText + ';padding:16px;gap:10px;display:flex;flex-direction:column;font-size:12px;color:var(--text-light)');
+            const intro = el('p', `Choose up to ${max} tests. The presentation's test tables, test value maps and group comparison cover only these, and a chart of one test is drawn for each.`, 'margin:0;color:var(--text-secondary)');
+            // Not stretched: the field's own height in the column.
+            const filter = el('input', undefined, `${INPUT_STYLE};flex:none`);
+            filter.type = 'search';
+            filter.placeholder = 'Filter tests';
+            filter.setAttribute('aria-label', 'Filter tests');
+            const box = el('div', undefined, LIST_STYLE);
+            box.setAttribute('role', 'group');
+            box.setAttribute('aria-label', 'Tests');
+            const count = el('span', '', 'flex:1;color:var(--text-secondary)');
+            count.setAttribute('role', 'status');
+            const cancel = button('Cancel');
+            const ok = button('Use these tests', 'primary');
+            const foot = el('div', undefined, 'display:flex;gap:8px;align-items:center');
+            foot.append(count, cancel, ok);
+            const render = (): void => {
+              const q = filter.value.trim().toLowerCase();
+              box.replaceChildren();
+              for (const t of all) {
+                if (q && !`${t.name} ${t.testNumber}`.toLowerCase().includes(q)) continue;
+                const on = picked.has(t.testNumber);
+                const full = !on && picked.size >= max;
+                const r = el('label', undefined, 'display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--border-mid);cursor:pointer');
+                r.className = 'click-row';
+                const cb = el('input');
+                cb.type = 'checkbox';
+                cb.checked = on;
+                cb.disabled = full;
+                cb.addEventListener('change', () => { if (cb.checked) picked.add(t.testNumber); else picked.delete(t.testNumber); render(); });
+                // wmap's label: the name, and the unit unless the name states it.
+                r.append(cb, el('span', t.label, 'flex:1'), el('span', t.functional ? 'Functional' : String(t.testNumber), 'color:var(--text-dim)'));
+                if (full) { r.style.opacity = '0.5'; attachTooltip(r, `At most ${max} tests: untick one to choose this one`); }
+                box.append(r);
+              }
+              count.textContent = `${picked.size} of at most ${max} chosen`;
+              ok.disabled = picked.size === 0;
+            };
+            filter.addEventListener('input', render);
+            ok.addEventListener('click', () => {
+              commit({ ...config, tests: all.filter((t) => picked.has(t.testNumber)).map((t) => t.testNumber) });
+              picker.close();
+              refresh();
+            });
+            cancel.addEventListener('click', () => picker.close());
+            attachTooltip(ok, 'Make the presentation about these tests');
+            attachTooltip(cancel, 'Close without changing the tests');
+            b.append(intro, filter, box, foot);
+            render();
+            filter.focus();
+          },
+        });
+      }
 
       // ── Sections, each with its charts ─────────────────────────────────────
       // One list: each section, then the Insights charts that belong to it, indented. A chart is in the report when it
@@ -253,7 +398,7 @@ export function openReportDialog(options: ReportDialogOptions): void {
         isSelected: (key) => rowsNow().find((r) => r.key === key)?.on ?? false,
         setSelected: setRow,
         onChanged: () => renderList(),
-        focusRow: (n) => list.querySelectorAll<HTMLInputElement>('input')[n]?.focus(),
+        focusRow: (n) => list.querySelectorAll<HTMLInputElement>('input[data-row]')[n]?.focus(),
       });
 
       /** A list row: a checkbox and its label; `note` greys it with the reason it has nothing to show, `tag` adds a grey word (a chart's tab). */
@@ -263,6 +408,8 @@ export function openReportDialog(options: ReportDialogOptions): void {
         const box = el('input');
         box.type = 'checkbox';
         box.checked = on;
+        // The list's own rows, apart from the settings rows' controls: what range selection and Move up / down count.
+        box.dataset.row = '1';
         box.addEventListener('change', () => onToggle(box.checked));
         r.append(box, el('span', label, `flex:1;${note ? 'color:var(--text-dim)' : ''}`));
         if (note) r.append(el('span', note, 'color:var(--text-dim);font-weight:400'));
@@ -270,11 +417,88 @@ export function openReportDialog(options: ReportDialogOptions): void {
         return { row: r, box };
       };
 
+      // The data's bins: the Bins choice is offered when it has both.
+      const hasHard = options.maps.some((m) => m.dies.some((d) => d.hbin != null));
+      const hasSoft = options.maps.some((m) => m.dies.some((d) => d.sbin != null));
+
+      /** A settings row under a section: its label and control, greyed like the section's charts while it is off. */
+      const settingRow = (label: string, control: HTMLElement, section: ReportSectionId, tip: string): HTMLElement => {
+        const r = el('div', undefined, 'display:flex;align-items:center;gap:8px;padding:4px 8px 4px 2rem;border-bottom:1px solid var(--border-mid)');
+        r.append(el('span', label, 'min-width:120px;color:var(--text-secondary)'), control);
+        attachTooltip(control, tip);
+        if (!sectionOn(section)) r.style.opacity = '0.5';
+        return r;
+      };
+      const choice = (label: string, values: ReadonlyArray<readonly [string, string]>, current: string, set: (v: string) => void): HTMLButtonElement =>
+        makeMenuSelect([{ group: '', options: values.map(([value, text]) => ({ value, label: text })) }], current, set, { ariaLabel: label, className: 'btn-secondary' });
+
+      const tick = (label: string, on: boolean, set: (on: boolean) => void): HTMLElement => {
+        const cb = el('input');
+        cb.type = 'checkbox';
+        cb.checked = on;
+        cb.setAttribute('aria-label', label);
+        cb.addEventListener('change', () => set(cb.checked));
+        const l = el('label', undefined, 'display:inline-flex;align-items:center;gap:6px');
+        l.append(cb, el('span', label));
+        return l;
+      };
+
+      /** The settings of a section that has them: the items', the wafer maps', the bins' and the test value maps'. */
+      function appendSettings(id: ReportSectionId): void {
+        const maps = config.maps ?? {};
+        const setMaps = (patch: Partial<NonNullable<ReportConfig['maps']>>): void => { commit({ ...config, maps: { ...maps, ...patch } }); renderList(); };
+        if ((id === 'gallery' || id === 'wafer-map') && hasHard && hasSoft) {
+          list.append(settingRow('Bins', choice('Bins', [['hard', 'Hard bins'], ['soft', 'Soft bins']], maps.bins ?? 'hard', (v) => setMaps({ bins: v as 'hard' | 'soft' })),
+            id, 'Which bins the maps show'));
+        }
+        if (id === 'gallery') {
+          list.append(settingRow('Maps per slide', choice('Maps per slide', [['auto', 'As many as fit'], ['12', '12'], ['6', '6'], ['2', '2'], ['1', '1, large, with its legend']],
+            String(maps.perSlide ?? 'auto'), (v) => setMaps({ perSlide: v === 'auto' ? 'auto' : Number(v) as 12 | 6 | 2 | 1 })),
+          id, 'How many wafer maps go on one slide. Fewer maps are drawn larger.'));
+          list.append(settingRow('Order', choice('Order', [['loaded', 'As loaded'], ['lowest', 'Lowest yield first']], maps.order ?? 'loaded', (v) => setMaps({ order: v as 'loaded' | 'lowest' })),
+            id, 'The order of the wafer maps'));
+          list.append(settingRow('Stacked fails', tick('Stacked fails map first', !!maps.stacked, (on) => setMaps({ stacked: on })),
+            id, 'Before the wafers\u2019 maps, one map of the lot: at each die position, the number of wafers on which the die fails'));
+          list.append(settingRow('Wafer maps', tick('The wafers\u2019 maps', maps.grid !== false, (on) => setMaps({ grid: on })),
+            id, 'A map of each wafer. Untick to show the Stacked fails map alone.'));
+        }
+        if (id === 'bins' && scope === 'lot') {
+          list.append(settingRow('Fail bin maps', choice('Fail bin maps', [['0', 'None'], ['3', 'The 3 largest fail bins'], ['5', 'The 5 largest fail bins']],
+            String(maps.binStacks ?? 0), (v) => setMaps({ binStacks: Number(v) as 0 | 3 | 5 })),
+          id, 'Stacked maps of the largest fail bins: at each die position, the number of wafers on which the die has that bin'));
+        }
+        if (id === 'items') {
+          const items = config.items ?? {};
+          const setItems = (patch: Partial<NonNullable<ReportConfig['items']>>): void => { commit({ ...config, items: { ...items, ...patch } }); renderList(); };
+          list.append(settingRow('Items', choice('Items', [['5', '5'], ['10', '10'], ['all', 'All']], String(items.count ?? 10),
+            (v) => setItems({ count: v === 'all' ? 'all' : Number(v) as 5 | 10 })),
+          id, 'How many items get a slide of their own, the most important first'));
+          list.append(settingRow('Low items', choice('Low items', [['table', 'In one table at the end'], ['omit', 'Leave out']], items.low ?? 'table',
+            (v) => setItems({ low: v as 'table' | 'omit' })),
+          id, 'The items of Low importance: listed together in one table after the others, or left out'));
+          list.append(settingRow('Maps', tick('Maps of the dies', items.maps !== false, (on) => setItems({ maps: on })),
+            id, 'Beside each item\u2019s chart, maps that mark the dies it is about'));
+        }
+        if (id === 'value-maps' && scope === 'lot') {
+          list.append(settingRow('Maps', choice('Test value maps', [['stacked', 'Stacked: one map per test'], ['every', 'Every wafer\u2019s map of each test']],
+            config.valueMaps?.layout ?? 'stacked', (v) => { commit({ ...config, valueMaps: { layout: v as 'stacked' | 'every' } }); renderList(); }),
+          id, 'Stacked: each die position\u2019s value over the wafers, combined as the app\u2019s stacked maps are. Every wafer: a map of each wafer.'));
+        }
+      }
+
       function renderList(): void {
         const scroll = list.scrollTop;
         list.replaceChildren();
         const info = new Map((contents?.sections ?? []).map((x) => [x.id, x]));
+        const groupLabel = new Map((contents?.groups ?? []).map((g) => [g.id, g.label]));
+        let lastGroup: string | undefined;
         for (const r of rowsNow()) {
+          // A heading where the Insights Overview group changes: the sections are grouped as the Overview groups them.
+          if (!r.chart) {
+            const g = info.get(r.id as ReportSectionId)?.group;
+            if (g && g !== lastGroup) list.append(el('div', groupLabel.get(g) ?? g, 'padding:8px 8px 2px;font-size:12px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid var(--border-mid)'));
+            lastGroup = g;
+          }
           let label: string, note: string | undefined, tag: string | undefined;
           if (r.chart) {
             const c = chartInfo(r.id);
@@ -294,7 +518,7 @@ export function openReportDialog(options: ReportDialogOptions): void {
             if (r.chart) renderSummary(); else renderList();
           }, tag);
           if (r.chart) {
-            el2.style.paddingLeft = '32px';
+            el2.style.paddingLeft = '2rem';
             // Greyed, not unticked, while its section is off: ticking the section again brings it back as it was.
             if (!sectionOn(sectionOf(r.id))) {
               el2.style.opacity = '0.5';
@@ -332,6 +556,7 @@ export function openReportDialog(options: ReportDialogOptions): void {
           box.addEventListener('keydown', (e) => { if (selection.handleKeydown(r.key, e)) e.preventDefault(); });
           box.addEventListener('focus', () => { focused = r.key; });
           list.append(el2);
+          if (!r.chart) appendSettings(r.id as ReportSectionId);
         }
         list.scrollTop = scroll;
         renderSummary();
@@ -363,7 +588,7 @@ export function openReportDialog(options: ReportDialogOptions): void {
         }
         const key = focused;
         renderList();
-        list.querySelectorAll<HTMLInputElement>('input')[rowsNow().findIndex((r) => r.key === key)]?.focus();
+        list.querySelectorAll<HTMLInputElement>('input[data-row]')[rowsNow().findIndex((r) => r.key === key)]?.focus();
       };
       upBtn.addEventListener('click', () => moveFocused(-1));
       downBtn.addEventListener('click', () => moveFocused(1));
@@ -382,7 +607,8 @@ export function openReportDialog(options: ReportDialogOptions): void {
         const on = sectionsNow().filter((x) => x.on && info.get(x.id)?.available && !CHART_ONLY.has(x.id)).length;
         const charts = config.charts.filter((id) => sectionOn(sectionOf(id))).length;
         const greyed = config.charts.length - charts;
-        summary.textContent = `${on} section${on === 1 ? '' : 's'} and ${charts} chart${charts === 1 ? '' : 's'}. The title page, the contents and the data details are always included.`
+        const tests = chosenTests().length;
+        summary.textContent = `${on} section${on === 1 ? '' : 's'} and ${charts} chart${charts === 1 ? '' : 's'}${tests ? `, about ${tests} test${tests === 1 ? '' : 's'}` : ''}. The title page, the contents and the data details are always included.`
           + (greyed ? ` ${greyed} ticked chart${greyed === 1 ? ' is' : 's are'} left out because ${greyed === 1 ? 'its section is' : 'their sections are'} off.` : '');
       }
 
@@ -418,6 +644,8 @@ export function openReportDialog(options: ReportDialogOptions): void {
         render: (maps: readonly WaferMapResult[], request: ReportDeckRequest) => Promise<T>,
         then: (report: T) => Promise<string | undefined> | string | undefined,
         onFail?: () => void,
+        /** The document to draw the charts in (the Present window, which is in front); this page's when absent. */
+        drawIn?: Document,
       ): Promise<void> => {
         if (running) return;
         running = new AbortController();
@@ -429,12 +657,18 @@ export function openReportDialog(options: ReportDialogOptions): void {
             sections,
             // wmap leaves out the charts of a section that is off.
             charts: config.charts,
+            maps: config.maps,
+            valueMaps: config.valueMaps,
+            ...(config.topics?.length ? { topics: config.topics } : {}),
+            ...(config.items ? { items: config.items } : {}),
+            ...(chosenTests().length ? { tests: chosenTests() } : {}),
             title: config.title.trim() ? fillTitle(config.title, options.fields) : (isStandard(config) ? undefined : defaultTitle()),
             subtitle: config.subtitle.trim() || undefined,
             producer: { name: 'tsmap', version: options.appVersion, url: 'https://wafertools.github.io', icon: await markDataUrl() },
             details: options.sources.length ? [{ label: options.sources.length === 1 ? 'Source file' : 'Source files', value: options.sources.join(', ') }] : [],
             gallery: options.gallery,
             onProgress: (message) => { status.textContent = message; },
+            ...(drawIn ? { document: drawIn } : {}),
             signal: running.signal,
           });
           // The dialog stays open: a report presented can still be saved, and the other way round.
@@ -457,7 +691,7 @@ export function openReportDialog(options: ReportDialogOptions): void {
           if (early) early.show(html); else options.present(html);
           options.log('info', `Report opened: ${config.name}.`);
           return 'Opened in the browser.';
-        }, () => early?.close());
+        }, () => early?.close(), early?.document);
       });
       // The data's name, then the configuration's (unless standard): PROD-LOT-12-bin-analysis.html.
       const fileName = (ext: string): string => {
@@ -477,7 +711,7 @@ export function openReportDialog(options: ReportDialogOptions): void {
 
       // ── Assembly ───────────────────────────────────────────────────────────
       const loading = el('div', 'Reading what this report can hold…', 'color:var(--text-secondary)');
-      body.append(configRow, nameRow, titleRow, subtitleRow, loading, lists, summary, footer);
+      body.append(configRow, nameRow, titleRow, subtitleRow, testsRow, loading, lists, summary, footer);
       lists.style.display = 'none';
 
       function refresh(): void {
@@ -485,6 +719,7 @@ export function openReportDialog(options: ReportDialogOptions): void {
         deleteBtn.textContent = isBuiltIn(config) ? 'Restore' : 'Delete';
         renameBtn.disabled = isBuiltIn(config);
         for (const r of [titleRow, subtitleRow]) (r as HTMLElement & { sync?: () => void }).sync?.();
+        syncTests();
         renderList();
       }
       refresh();

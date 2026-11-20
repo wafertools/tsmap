@@ -43,14 +43,17 @@ interface Ctx { pptx: Pptx; slide: Slide; colours: SlideColours }
 
 const cellText = (c: SlideCell): string => (c.lead ? `${c.lead} ${c.text}` : c.text);
 
-/** The width of `chars` characters at 18 px type, bold, with a cell's 10 px margins either side and a little to spare. */
-const textWidth = (chars: number): number => IN(chars * 18 * 0.62 + 26);
+/** A slide's table type, in CSS pixels, as the HTML deck sets it. */
+const TABLE_PX = 20;
+/** The width of `chars` characters at `px` type, bold, with a cell's margins either side and a little to spare. */
+const textWidthAt = (chars: number, px = TABLE_PX): number => IN(chars * px * 0.62 + 30);
 
 /**
  * Column widths in inches, as a browser lays out a table: each column at least as wide as what cannot wrap (a figure, a
  * level word, the longest word), and the rest of the width shared by how long each column's text is.
  */
-function columnWidths(headers: string[], rows: SlideCell[][], width: number): number[] {
+function columnWidths(headers: string[], rows: SlideCell[][], width: number, px = TABLE_PX): number[] {
+  const textWidth = (chars: number): number => textWidthAt(chars, px);
   // A line breaks only at a space or after a hyphen, as in a browser: a column is never narrower than its longest word.
   const longestWord = (t: string): number => Math.max(0, ...t.split(/\s+|(?<=-)/).map((w) => w.length));
   const min = headers.map((h, i) => textWidth(Math.max(
@@ -68,7 +71,11 @@ function columnWidths(headers: string[], rows: SlideCell[][], width: number): nu
 
 function table(ctx: Ctx, item: Extract<SlideItem, { kind: 'table' }>, x: number, y: number, w: number): number {
   const C = ctx.colours;
-  const colW = columnWidths(item.headers, item.rows, w);
+  // A short table in larger type, as the HTML deck sets it.
+  const px = item.large ? 24 : TABLE_PX;
+  const padV = item.large ? 12 : 7;
+  const padH = item.large ? 16 : 12;
+  const colW = columnWidths(item.headers, item.rows, w, px);
   const rule = (px: number, colour: string) => ({ type: 'solid' as const, pt: PT(px), color: hex(colour) });
   const none = { type: 'none' as const };
   const head: TableRow = item.headers.map((h, i) => ({
@@ -86,18 +93,18 @@ function table(ctx: Ctx, item: Extract<SlideItem, { kind: 'table' }>, x: number,
         color: hex(c.tone ? C[c.tone] : c.muted ? C.muted : C.ink),
         bold: !!c.tone,
         ...(c.shortfall ? { fill: { color: hex(C.shortfall[c.shortfall - 1]) } } : {}),
-        // 5 px by 10 px, and 28 px at the left of a finding set in under the one before it.
-        margin: [PT(5), PT(10), PT(5), PT(c.indent ? 28 : 10)],
+        // 28 px at the left of a finding set in under the one before it.
+        margin: [PT(padV), PT(padH), PT(padV), PT(c.indent ? 28 : padH)],
         border: [none, none, rule(1, C.line), none],
       },
     };
   }));
   // Each row as tall as its longest cell's text wraps to.
-  const rowH = (r: SlideCell[]): number => Math.max(...r.map((c, i) => (c.nowrap ? 1 : lines(cellText(c).length, colW[i] - IN(20), 18)))) * IN(24) + IN(10);
-  const headH = Math.max(...item.headers.map((h, i) => lines(h.length, colW[i] - IN(20), 18))) * IN(24) + IN(12);
+  const rowH = (r: SlideCell[]): number => Math.max(...r.map((c, i) => (c.nowrap ? 1 : lines(cellText(c).length, colW[i] - IN(2 * padH), px)))) * IN(px * 1.35) + IN(2 * padV);
+  const headH = Math.max(...item.headers.map((h, i) => lines(h.length, colW[i] - IN(2 * padH), px))) * IN(px * 1.35) + IN(2 * padV + 2);
   const heights = [headH, ...item.rows.map(rowH)];
   ctx.slide.addTable([head, ...body], {
-    x, y, w, colW, rowH: heights, fontFace: FONT, fontSize: PT(18), valign: 'top', margin: [PT(6), PT(10), PT(6), PT(10)], autoPage: false,
+    x, y, w, colW, rowH: heights, fontFace: FONT, fontSize: PT(px), valign: 'top', margin: [PT(padV), PT(padH), PT(padV), PT(padH)], autoPage: false,
   });
   return heights.reduce((a, b) => a + b, 0);
 }
@@ -105,7 +112,7 @@ function table(ctx: Ctx, item: Extract<SlideItem, { kind: 'table' }>, x: number,
 function swatches(ctx: Ctx, legend: ReadonlyArray<{ label: string; color: string }>, x: number, y: number, w: number, column: boolean): number {
   if (!legend.length) return 0;
   const box = IN(column ? 16 : 12);
-  const px = column ? 17 : 14;
+  const px = column ? 17 : 16;
   const rowH = IN(column ? 30 : 22);
   let cx = x;
   let cy = y;
@@ -130,59 +137,84 @@ function item(ctx: Ctx, it: SlideItem, x: number, y: number, w: number): number 
     case 'table':
       return table(ctx, it, x, y, w);
     case 'text': {
-      const px = it.style === 'headline' ? 21 : 15;
+      const px = it.style === 'headline' ? 24 : 16;
       const h = lines(it.text.length, w, px) * IN(px * 1.35) + IN(4);
       const top = it.style === 'headline' ? 0 : IN(10);
       s.addText(it.text, { x, y: y + top, w, h, fontFace: FONT, fontSize: PT(px), color: hex(it.style === 'headline' ? C.ink : C.muted), margin: 0, valign: 'top' });
-      return top + h + (it.style === 'headline' ? IN(12) : 0);
+      return top + h + (it.style === 'headline' ? IN(14) : 0);
     }
     case 'subheading':
-      s.addText(it.text, { x, y: y + IN(14), w, h: IN(28), fontFace: FONT, fontSize: PT(20), bold: true, color: hex(C.ink), margin: 0, valign: 'top' });
-      return IN(14 + 28 + 6);
+      s.addText(it.text, { x, y: y + IN(14), w, h: IN(32), fontFace: FONT, fontSize: PT(24), bold: true, color: hex(C.ink), margin: 0, valign: 'top' });
+      return IN(14 + 32 + 8);
+    case 'badges': {
+      // Rounded labels in a row, a level's outlined in its colour.
+      const px = 17;
+      const h = IN(px * 1.3 + 8);
+      let bx = x;
+      for (const b of it.badges) {
+        const bw = IN(b.text.length * px * EM + 26);
+        const line = b.tone === 'high' ? C.high : b.tone === 'medium' ? C.medium : C.line;
+        s.addShape('roundRect', { x: bx, y, w: bw, h, rectRadius: h / 2, fill: { color: hex(C.surface) }, line: { color: hex(line), width: 0.75 } });
+        s.addText(b.text, { x: bx, y, w: bw, h, fontFace: FONT, fontSize: PT(px), color: hex(C.ink), align: 'center', valign: 'middle', margin: 0 });
+        bx += bw + IN(10);
+      }
+      return h + IN(14);
+    }
     case 'metrics': {
-      const gap = IN(16);
-      const tileW = (w - 3 * gap) / 4;
-      const tileH = IN(it.items.some((m) => m.hint) ? 100 : 84);
+      // The layout's tiles to a row.
+      const gap = IN(24);
+      const per = Math.max(1, it.columns);
+      const tileW = (w - (per - 1) * gap) / per;
+      const tileH = IN(it.items.some((m) => m.hint) ? 172 : 150);
       it.items.forEach((m, i) => {
-        const tx = x + (i % 4) * (tileW + gap);
-        const ty = y + Math.floor(i / 4) * (tileH + gap);
-        s.addShape('roundRect', { x: tx, y: ty, w: tileW, h: tileH, rectRadius: IN(6), fill: { color: hex(C.surface) }, line: { color: hex(C.line), width: 0.75 } });
+        const tx = x + (i % per) * (tileW + gap);
+        const ty = y + IN(12) + Math.floor(i / per) * (tileH + gap);
+        s.addShape('roundRect', { x: tx, y: ty, w: tileW, h: tileH, rectRadius: IN(8), fill: { color: hex(C.surface) }, line: { color: hex(C.line), width: 0.75 } });
         s.addText([
-          { text: m.value, options: { fontSize: PT(30), bold: true, color: hex(C.ink), breakLine: true } },
-          { text: m.label, options: { fontSize: PT(15), color: hex(C.muted), breakLine: !!m.hint } },
-          ...(m.hint ? [{ text: m.hint, options: { fontSize: PT(13), color: hex(C.muted) } }] : []),
-        ], { x: tx, y: ty, w: tileW, h: tileH, fontFace: FONT, margin: [PT(14), PT(18), PT(14), PT(18)], valign: 'top' });
+          { text: m.value, options: { fontSize: PT(60), bold: true, color: hex(C.ink), breakLine: true } },
+          { text: m.label, options: { fontSize: PT(20), color: hex(C.muted), breakLine: !!m.hint } },
+          ...(m.hint ? [{ text: m.hint, options: { fontSize: PT(16), color: hex(C.muted) } }] : []),
+        ], { x: tx, y: ty, w: tileW, h: tileH, fontFace: FONT, margin: [PT(32), PT(30), PT(32), PT(30)], valign: 'top' });
       });
-      return Math.ceil(it.items.length / 4) * (tileH + gap) - gap;
+      return IN(12) + Math.ceil(it.items.length / per) * (tileH + gap) - gap;
     }
     case 'definitions':
       return definitions(ctx, it.entries, x, y, w, false);
     case 'map': {
-      const size = IN(560);
+      // One wafer of several, large: its label under it, as in the HTML deck.
+      // A map below something else on its slide (a group's sentence) is a little smaller, as in the HTML deck.
+      // As large as the rest of the slide allows, 560 px at most, as in the HTML deck.
+      const size = Math.min(IN(560), FOOT - y - (it.caption ? IN(28) : 0));
       s.addImage({ data: imageData(it.src), x, y, w: size, h: size, altText: it.alt });
+      if (it.caption) {
+        s.addText(it.caption, { x, y: y + size + IN(4), w: size, h: IN(24), fontFace: FONT, fontSize: PT(17), color: hex(C.ink), align: 'center', margin: 0 });
+      }
       const lx = x + size + IN(48);
       swatches(ctx, it.legend, lx, y + IN(8), x + w - lx, true);
-      return size;
+      return size + (it.caption ? IN(28) : 0);
     }
     case 'grid': {
       const gapX = IN(12);
       const gapY = IN(8);
-      const cellW = (w - (it.columns - 1) * gapX) / it.columns;
+      // A chosen number to a slide has its size, the grid centred; else the columns share the width.
+      const cellW = it.size ? IN(it.size) : (w - (it.columns - 1) * gapX) / it.columns;
+      const left = it.size ? x + (w - (it.columns * cellW + (it.columns - 1) * gapX)) / 2 : x;
       const capH = IN(20);
       it.maps.forEach((m, i) => {
-        const cx = x + (i % it.columns) * (cellW + gapX);
+        const cx = left + (i % it.columns) * (cellW + gapX);
         const cy = y + Math.floor(i / it.columns) * (cellW + capH + gapY);
         s.addImage({ data: imageData(m.src), x: cx, y: cy, w: cellW, h: cellW, altText: m.label });
-        s.addText(m.label, { x: cx, y: cy + cellW + IN(2), w: cellW, h: capH, fontFace: FONT, fontSize: PT(14), color: hex(C.ink), align: 'center', margin: 0, fit: 'shrink' });
+        s.addText(m.label, { x: cx, y: cy + cellW + IN(2), w: cellW, h: capH, fontFace: FONT, fontSize: PT(16), color: hex(C.ink), align: 'center', margin: 0, fit: 'shrink' });
       });
       const rows = Math.ceil(it.maps.length / it.columns);
       const h = rows * (cellW + capH + gapY) - gapY;
       return h + IN(10) + swatches(ctx, it.legend, x, y + h + IN(10), w, false);
     }
     case 'charts': {
+      // Each chart as large as its share of the width and the rest of the slide allow, at its own shape, as in the HTML deck.
       const gap = IN(32);
       const colW = it.charts.length === 1 ? w : (w - gap) / 2;
-      const maxH = Math.min(IN(560), FOOT - y);
+      const maxH = FOOT - y;
       let tallest = 0;
       it.charts.forEach((c, i) => {
         const aspect = c.width && c.height ? c.width / c.height : 1.5;
@@ -190,16 +222,49 @@ function item(ctx: Ctx, it: SlideItem, x: number, y: number, w: number): number 
         const ch = cw / aspect;
         const cx = x + i * (colW + gap) + (colW - cw) / 2;
         s.addImage({ data: imageData(c.src), x: cx, y, w: cw, h: ch, altText: c.alt });
-        s.addShape('rect', { x: cx, y, w: cw, h: ch, fill: { type: 'none' }, line: { color: hex(C.line), width: 0.75 } });
         tallest = Math.max(tallest, ch);
       });
       return tallest;
+    }
+    case 'evidence': {
+      // An item's chart on the left (three fifths of the width), the maps of its dies on the right, as the HTML deck lays them out.
+      const gap = IN(32);
+      const chartW = it.chart && it.maps.length ? (w - gap) * 0.6 : w;
+      const half = it.chart && it.maps.length ? (w - gap) * 0.4 : w;
+      const maxH = FOOT - y;
+      let tallest = 0;
+      if (it.chart) {
+        const aspect = it.chart.width && it.chart.height ? it.chart.width / it.chart.height : 1.5;
+        const cw = Math.min(chartW, maxH * aspect);
+        const ch = cw / aspect;
+        const cx = x + (chartW - cw) / 2;
+        s.addImage({ data: imageData(it.chart.src), x: cx, y, w: cw, h: ch, altText: it.chart.alt });
+        tallest = ch;
+      }
+      if (it.maps.length) {
+        const mx = it.chart ? x + chartW + gap : x;
+        const cell = IN(it.size);
+        const gridW = it.columns * cell + (it.columns - 1) * IN(12);
+        const left = mx + (half - gridW) / 2;
+        const capH = IN(20);
+        it.maps.forEach((m, i) => {
+          const cx = left + (i % it.columns) * (cell + IN(12));
+          const cy = y + Math.floor(i / it.columns) * (cell + capH + IN(8));
+          s.addImage({ data: imageData(m.src), x: cx, y: cy, w: cell, h: cell, altText: m.label || 'Map' });
+          if (m.label) s.addText(m.label, { x: cx, y: cy + cell + IN(2), w: cell, h: capH, fontFace: FONT, fontSize: PT(16), color: hex(C.ink), align: 'center', margin: 0, fit: 'shrink' });
+        });
+        const rows = Math.ceil(it.maps.length / it.columns);
+        const h = rows * (cell + capH + IN(8));
+        const legendH = swatches(ctx, it.legend, mx, y + h + IN(4), half, false);
+        tallest = Math.max(tallest, h + legendH);
+      }
+      return tallest + IN(8);
     }
   }
 }
 
 /** Label and value pairs: two pairs to a row, or one (`single`), labels grey. */
-function definitions(ctx: Ctx, entries: ReadonlyArray<{ label: string; value: string }>, x: number, y: number, w: number, single: boolean, px = 18): number {
+function definitions(ctx: Ctx, entries: ReadonlyArray<{ label: string; value: string }>, x: number, y: number, w: number, single: boolean, px = 20): number {
   const C = ctx.colours;
   const per = single ? 1 : 2;
   const rows: TableRow[] = [];
@@ -218,16 +283,31 @@ function definitions(ctx: Ctx, entries: ReadonlyArray<{ label: string; value: st
 
 // ── Slides ────────────────────────────────────────────────────────────────────
 
-function heading(ctx: Ctx, text: string, x: number, y: number, w: number, px: number): number {
+function heading(ctx: Ctx, text: string, x: number, y: number, w: number, px: number, subtitle?: string): number {
   // Bold type runs wider than the average `lines` counts.
   const h = Math.max(1, Math.ceil((text.length * px * (EM + 0.06)) / 96 / w)) * IN(px * 1.2);
   ctx.slide.addText(text, { x, y, w, h, fontFace: FONT, fontSize: PT(px), bold: true, color: hex(ctx.colours.ink), margin: 0, valign: 'top' });
-  return h + IN(20);
+  if (!subtitle) return h + IN(18);
+  // What followed a dash in the title, on a smaller line under it.
+  ctx.slide.addText(subtitle, { x, y: y + h + IN(2), w, h: IN(26), fontFace: FONT, fontSize: PT(20), color: hex(ctx.colours.muted), margin: 0, valign: 'top' });
+  return h + IN(2 + 26 + 16);
 }
 
 /** A section's page: its heading and its items, one under another. Returns where it ends. */
 function page(ctx: Ctx, pg: SlidePage, x: number, y: number, w: number, px: number): number {
-  let at = y + heading(ctx, pg.title, x, y, w, px);
+  let at = y + heading(ctx, pg.title, x, y, w, px, pg.subtitle);
+  // A statement: its sentence large in the middle of the slide, any note under it.
+  if (pg.statement) {
+    const sentence = pg.items.find((it) => it.kind === 'text' && it.style === 'headline');
+    const text = sentence?.kind === 'text' ? sentence.text : '';
+    const sw = Math.min(w, IN(960));
+    const h = lines(text.length, sw, 34) * IN(34 * 1.3);
+    const top = at + Math.max(0, (FOOT - at - h) / 2 - IN(20));
+    ctx.slide.addText(text, { x, y: top, w: sw, h, fontFace: FONT, fontSize: PT(34), color: hex(ctx.colours.ink), margin: 0, valign: 'top' });
+    let below = top + h + IN(12);
+    for (const it of pg.items) if (it !== sentence) below += item(ctx, it, x, below, w);
+    return below;
+  }
   let prev: SlideItem['kind'] | undefined;
   for (const it of pg.items) {
     if (it.kind === 'table' && prev && prev !== 'subheading') at += IN(prev === 'table' ? 22 : 14);
@@ -258,33 +338,42 @@ export async function writeReportPptx(deck: ReportSlides): Promise<Blob> {
     const x = IN(96);
     switch (sl.kind) {
       case 'title': {
-        // Centred down the slide, as the HTML title page is: the mark, the title, the subtitle and the facts.
+        // Centred down the slide, as the HTML title page is: the mark, the title, the line under it (the lot), the host's own
+        // line, and the facts.
         const markH = sl.icon ? IN(96 + 28) : 0;
-        const titleH = lines(sl.title.length, SLIDE_W - 2 * x, 46) * IN(46 * 1.15) + IN(8);
-        const subH = sl.subtitle ? IN(22 * 1.3 + 28) : 0;
-        const factsH = sl.facts.length * IN(19 * 1.4 + 6);
+        const titleH = lines(sl.title.length, SLIDE_W - 2 * x, 52) * IN(52 * 1.12) + IN(12);
+        const subs = [sl.subtitle ? { text: sl.subtitle, px: 30, colour: C.ink } : undefined, sl.note ? { text: sl.note, px: 24, colour: C.muted } : undefined]
+          .filter((v): v is { text: string; px: number; colour: string } => !!v);
+        const subH = subs.reduce((a, t) => a + IN(t.px * 1.3 + 12), 0) + (subs.length ? IN(20) : 0);
+        const factsH = sl.facts.length * IN(20 * 1.4 + 6);
         let y = (SLIDE_H - (markH + titleH + subH + factsH)) / 2;
         if (sl.icon) { ctx.slide.addImage({ data: imageData(sl.icon), x, y, w: IN(96), h: IN(96), altText: '' }); y += markH; }
-        ctx.slide.addText(sl.title, { x, y, w: SLIDE_W - 2 * x, h: titleH, fontFace: FONT, fontSize: PT(46), bold: true, color: hex(C.ink), margin: 0, valign: 'top' });
+        ctx.slide.addText(sl.title, { x, y, w: SLIDE_W - 2 * x, h: titleH, fontFace: FONT, fontSize: PT(52), bold: true, color: hex(C.ink), margin: 0, valign: 'top' });
         y += titleH;
-        if (sl.subtitle) {
-          ctx.slide.addText(sl.subtitle, { x, y, w: SLIDE_W - 2 * x, h: IN(22 * 1.3), fontFace: FONT, fontSize: PT(22), color: hex(C.muted), margin: 0 });
-          y += subH;
+        for (const t of subs) {
+          ctx.slide.addText(t.text, { x, y, w: SLIDE_W - 2 * x, h: IN(t.px * 1.3), fontFace: FONT, fontSize: PT(t.px), color: hex(t.colour), margin: 0 });
+          y += IN(t.px * 1.3 + 12);
         }
-        definitions(ctx, sl.facts, x, y, SLIDE_W - 2 * x, true, 19);
+        if (subs.length) y += IN(20);
+        definitions(ctx, sl.facts, x, y, SLIDE_W - 2 * x, true, 20);
         ctx.slide.addText([{ text: sl.madeWith, options: { breakLine: !!sl.url } }, ...(sl.url ? [{ text: sl.url }] : [])], {
-          x, y: SLIDE_H - IN(44) - IN(42), w: SLIDE_W - 2 * x, h: IN(42), fontFace: FONT, fontSize: PT(14), color: hex(C.muted), margin: 0, valign: 'bottom',
+          x, y: SLIDE_H - IN(44) - IN(42), w: SLIDE_W - 2 * x, h: IN(42), fontFace: FONT, fontSize: PT(16), color: hex(C.muted), margin: 0, valign: 'bottom',
         });
         return;
       }
-      case 'divider':
-        ctx.slide.addText(sl.title, { x, y: 0, w: SLIDE_W - 2 * x, h: SLIDE_H, fontFace: FONT, fontSize: PT(46), bold: true, color: hex(C.ink), margin: 0, valign: 'middle' });
+      case 'divider': {
+        // What sets the part apart, large, and the line under it.
+        const titleH = IN(60 * 1.15);
+        const y = (SLIDE_H - titleH - (sl.subtitle ? IN(24 * 1.3 + 12) : 0)) / 2;
+        ctx.slide.addText(sl.title, { x, y, w: SLIDE_W - 2 * x, h: titleH, fontFace: FONT, fontSize: PT(60), bold: true, color: hex(C.ink), margin: 0, valign: 'top' });
+        if (sl.subtitle) ctx.slide.addText(sl.subtitle, { x, y: y + titleH + IN(12), w: SLIDE_W - 2 * x, h: IN(24 * 1.3), fontFace: FONT, fontSize: PT(24), color: hex(C.muted), margin: 0 });
         return;
+      }
       case 'contents': {
-        const y0 = TOP + heading(ctx, 'Contents', LEFT, TOP, WIDTH, 32);
+        const y0 = TOP + heading(ctx, 'Contents', LEFT, TOP, WIDTH, 34);
         const many = sl.entries.length > 22;
         const cols = many ? 3 : 2;
-        const px = many ? 15 : 18;
+        const px = many ? 16 : 20;
         const gap = IN(48);
         const colW = (WIDTH - (cols - 1) * gap) / cols;
         const per = Math.ceil(sl.entries.length / cols);
@@ -302,7 +391,7 @@ export async function writeReportPptx(deck: ReportSlides): Promise<Blob> {
         break;
       }
       case 'details': {
-        const y = TOP + heading(ctx, 'Data details', LEFT, TOP, WIDTH, 32);
+        const y = TOP + heading(ctx, 'Data details', LEFT, TOP, WIDTH, 34);
         definitions(ctx, sl.entries, LEFT, y, WIDTH, true);
         break;
       }
@@ -317,7 +406,7 @@ export async function writeReportPptx(deck: ReportSlides): Promise<Blob> {
           y = Math.max(...ends) + IN(26);
           rest = sl.pages.slice(2);
         }
-        rest.forEach((pg, k) => { y = page(ctx, pg, LEFT, y + (k ? IN(26) : 0), WIDTH, 32); });
+        rest.forEach((pg, k) => { y = page(ctx, pg, LEFT, y + (k ? IN(26) : 0), WIDTH, 34); });
         break;
       }
     }

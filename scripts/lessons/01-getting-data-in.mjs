@@ -40,20 +40,25 @@ export const scenario = {
   beats: [
     {
       id: '01-start-screen',
-      title: 'The start screen offers sample data, a folder scan and drag and drop',
-      checks: [hasText('#map-container', 'Supports STDF, ATDF, CSV, JSON and Parquet')],
+      title: 'The start screen offers sample data, the Open files menu and drag and drop',
+      checks: [hasText('#map-container', 'STDF, ATDF, CSV, JSON and Parquet')],
       shots: [
-        { name: 'load-sample', clip: { target: 'text=Open files to get started', through: 'text=Folders are read in your browser', pad: 14 }, callouts: [['button:has-text("Load sample data")', {}]] },
-        {
-          name: 'drop-anywhere',
-          callouts: [['#drop-hint', { badge: 1, badgeAt: 'bl' }], ['text=or drop files anywhere in this window', { badge: 2 }]],
-        },
+        { name: 'drop-anywhere', clip: { target: '.welcome', pad: 14 }, callouts: [['.welcome-sub', { pad: 3 }]] },
+      ],
+    },
+    {
+      id: '01b-sample-menu',
+      title: 'Load sample data ▾ offers two lots, each with what it is for',
+      steps: [['click', 'button:has-text("Load sample data")'], ['wait', 400]],
+      checks: [isVisible('[role="menuitem"]:has-text("Production lot")', 'the sample menu is open')],
+      shots: [
+        { name: 'load-sample', clip: { target: '.welcome', through: '[role="menu"]', pad: 14 }, callouts: [['[role="menu"]', {}]] },
       ],
     },
     {
       id: '02-open-menu',
       title: 'The Open files menu: Choose files… or Scan a folder…',
-      steps: [['click', '#open-btn'], ['wait', 300]],
+      steps: [['press', 'Escape'], ['wait', 200], ['click', '#open-btn'], ['wait', 300]],
       checks: [isVisible('text="Choose files…"', 'the menu offers Choose files…')],
       shots: [
         {
@@ -163,11 +168,11 @@ export const scenario = {
         ['selectWmapMenuItem', 'Columns', 'Auto'],
         ['click', '#reset-btn'],
         ['wait', 500],
-        ['click', 'button:has-text("Load sample data")'],
+        ['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'],
         ['waitForWafers'],
         ['openTestsDialog'],
       ],
-      checks: [hasText(SELECTOR, '14 found'), hasText(SELECTOR, '14 of 14 tests selected')],
+      checks: [hasText(SELECTOR, '28 found'), hasText(SELECTOR, '28 of 28 tests selected')],
       shots: [
         {
           name: 'test-selector',
@@ -182,15 +187,30 @@ export const scenario = {
             [`${SELECTOR} input[aria-label^="Select a range"]`, { badge: 3 }],
           ],
         },
+      ],
+    },
+    {
+      id: '08b-definitions-menu',
+      title: 'Definitions file ▾ holds Load definitions…, Save definitions… and the recent files',
+      steps: [['click', `${SELECTOR} button:has-text("Definitions file")`], ['wait', 400]],
+      checks: [isVisible('[role="menuitem"]:has-text("Save definitions…")', 'the Definitions file menu is open')],
+      shots: [
         {
           name: 'selector-definitions',
-          clip: { target: `${SELECTOR} button:has-text("Save definitions")`, through: `${SELECTOR} button:has-text("Load definitions")`, pad: 40 },
+          clip: { target: `${SELECTOR} button:has-text("Definitions file")`, through: '[role="menu"][aria-label="Definitions file"]', pad: 30 },
           callouts: [
-            [`${SELECTOR} button:has-text("Save definitions")`, { badge: 4, badgeAt: 'bl' }],
-            [`${SELECTOR} button:has-text("Load definitions")`, { badge: 5, badgeAt: 'br' }],
+            ['[role="menuitem"]:has-text("Load definitions…")', { badge: 4, badgeAt: 'tr' }],
+            ['[role="menuitem"]:has-text("Save definitions…")', { badge: 5, badgeAt: 'tr' }],
           ],
         },
       ],
+    },
+    {
+      id: '08c-menu-closed',
+      title: 'Escape closes the menu',
+      steps: [['press', 'Escape'], ['wait', 300]],
+      checks: [isVisible(SELECTOR, 'the test selector is still open')],
+      shots: [],
     },
     {
       id: '09-rename-test',
@@ -324,32 +344,42 @@ export const scenario = {
     },
     {
       id: '14-theme-menu',
-      title: 'The colour theme picker',
-      steps: [['click', '[role="dialog"]:has-text("No X/Y columns assigned") button:text-is("Cancel")'], ['wait', 400], ['click', '#map-cancel'], ['wait', 500], ['click', '#theme-select'], ['wait', 300]],
-      checks: [isVisible('[role="listbox"][aria-label="Colour theme"]', 'the theme list is open')],
+      title: 'Preferences → Colour theme… lists the themes by group',
+      steps: [
+        ['click', '[role="dialog"]:has-text("No X/Y columns assigned") button:text-is("Cancel")'], ['wait', 400], ['click', '#map-cancel'], ['wait', 500],
+        ['click', '#preferences-btn'], ['wait', 300], ['click', '[role="menuitem"]:has-text("Colour theme…")'], ['wait', 500],
+      ],
+      checks: [isVisible('[role="radiogroup"][aria-label="Colour theme"]', 'the theme dialog is open')],
       shots: [
         {
           name: 'theme-menu',
-          clip: { rect: { x: 900, y: 0, width: 380, height: 720 } },
-          callouts: [['#theme-select', { pad: 3, badgeAt: 'tl' }]],
+          clip: { target: '[role="dialog"]:has([role="radiogroup"][aria-label="Colour theme"])', pad: 12 },
+          callouts: [['[role="radiogroup"][aria-label="Colour theme"]', { pad: 3 }]],
         },
       ],
     },
     {
       id: '15-theme-dark',
-      title: 'Dark applies to the whole app, maps and charts included',
-      steps: [['click', '[role="option"]:text-is("Dark")'], ['wait', 600], ['hover', '#toolbar-title']],
-      checks: [hasText('#theme-select', 'Dark')],
+      title: 'Dark applies to the whole app at once, maps and charts included; Apply keeps it',
+      steps: [
+        ['click', '[role="radiogroup"][aria-label="Colour theme"] label:has(span:text-is("Dark"))'], ['wait', 400],
+        ['click', '[role="dialog"] button:text-is("Apply")'], ['wait', 600], ['hover', '#toolbar-title'],
+      ],
+      checks: [{
+        name: 'dark',
+        describe: 'the Dark theme is in force',
+        get: (page) => page.evaluate(() => document.documentElement.dataset.theme ?? ''),
+        expect: (t) => t === 'dark',
+      }],
       shots: [{ name: 'theme-dark' }],
     },
     {
       id: '16-log-panel',
       title: 'The log panel lists what each load did',
       steps: [
-        ['click', '#theme-select'],
-        ['wait', 300],
-        ['click', '[role="option"]:text-is("GitHub Light")'],
-        ['wait', 400],
+        ['click', '#preferences-btn'], ['wait', 300], ['click', '[role="menuitem"]:has-text("Colour theme…")'], ['wait', 500],
+        ['click', '[role="radiogroup"][aria-label="Colour theme"] label:has(span:text-is("GitHub Light"))'], ['wait', 300],
+        ['click', '[role="dialog"] button:text-is("Apply")'], ['wait', 400],
         ['click', '#log-toggle'],
         ['wait', 500],
       ],
@@ -368,7 +398,7 @@ export const scenario = {
       title: 'Desktop app: the last file sets opened are listed on the start screen',
       steps: [['click', '#log-toggle'], ['desktopMode', true]],
       checks: [isVisible('text="Recent"', 'the start screen lists recent files')],
-      shots: [{ name: 'recent-start', clip: { target: 'text=Open files to get started', through: 'text=PVT-LOT-05.zip', pad: 40 } }],
+      shots: [{ name: 'recent-start', clip: { target: '.welcome', pad: 20 } }],
     },
     {
       id: '19-desktop-recent-menu',

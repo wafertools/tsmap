@@ -21,7 +21,7 @@ losses are random or structured.
 
 1. Open the lot. Import the tests you care about — bin and yield data is preserved regardless
    of the test selection, so you can select none and still do the whole of this workflow.
-2. In the **Summary** panel (headed with the lot ID when every wafer shares one), read **mean per-wafer yield** and the **Findings** list.
+2. In the **Summary** panel (headed with the lot ID when every wafer shares one), read the lot's **Yield** and **Worth a look**.
 3. Scroll to **Wafer Yield** and switch the **Slot | Yield** toggle to **Yield**. The list
    re-sorts worst-first.
 4. Expand the worst wafer (**⤢** on its card).
@@ -33,8 +33,8 @@ configuring for them to appear.
 
 **Reading it correctly:**
 
-- **Mean per-wafer yield is not lot yield.** It is the arithmetic mean of per-wafer
-  percentages, so a 50-die wafer counts as much as a 5,000-die one.
+- **The lot's yield counts dies, not wafers.** It is the passing dies over the tested dies of every wafer, so a
+  5,000-die wafer weighs more than a 50-die one. Wafers are compared with the lot's median wafer yield.
 - A finding is a *statistical* statement, not a diagnosis. "Edge-local, medium confidence"
   means the edge dies fail more than the rest — not that the cause is the process. Probe-card
   contact, handling and chuck effects all produce edge signatures too.
