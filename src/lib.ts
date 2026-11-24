@@ -6,7 +6,7 @@ import type { LotMeta, MetaField, ParsedFile, TestDef, TestOverride, WaferData, 
 import type { RustParsedFile, StdfTestNames } from './platform';
 import type { TestDef as WmapTestDef } from '@wafertools/wafermap';
 import type { PlotMode, DerivedTestDef } from '@wafertools/wafermap';
-import type { WaferMetadata } from '@wafertools/wafermap/renderer';
+import type { WaferMetadata } from '@wafertools/wafermap';
 import type { WaferConfig, DieConfig, BinDef } from '@wafertools/wafermap';
 import { fmtExact } from '@wafertools/wafermap';
 import { curatedFields, displayValue, isHiddenField } from './metadata';

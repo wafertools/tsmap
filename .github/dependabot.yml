@@ -23,3 +23,8 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+  # Zensical, the docs site's builder, is pinned in requirements.txt; deploy.yml installs the same pin.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
