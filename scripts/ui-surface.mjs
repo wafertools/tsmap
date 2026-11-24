@@ -176,16 +176,16 @@ const SCENES = [
       { name: 'Distributions', setup: (p) => press(p, 'Distributions') },
       { name: 'Correlation', setup: (p) => press(p, 'Correlation') },
       { name: 'Data', setup: (p) => press(p, 'Data') },
-      { name: 'My plots', setup: (p) => press(p, 'My plots') },
-      { name: 'My plots › Examples', setup: (p) => press(p, 'Examples') },
-      { name: 'My plots › + New plot editor', setup: (p) => press(p, '+ New plot'), menus: ['X axis', 'Y axis', 'Colour'] },
-      { name: 'My plots › + New plot editor › Customise', setup: (p) => press(p, 'Customise'), menus: false },
+      { name: 'My charts', setup: (p) => press(p, 'My charts') },
+      { name: 'My charts › Examples', setup: (p) => press(p, 'Examples') },
+      { name: 'My charts › + New chart editor', setup: (p) => press(p, '+ New chart'), menus: ['X axis', 'Y axis', 'Colour'] },
+      { name: 'My charts › + New chart editor › Customise', setup: (p) => press(p, 'Customise'), menus: false },
     ],
   },
   {
-    name: 'Insights (sample lot) › + New plot editor › Sweep',
+    name: 'Insights (sample lot) › + New chart editor › Sweep',
     menus: false,
-    setup: async (page) => { await sampleInsights(page); await press(page, 'My plots'); await press(page, '+ New plot'); await press(page, 'Sweep'); },
+    setup: async (page) => { await sampleInsights(page); await press(page, 'My charts'); await press(page, '+ New chart'); await press(page, 'Sweep'); },
   },
   {
     // One wafer opened from the gallery: its own toolbar, with the Map | Insights switch.

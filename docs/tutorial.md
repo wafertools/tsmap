@@ -111,7 +111,7 @@ Close the expanded view when you are done.
 ## 7. Compare the corners
 
 Click **Insights** (the switch at the far right of the toolbar row, beside **Maps**). You get five tabs:
-**Overview**, **Distributions**, **Correlation**, **Data** and **My plots**.
+**Overview**, **Distributions**, **Correlation**, **Data** and **My charts**.
 
 On **Overview**, find the **Group by:** picker and choose **Split**.
 

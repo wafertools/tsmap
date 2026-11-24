@@ -20,12 +20,12 @@ const B: PlotSpec = { id: 'b', chart: 'histogram', fields: { y: { test: 1050 } }
 
 beforeEach(() => { store.clear(); resetMigrationForTests(); resetPlotPrefsForTests(); });
 
-describe('saved plots', () => {
+describe('saved charts', () => {
   it('starts empty', () => {
     expect(loadSavedPlots()).toEqual([]);
   });
 
-  it('stores wmap\'s own plots file, so an export and a saved list are the same thing', () => {
+  it('stores wmap\'s own charts file, so an export and a saved list are the same thing', () => {
     savePlots([A, B]);
     const text = store.get('tsmap:plots')!;
     expect(text).toBe(writePlotsFile([A, B]));
@@ -51,26 +51,26 @@ describe('saved plots', () => {
     expect(store.has('tsmap:plots')).toBe(false);
   });
 
-  it('keeps the readable plots of a damaged value rather than losing them all', () => {
+  it('keeps the readable charts of a damaged value rather than losing them all', () => {
     store.set('tsmap:plots', JSON.stringify({ format: 'wafermap-plots', version: 1, plots: [A, { id: 'x', fields: {} }, 7] }));
     expect(loadSavedPlots()).toEqual([A]);
   });
 
-  it('treats text that is not a plots file as nothing saved', () => {
+  it('treats text that is not a charts file as nothing saved', () => {
     store.set('tsmap:plots', 'not json');
     expect(loadSavedPlots()).toEqual([]);
   });
 });
 
-describe('importing a plots file named on the command line', () => {
-  it('adds the plots to the saved ones', () => {
+describe('importing a charts file named on the command line', () => {
+  it('adds the charts to the saved ones', () => {
     savePlots([A]);
     const r = importPlotsText(writePlotsFile([B]));
     expect(r).toMatchObject({ added: 1, replaced: 0, titles: [], untitled: 1 });
     expect(loadSavedPlots().map(p => p.id)).toEqual(['a', 'b']);
   });
 
-  it('reports the titles the plots carry, and counts the untitled ones instead of naming them by id', () => {
+  it('reports the titles the charts carry, and counts the untitled ones instead of naming them by id', () => {
     savePlots([]);
     const titled: PlotSpec = { ...B, id: 'c', title: 'Vth vs Idsat' };
     const r = importPlotsText(writePlotsFile([titled, B]));
@@ -79,7 +79,7 @@ describe('importing a plots file named on the command line', () => {
     expect(JSON.stringify(r)).not.toContain('"b"');
   });
 
-  it('replaces a plot with the same id, so the same file twice leaves one copy', () => {
+  it('replaces a chart with the same id, so the same file twice leaves one copy', () => {
     savePlots([A]);
     const edited: PlotSpec = { ...A, title: 'Edited' };
     const text = writePlotsFile([edited, B]);
@@ -88,7 +88,7 @@ describe('importing a plots file named on the command line', () => {
     expect(loadSavedPlots().map(p => p.title ?? p.id)).toEqual(['Edited', 'b']);
   });
 
-  it('reads an older sweeps file too, as sweep plots', () => {
+  it('reads an older sweeps file too, as sweep charts', () => {
     const sweeps = JSON.stringify({ format: 'tsmap-sweeps', version: 1, sweeps: [
       { id: 's1', title: 'Power', series: [{ label: 'Up', tests: [1, 2], xValues: [0, 1] }] },
     ] });
@@ -97,7 +97,7 @@ describe('importing a plots file named on the command line', () => {
     expect(loadSavedPlots()).toMatchObject([{ id: 's1', title: 'Power', chart: 'sweep' }]);
   });
 
-  it('leaves the saved plots alone when the file cannot be read', () => {
+  it('leaves the saved charts alone when the file cannot be read', () => {
     savePlots([A]);
     const r = importPlotsText('{ not json');
     expect(r.error).toBeDefined();
@@ -105,8 +105,8 @@ describe('importing a plots file named on the command line', () => {
   });
 });
 
-describe('the example plots file', () => {
-  it('is a plots file wmap reads without complaint', () => {
+describe('the example charts file', () => {
+  it('is a charts file wmap reads without complaint', () => {
     const read = readPlotsFile(plotsTemplateText());
     expect(read.error).toBeUndefined();
     expect(read.warnings).toEqual([]);
@@ -146,7 +146,7 @@ describe('the saved Insights filter', () => {
     expect(loadInsightsFilter()).toBeUndefined();
   });
 
-  it('is kept apart from the plots, so exporting plots never carries it', () => {
+  it('is kept apart from the charts, so exporting charts never carries it', () => {
     savePlots([A]);
     saveInsightsFilter(FILTER);
     expect(readPlotsFile(store.get('tsmap:plots')!).plots).toEqual([A]);
@@ -194,7 +194,7 @@ describe('saved filters', () => {
     expect(loadSavedFilters()).toEqual([SAVED[0]]);
   });
 
-  it('is kept apart from the filter in force and from the plots', () => {
+  it('is kept apart from the filter in force and from the charts', () => {
     savePlots([A]);
     saveInsightsFilter({ conditions: SAVED[0].conditions });
     saveSavedFilters(SAVED);

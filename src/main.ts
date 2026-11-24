@@ -272,7 +272,7 @@ const insightsOpts = () => ({
   savedFilters: loadSavedFilters(),
   onSavedFiltersChange: saveSavedFilters,
   onPickFiltersFile: () => platform.pickTextFile('definitions', 'Select a filters file to import', ['json']).then(f => f?.content ?? null),
-  onPickPlotsFile: () => platform.pickTextFile('definitions', 'Select a plots file to import', ['json']).then(f => f?.content ?? null),
+  onPickPlotsFile: () => platform.pickTextFile('definitions', 'Select a charts file to import', ['json']).then(f => f?.content ?? null),
   // Add to report / Remove from report on every Insights chart: changes the report configuration in use for this view
   // (reportConfigs.ts), the one Report… opens on.
   report: {
@@ -2005,7 +2005,7 @@ async function applyCliArgs(args: CliStartupArgs): Promise<void> {
     try {
       plotsChanged = adoptPlotsFile(await platform.readTextFile(args.plots));
     } catch (e) {
-      log('error', `Failed to read plots file "${args.plots}": ${errMsg(e)}`);
+      log('error', `Failed to read charts file "${args.plots}": ${errMsg(e)}`);
     }
   }
   // Unlike splits/tests above, these are scalars applied directly rather than
@@ -2924,15 +2924,15 @@ function recentDefinitionRows(kind: DefinitionKind) {
 function adoptPlotsFile(text: string): boolean {
   const r = importPlotsText(text);
   if (r.error !== undefined) {
-    log('error', `Plots file not loaded: ${r.error}`);
+    log('error', `Charts file not loaded: ${r.error}`);
     return false;
   }
-  for (const w of r.warnings) log('warn', `Plots file: ${w}`);
+  for (const w of r.warnings) log('warn', `Charts file: ${w}`);
   const count = (n: number, what: string) => `${n} ${what}${n !== 1 ? 's' : ''}`;
-  const named = [...r.titles, ...(r.untitled ? [count(r.untitled, 'untitled plot')] : [])];
+  const named = [...r.titles, ...(r.untitled ? [count(r.untitled, 'untitled chart')] : [])];
   log('info', named.length
-    ? `Plots loaded: ${named.join(', ')} (${count(r.added, 'added')}${r.replaced ? `, ${r.replaced} replaced` : ''}) — see Insights → My plots`
-    : 'The plots file defines no plots');
+    ? `Charts loaded: ${named.join(', ')} (${count(r.added, 'added')}${r.replaced ? `, ${r.replaced} replaced` : ''}) — see Insights → My charts`
+    : 'The charts file defines no charts');
   return r.added + r.replaced > 0;
 }
 
@@ -3084,7 +3084,7 @@ function openPreferencesMenu(anchor: HTMLElement) {
 
       popup.appendChild(makeMenuRow(close, {
         label: 'Export or import settings…',
-        hint: 'Save the column mappings or your other saved settings (theme, map preferences, pins, plots) as a file, or load one from another machine',
+        hint: 'Save the column mappings or your other saved settings (theme, map preferences, pins, charts) as a file, or load one from another machine',
         onClick: () => {
           showSettingsFilesDialog({
             pick: (title) => platform.pickTextFile('definitions', title, ['json']).then(f => f?.content ?? null),

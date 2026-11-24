@@ -2,16 +2,16 @@
 marp: true
 theme: tsmap
 paginate: true
-title: "10 · Your own plots and sweeps"
-description: "The plot editor: build charts, keep them, reuse them on the next lot, and read a run of tests as a sweep curve."
+title: "10 · Your own charts and sweeps"
+description: "The chart editor: build charts, keep them, reuse them on the next lot, and read a run of tests as a sweep curve."
 teaser: "Build, keep and reuse your own charts, and read a run of tests as a curve."
-footer: Learn tsmap · 10 Your own plots and sweeps
+footer: Learn tsmap · 10 Your own charts and sweeps
 ---
 
 <!-- _class: title -->
 <!-- _paginate: false -->
 
-# Your own plots and sweeps
+# Your own charts and sweeps
 
 ## Lesson 10
 
@@ -21,9 +21,9 @@ Learn tsmap
 
 # In this lesson
 
-The charts in Insights answer the common questions. When yours is different, you can build the chart yourself. This lesson shows how to make a plot, keep it, and use it again on the next lot.
+The charts in Insights answer the common questions. When yours is different, you can build the chart yourself. This lesson shows how to make a chart, keep it, and use it again on the next lot.
 
-- Build your own charts in the plot editor
+- Build your own charts in the chart editor
 - Keep them, export them and reuse them on the next lot
 - Read a run of tests as a sweep curve
 
@@ -31,27 +31,27 @@ The charts in Insights answer the common questions. When yours is different, you
 
 <!-- _class: divider -->
 
-# Plots
+# Charts
 
 ---
 
-<!-- covers: My plots; Examples; + New plot; wmap guide › Example plots; tsmap guide › Your own plots; wmap guide › Plots -->
+<!-- covers: My charts; Examples; + New chart; wmap guide › Example charts; tsmap guide › Your own charts; wmap guide › Charts -->
 
 # Examples
 
-The quickest way to start is to look at examples. On the sample lot, the **My plots | Examples** switch shows one or the other, never both. **Examples** draws one plot of each chart type the lot can show, chosen from the lot's own data. Each is marked **Example**, because it is not yet yours. **+ New plot** opens a scatter already set to the lot's first two tests.
+The quickest way to start is to look at examples. On the sample lot, the **My charts | Examples** switch shows one or the other, never both. **Examples** draws one chart of each chart type the lot can show, chosen from the lot's own data. Each is marked **Example**, because it is not yet yours. **+ New chart** opens a scatter already set to the lot's first two tests.
 
-![The Examples view: each plot marked Example, with Add to my plots](images/10/examples-view.png)
+![The Examples view: each chart marked Example, with Add to my charts](images/10/examples-view.png)
 
 ---
 
-<!-- covers: Add all; Add to my plots; Fit lines, R² and y = x; The cumulative probability plot; Ranges, panels and what-if limits -->
+<!-- covers: Add all; Add to my charts; Fit lines, R² and y = x; The cumulative probability plot; Ranges, panels and what-if limits -->
 
 # Keeping examples
 
-**Add to my plots** on one example keeps just that one, and its button then says **In your plots**. **Add all** keeps every example you do not have yet and takes you to **My plots**, with an **Undo** that removes only what it added. Under each plot, the **how to read this** link opens the guide section for that kind of chart.
+**Add to my charts** on one example keeps just that one, and its button then says **In your charts**. **Add all** keeps every example you do not have yet and takes you to **My charts**, with an **Undo** that removes only what it added. Under each chart, the **how to read this** link opens the guide section for that kind of chart.
 
-![My plots after Add all: a scatter with fit lines and a histogram by split](images/10/examples.png)
+![My charts after Add all: a scatter with fit lines and a histogram by split](images/10/examples.png)
 
 ---
 
@@ -59,18 +59,18 @@ The quickest way to start is to look at examples. On the sample lot, the **My pl
 
 # Edit, Duplicate, Delete
 
-Each card has three buttons: **Edit** changes the plot, **Duplicate** copies it so you can try a variation, and **Delete** removes it. Delete can be undone straight afterwards. Changes in the editor are drawn at once and kept as you make them, so there is no save button to forget.
+Each card has three buttons: **Edit** changes the chart, **Duplicate** copies it so you can try a variation, and **Delete** removes it. Delete can be undone straight afterwards. Changes in the editor are drawn at once and kept as you make them, so there is no save button to forget.
 
 ---
 
 <!-- _class: split -->
 <!-- covers: Setup; Reset; Cancel; Maximize (F); Close (Esc) -->
 
-# The plot editor
+# The chart editor
 
 The editor has two pages. **Setup** chooses what the chart shows, and **Customise** how it looks. To go back, **Reset** undoes this visit's changes; **Cancel** undoes and closes; ✕ keeps them.
 
-![The plot editor on a new scatter plot](images/10/plot-editor.png)
+![The chart editor on a new scatter plot](images/10/plot-editor.png)
 
 ---
 
@@ -78,7 +78,7 @@ The editor has two pages. **Setup** chooses what the chart shows, and **Customis
 
 # Chart types
 
-Pick the type that matches your question. There are ten, and each takes different fields: a histogram takes one set of values, a box or bar takes categories. **Sweep** reads a run of tests as a response curve: choosing it swaps the fields for a series form (see Sweeps, at the end of this lesson), and choosing another type brings the plot's own fields back.
+Pick the type that matches your question. There are ten, and each takes different fields: a histogram takes one set of values, a box or bar takes categories. **Sweep** reads a run of tests as a response curve: choosing it swaps the fields for a series form (see Sweeps, at the end of this lesson), and choosing another type brings the chart's own fields back.
 
 ![The Chart type buttons, with the histogram chosen](images/10/chart-types.png)
 
@@ -116,7 +116,7 @@ Pick the type that matches your question. There are ten, and each takes differen
 ---
 
 <!-- _class: split -->
-<!-- covers: X axis; Y axis; Colour; X axis menu entry; Y axis menu entry; Colour menu entry; Plot editor wafer row -->
+<!-- covers: X axis; Y axis; Colour; X axis menu entry; Y axis menu entry; Colour menu entry; Chart editor wafer row -->
 
 # X, Y and Colour
 
@@ -130,7 +130,7 @@ These three choose the data. Each opens a list of fields: any test, a die's posi
 
 # Colour by Split
 
-Colouring by Split gives one colour per split. **Follow Group by** is the default: the colours follow the Group by control above the charts, so changing it once recolours every plot that is set to **Follow Group by**.
+Colouring by Split gives one colour per split. **Follow Group by** is the default: the colours follow the Group by control above the charts, so changing it once recolours every chart that is set to **Follow Group by**.
 
 ![The scatter coloured by Split](images/10/colour-split.png)
 
@@ -143,7 +143,7 @@ Colouring by Split gives one colour per split. **Follow Group by** is the defaul
 There are two ways to split the data, and they work at different levels.
 
 - **Group by** pools whole wafers by a wafer field, for every chart
-- A plot's **Colour** and **Categories** can also split dies: by ring, bin, site or a pass/fail test
+- A chart's **Colour** and **Categories** can also split dies: by ring, bin, site or a pass/fail test
 - A ring is never a Group by choice: every wafer has dies in every ring
 
 ---
@@ -156,7 +156,7 @@ There are two ways to split the data, and they work at different levels.
 The editor has more settings than you will need at first. These are the ones people reach for.
 
 - **Filter**: keep only the dies that meet conditions
-- **Panels**: one small plot per value of a field; a **Columns** control above them, or the keys **1** to **5** while the pointer is over the plot, sets how many sit side by side
+- **Panels**: one small chart per value of a field; a **Columns** control above them, or the keys **1** to **5** while the pointer is over the chart, sets how many sit side by side
 - **Fit line**: least squares, or orthogonal for two measures of one thing
 - **One mark per**: a point per die or per wafer
 
@@ -168,7 +168,7 @@ The editor has more settings than you will need at first. These are the ones peo
 
 For bigger questions, the editor can combine several tests or nest groups.
 
-- **Several tests…** puts a list or range of tests in one plot; **Rescale values** puts them on one scale (to limits, or as z-scores)
+- **Several tests…** puts a list or range of tests in one chart; **Rescale values** puts them on one scale (to limits, or as z-scores)
 - **In ranges** cuts a number into bands, such as Idsat deciles
 - **+ Add a level** nests categories, such as wafers inside each split
 
@@ -186,13 +186,13 @@ A few settings help you judge data against a target.
 
 ---
 
-# A plot's filter and the page filter
+# A chart's filter and the page filter
 
 You can filter in two places, and they combine.
 
-- **Filter…** in the toolbar narrows every view, and is not saved with a plot
-- A plot's own **Filter** is saved with it and narrows that plot only
-- A plot shows the dies that pass both; neither changes the other
+- **Filter…** in the toolbar narrows every view, and is not saved with a chart
+- A chart's own **Filter** is saved with it and narrows that chart only
+- A chart shows the dies that pass both; neither changes the other
 
 ---
 
@@ -203,7 +203,7 @@ You can filter in two places, and they combine.
 
 Customise changes how the chart looks without changing what it says. On the **Customise** page you can set titles, each axis's minimum and maximum, its **Linear** or **Log** scale, **Reverse direction**, reference lines, and which limits are drawn (**Test + spec**, **Test**, **Spec** or **None**).
 
-![The Customise page of the plot editor](images/10/customise.png)
+![The Customise page of the chart editor](images/10/customise.png)
 
 ---
 
@@ -212,9 +212,9 @@ Customise changes how the chart looks without changing what it says. On the **Cu
 
 # The JSON tab
 
-Beside Setup and Customise, **JSON** shows the same plot as text. This is how you share a plot: copy it, or paste one someone sent you. You can also edit it directly.
+Beside Setup and Customise, **JSON** shows the same chart as text. This is how you share a chart: copy it, or paste one someone sent you. You can also edit it directly.
 
-![The editor's JSON tab, with the plot written out as text](images/10/plot-json.png)
+![The editor's JSON tab, with the chart written out as text](images/10/plot-json.png)
 
 ---
 
@@ -242,21 +242,21 @@ Reference lines mark your own target, guard band or customer limit on a value ax
 
 <!-- _class: split -->
 
-# Your plots are kept
+# Your charts are kept
 
-You build a plot once. A plot is a recipe, not a picture, so tsmap keeps your plots and draws them again on the next lot. One that needs a test the new lot lacks stays, dimmed, with the reason, instead of silently disappearing.
+You build a chart once. A chart is a recipe, not a picture, so tsmap keeps your charts and draws them again on the next lot. One that needs a test the new lot lacks stays, dimmed, with the reason, instead of silently disappearing.
 
-![The same plots on SWEEP-LOT-06: each stays, dimmed, with the tests or fields it needs and this lot lacks](images/10/plots-next-lot.png)
+![The same charts on SWEEP-LOT-06: each stays, dimmed, with the tests or fields it needs and this lot lacks](images/10/plots-next-lot.png)
 
 ---
 
-<!-- covers: Export plots…; Delete all plots… -->
+<!-- covers: Export charts…; Delete all charts… -->
 
 # Export, import, delete all
 
-**Export plots…** writes every plot to a file and **Import plots…** adds the plots of such a file, so a set can move to a colleague or another machine. **Delete all plots…** asks first.
+**Export charts…** writes every chart to a file and **Import charts…** adds the charts of such a file, so a set can move to a colleague or another machine. **Delete all charts…** asks first.
 
-![Delete all plots confirmation: how many, and to Export plots first](images/10/delete-all.png)
+![Delete all charts confirmation: how many, and to Export charts first](images/10/delete-all.png)
 
 ---
 
@@ -264,18 +264,18 @@ You build a plot once. A plot is a recipe, not a picture, so tsmap keeps your pl
 
 Right after deleting, **Undo** brings the whole list back.
 
-![My plots after deleting, with Undo outlined](images/10/plots-deleted.png)
+![My charts after deleting, with Undo outlined](images/10/plots-deleted.png)
 
 ---
 
 <!-- _class: side -->
-<!-- covers: Charts and tables for this wafer (or right-click) › New plot…; Charts and tables for this wafer (or right-click) › New sweep… -->
+<!-- covers: Charts and tables for this wafer (or right-click) › New chart…; Charts and tables for this wafer (or right-click) › New sweep… -->
 
 # From the right-click menu
 
-You can also chart a selection with your own plots. Every saved plot is a row in the menu on a selection, drawn over just those dies. **New plot…** and **New sweep…** at the end of its Plots section start a draft on them.
+You can also chart a selection with your own charts. Every saved chart is a row in the menu on a selection, drawn over just those dies. **New chart…** and **New sweep…** at the end of its Charts section start a draft on them.
 
-![The right-click menu with New plot… and New sweep… outlined](images/10/menu-new-plot.png)
+![The right-click menu with New chart… and New sweep… outlined](images/10/menu-new-plot.png)
 
 ---
 
@@ -283,9 +283,9 @@ You can also chart a selection with your own plots. Every saved plot is a row in
 
 # A draft
 
-A draft is a trial. It is kept only if you press **Add to my plots**, and **Cancel** discards it.
+A draft is a trial. It is kept only if you press **Add to my charts**, and **Cancel** discards it.
 
-![A draft plot over one die selected on W02](images/10/draft-plot.png)
+![A draft chart over one die selected on W02](images/10/draft-plot.png)
 
 ---
 
@@ -301,15 +301,15 @@ A draft is a trial. It is kept only if you press **Add to my plots**, and **Canc
 
 Some test programs measure the same thing at a series of levels, such as a current at a run of voltages, with one test for each level. Read one test at a time, and the run is dozens of numbers. Read as a curve, it is one shape. The **Sweep** chart type draws that run of tests as one curve.
 
-These slides use `SWEEP-LOT-06` and its definitions file from [lesson 09](09-derived-tests.md). Its [plots file](https://wafertools.github.io/tsmap/samples/tsmap-sweep-plots.json) is on the [sample files page](https://wafertools.github.io/tsmap/web/#try-it-with-sample-data).
+These slides use `SWEEP-LOT-06` and its definitions file from [lesson 09](09-derived-tests.md). Its [charts file](https://wafertools.github.io/tsmap/samples/tsmap-sweep-plots.json) is on the [sample files page](https://wafertools.github.io/tsmap/web/#try-it-with-sample-data).
 
 ---
 
-<!-- covers: Import plots… -->
+<!-- covers: Import charts… -->
 
-# Import plots…
+# Import charts…
 
-**Import plots…** reads a plots file and adds its plots, which is a quick way to start from someone else's setup. `SWEEP-LOT-06`'s plots file brings two sweeps. Each line is the median across the dies, with a shaded band from the 10th to the 90th percentile.
+**Import charts…** reads a charts file and adds its charts, which is a quick way to start from someone else's setup. `SWEEP-LOT-06`'s charts file brings two sweeps. Each line is the median across the dies, with a shaded band from the 10th to the 90th percentile.
 
 ![Two sweep cards: up/down switching, and endurance](images/10/sweep-cards.png)
 
@@ -360,12 +360,12 @@ A sweep is saved with the names of its tests. If a later lot uses the same test 
 
 # Try it yourself
 
-1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data ▾ → Process corner lot**, then **Insights → My plots → Examples → Add all**
-2. **Edit** the first plot and set **Chart type** to **Box**
+1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data ▾ → Process corner lot**, then **Insights → My charts → Examples → Add all**
+2. **Edit** the first chart and set **Chart type** to **Box**
 3. Set **X axis** to **Split**: which split differs most?
 4. Open **Customise** and put a reference line on the value axis
-5. **Export plots…**, then **Delete all plots…** and **Undo**
-6. Open [`SWEEP-LOT-06`](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-sweep-lot.zip&dataFormat=zip), load its definitions as in lesson 09, then **My plots → Import plots…** and choose `tsmap-sweep-plots.json`. **Edit** the **Endurance** plot and read where its X values come from
+5. **Export charts…**, then **Delete all charts…** and **Undo**
+6. Open [`SWEEP-LOT-06`](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-sweep-lot.zip&dataFormat=zip), load its definitions as in lesson 09, then **My charts → Import charts…** and choose `tsmap-sweep-plots.json`. **Edit** the **Endurance** chart and read where its X values come from
 
 ---
 
@@ -380,9 +380,9 @@ A sweep is saved with the names of its tests. If a later lot uses the same test 
 
 # Recap
 
-- **My plots** are recipes, redrawn on the next lot
+- **My charts** are recipes, redrawn on the next lot
 - The editor offers ten chart types, Sweep among them; X, Y and Colour take tests, die fields or wafer fields
-- **Export plots…** keeps a copy; **Undo** brings back a delete for ten seconds
+- **Export charts…** keeps a copy; **Undo** brings back a delete for ten seconds
 - A **sweep** reads a run of tests as a curve and measures where two curves cross
 
 Next, the wafers that do not look like the usual ones.

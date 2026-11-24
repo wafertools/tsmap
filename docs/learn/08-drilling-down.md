@@ -178,7 +178,7 @@ A filter is for the whole session. A selection is for a quick question. Drag a b
 
 # Right-click
 
-Right-click the selection to ask about just those dies. The menu offers charts and tables: **Distributions**, your **Plots**, and **Tables**.
+Right-click the selection to ask about just those dies. The menu offers charts and tables: **Distributions**, your **Charts**, and **Tables**.
 
 ![The right-click menu on a selection](images/08/context-menu.png)
 

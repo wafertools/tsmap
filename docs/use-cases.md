@@ -130,7 +130,7 @@ recorded pass/fail are the tester's own.
 - **Spec limits** and **Test limits** are also choices in the same dialog, to keep only values inside those. Use them to look at the
   population that meets a limit, not to judge pass/fail: the map's own pass/fail colouring is separate.
 
-**Next:** if the clamps cluster in one place, switch **Off**, colour a plot by ring or quadrant (**Insights → My plots**) and see where.
+**Next:** if the clamps cluster in one place, switch **Off**, colour a chart by ring or quadrant (**Insights → My charts**) and see where.
 
 See [Excluding values outside limits](user-guide.md#excluding-values-outside-limits).
 
@@ -160,7 +160,7 @@ corner effect that was spread across the slot order becomes a single ranked comp
 - **Splits are your assertion, not the file's.** Nothing validates them. One mislabelled wafer
   silently moves its dies into the wrong group and shifts both groups' numbers.
 - **Check the group sizes before believing the ranking.** A corner represented by one wafer is
-  one wafer, however it is plotted.
+  one wafer, however it is drawn.
 - A yield difference between corners says the groups differ — not which step caused it, and not
   that the corner is the only thing that varied between them.
 - Look at *which bins* each corner loses dies to, not only how many. Two corners at the same
@@ -189,11 +189,11 @@ cannot leave the machine.
    needs a confirm click, even for a small lot. It saves re-picking the
    tests, not the click.
 3. Seed wafer splits with `--splits`, so an experiment's grouping is applied on open, and
-   the program's plots and sweeps with `--plots`, so Insights → My plots is ready too.
+   the program's charts and sweeps with `--plots`, so Insights → My charts is ready too.
 4. To launch from another application, use a `tsmap://open?url=…&format=…` link (desktop) or
    `?dataUrl=…&dataFormat=…` (browser). Both parameters are required together.
 
-**What you should see:** the lot opens with its files, test selection, splits and plots
+**What you should see:** the lot opens with its files, test selection, splits and charts
 already applied — no file picker, and nothing to re-enter. The test selector still appears for you to
 confirm (a `--tests` file always opens it).
 

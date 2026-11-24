@@ -35,7 +35,7 @@ fold Group by › Split = re:^Group by › .*Split \(\d+\)$ | the label carries 
 Group by › Probe Card (3) | a field of wafermap's own demo lot, not of the sample lot the lessons use
 fold Test menu › (one per test) = Test › * | one per test in the lot
 fold Wafer menu › (one per wafer) = Wafer › * | one per wafer in the lot
-fold Plot editor wafer row = re:^W\d\d( · \w+)?$ | one per wafer in the lot
+fold Chart editor wafer row = re:^W\d\d( · \w+)?$ | one per wafer in the lot
 fold X axis menu entry = X axis › * | one per test or die field
 fold Y axis menu entry = Y axis › * | one per test or die field
 fold Colour menu entry = Colour › * | one per test or die field
@@ -85,11 +85,12 @@ Site 3 fail | wafermap demo page only; tsmap has no such control
 
 tsmap guide › Column mapping reference | a lookup table of roles; session 01 teaches the roles and links to it
 tsmap guide › Auto-detected column names | a lookup table of header names; session 01 says common names are detected
-chart › Using a plot's JSON | for developers and hand-written files; session 10 points to the plots file format
+chart › Using a chart's JSON | for developers and hand-written files; session 10 points to the plots file format
 chart › Die attribute map | needs per-die attributes, which tsmap does not supply
 glossary › TestDef | a library type name
 glossary › Gross die yield | a library option tsmap does not use
 glossary › Gross die per wafer | a library layout calculation tsmap does not show
+glossary › Chart | explains the library's naming (the API calls a saved chart a plot), which tsmap users never meet
 
 # ── Report… dialog: the sections and charts, which the loaded lot decides ───────
 

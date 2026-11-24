@@ -8,10 +8,10 @@ Produces, next to the output path (default sample_data/SWEEP-LOT-06.zip):
                               per session (each one data stream with one MIR, the spec) in one zip (lot_files.py)
   SWEEP-LOT-06_testdefs.csv   readable names for every test, plus 7 DERIVED
                               tests (rows with an expression)
-  SWEEP-LOT-06_plots.json     2 sweeps, as plots for Insights → Plot
+  SWEEP-LOT-06_plots.json     2 sweeps, as plots for Insights → My charts
 
 Open the .zip; in the test selector, Load definitions → the _testdefs.csv;
-import; then open Insights → Plot → Import plots… → the _plots.json
+import; then open Insights → My charts → Import charts… → the _plots.json
 (or launch with --plots).
 
 THE SWEEPS

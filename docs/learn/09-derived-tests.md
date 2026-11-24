@@ -240,6 +240,6 @@ More in the [user guide](../user-guide.md#derived-tests)
 
 # Next lesson
 
-[10 · Your own plots and sweeps →](10-your-own-plots.md)
+[10 · Your own charts and sweeps →](10-your-own-plots.md)
 
 Build, keep and reuse your own charts, and read a run of tests as a curve.

@@ -41,7 +41,7 @@ Menu — Preferences:
     · Colour theme…
         hint: Now: Auto (system). Choose from the light and dark themes, or Auto to follow your system
     · Export or import settings…
-        hint: Save the column mappings or your other saved settings (theme, map preferences, pins, plots) as a file, or load one from another machine
+        hint: Save the column mappings or your other saved settings (theme, map preferences, pins, charts) as a file, or load one from another machine
     · Reset saved settings…
         hint: See what tsmap remembers on this machine — themes, column mappings, splits — and forget any of it
     · ☐Record load timings  [unchecked]
@@ -249,7 +249,7 @@ Menu — Preferences:
     · Colour theme…
         hint: Now: Auto (system). Choose from the light and dark themes, or Auto to follow your system
     · Export or import settings…
-        hint: Save the column mappings or your other saved settings (theme, map preferences, pins, plots) as a file, or load one from another machine
+        hint: Save the column mappings or your other saved settings (theme, map preferences, pins, charts) as a file, or load one from another machine
     · Reset saved settings…
         hint: See what tsmap remembers on this machine — themes, column mappings, splits — and forget any of it
     · ☐Record load timings  [unchecked]
@@ -327,7 +327,7 @@ Menu — Columns:
 Menu — Charts and tables for this wafer (or right-click):
     · Value histogram
     · Process capability
-    · New plot…
+    · New chart…
     · New sweep…
     · Test statistics
     · Dies
@@ -431,7 +431,7 @@ Dialog — Report…
     · Test value by siteDistributions  [checkbox, unchecked]
     · What divides yield  [checkbox, unchecked]
     · Group comparison  [checkbox, unchecked]
-    · My plots  [checkbox, unchecked]
+    · My charts  [checkbox, unchecked]
     · Wafer info  [checkbox, unchecked]
     · Findings  [checkbox, unchecked]
     · Findings by wafer  [checkbox, unchecked]
@@ -569,7 +569,7 @@ Dialog — Definitions file formats…
     · Close (Esc)
         hint: Close (Esc)
     · Save template…  [aria="Save a test definitions template"]
-    · Save template…  [aria="Save a plots template"]
+    · Save template…  [aria="Save a charts template"]
     · Save template…  [aria="Save a splits template"]
     · Save template…  [aria="Save a setup template"]
     · Save template…  [aria="Save a bin definitions template"]
@@ -905,8 +905,8 @@ Controls:
       hint: How tests move together
   · Data
       hint: The same scope as tables, with CSV exports
-  · My plots
-      hint: Plots you have built and saved
+  · My charts
+      hint: Charts you have built and saved
   · None▾  [aria="Group by", opens menu]
   · Auto▾  [aria="Columns", opens menu]
   · Yield
@@ -989,7 +989,7 @@ Menu — Preferences:
     · Colour theme…
         hint: Now: Auto (system). Choose from the light and dark themes, or Auto to follow your system
     · Export or import settings…
-        hint: Save the column mappings or your other saved settings (theme, map preferences, pins, plots) as a file, or load one from another machine
+        hint: Save the column mappings or your other saved settings (theme, map preferences, pins, charts) as a file, or load one from another machine
     · Reset saved settings…
         hint: See what tsmap remembers on this machine — themes, column mappings, splits — and forget any of it
     · ☐Record load timings  [unchecked]
@@ -1030,7 +1030,7 @@ Menu — Chart actions:
     · Save as PNG
     · Save data as CSV
     · Copy data
-    · Edit as plot
+    · Edit as chart
     · Add to report
     · ✓About this chart  [unchecked]
 
@@ -1066,8 +1066,8 @@ Controls:
       hint: How tests move together
   · Data
       hint: The same scope as tables, with CSV exports
-  · My plots
-      hint: Plots you have built and saved
+  · My charts
+      hint: Charts you have built and saved
   · None▾  [aria="Group by", opens menu]
   · Auto▾  [aria="Columns", opens menu]
   · Yield
@@ -1144,8 +1144,8 @@ Controls:
       hint: How tests move together
   · Data
       hint: The same scope as tables, with CSV exports
-  · My plots
-      hint: Plots you have built and saved
+  · My charts
+      hint: Charts you have built and saved
   · None▾  [aria="Group by", opens menu]
   · Auto▾  [aria="Columns", opens menu]
   · Fmax @ 0.65V▾  [aria="Test", opens menu]
@@ -1292,8 +1292,8 @@ Controls:
       hint: How tests move together
   · Data
       hint: The same scope as tables, with CSV exports
-  · My plots
-      hint: Plots you have built and saved
+  · My charts
+      hint: Charts you have built and saved
   · None▾  [aria="Group by", opens menu]
   · Auto▾  [aria="Columns", opens menu]
   · Expand   (×2)
@@ -1355,8 +1355,8 @@ Controls:
       hint: How tests move together
   · Data
       hint: The same scope as tables, with CSV exports
-  · My plots
-      hint: Plots you have built and saved
+  · My charts
+      hint: Charts you have built and saved
   · None▾  [aria="Group by", opens menu]
   · Auto▾  [aria="Columns", opens menu]
   · Statistics  [checked]
@@ -1386,7 +1386,7 @@ Menu — By:
     · Burn-in time
     · Program rev
 
-## Insights (sample lot) › My plots
+## Insights (sample lot) › My charts
 
 Controls:
   · Open files ▾  [opens menu]
@@ -1418,24 +1418,24 @@ Controls:
       hint: How tests move together
   · Data
       hint: The same scope as tables, with CSV exports
-  · My plots
-      hint: Plots you have built and saved
+  · My charts
+      hint: Charts you have built and saved
   · None▾  [aria="Group by", opens menu]
   · Auto▾  [aria="Columns", opens menu]
-  · My plots  [radio, checked]
+  · My charts  [radio, checked]
   · Examples  [radio, unchecked]
-  · + New plot
+  · + New chart
       hint: Start a chart of your own: choose its type (a sweep reads runs of tests as response curves), what goes on each axis and how it is coloured
-  · Import plots…
-      hint: Add the plots from a file written by Export plots…
-  · Export plots…
-      hint: Save all your plots to a file, to share or to keep a copy
-  · Delete all plots…  [disabled]
-      hint: Remove every plot and sweep. You are asked first, and Undo brings them back for ten seconds
+  · Import charts…
+      hint: Add the charts from a file written by Export charts…
+  · Export charts…
+      hint: Save all your charts to a file, to share or to keep a copy
+  · Delete all charts…  [disabled]
+      hint: Remove every saved chart, sweeps included. You are asked first, and Undo brings them back for ten seconds
   · Log
       hint: Show the log panel
 
-## Insights (sample lot) › My plots › Examples
+## Insights (sample lot) › My charts › Examples
 
 Controls:
   · Open files ▾  [opens menu]
@@ -1467,26 +1467,26 @@ Controls:
       hint: How tests move together
   · Data
       hint: The same scope as tables, with CSV exports
-  · My plots
-      hint: Plots you have built and saved
+  · My charts
+      hint: Charts you have built and saved
   · None▾  [aria="Group by", opens menu]
   · Auto▾  [aria="Columns", opens menu]   (×2)
-  · My plots  [radio, unchecked]
+  · My charts  [radio, unchecked]
   · Examples  [radio, checked]
-  · + New plot
+  · + New chart
       hint: Start a chart of your own: choose its type (a sweep reads runs of tests as response curves), what goes on each axis and how it is coloured
-  · Import plots…
-      hint: Add the plots from a file written by Export plots…
-  · Export plots…
-      hint: Save all your plots to a file, to share or to keep a copy
-  · Delete all plots…  [disabled]
-      hint: Remove every plot and sweep. You are asked first, and Undo brings them back for ten seconds
+  · Import charts…
+      hint: Add the charts from a file written by Export charts…
+  · Export charts…
+      hint: Save all your charts to a file, to share or to keep a copy
+  · Delete all charts…  [disabled]
+      hint: Remove every saved chart, sweeps included. You are asked first, and Undo brings them back for ten seconds
   · Add all
-      hint: Add every example you do not have yet to My plots
+      hint: Add every example you do not have yet to My charts
   · Expand   (×17)
   · Chart actions  [opens menu]   (×17)
-  · Add to my plots
-      hint: Add this example to My plots, where you can edit it   (×13)
+  · Add to my charts
+      hint: Add this example to My charts, where you can edit it   (×13)
   · Bin 1   (×3)
   · Bin 2   (×3)
   · Bin 3   (×3)
@@ -1511,7 +1511,7 @@ Menu — Chart actions:
     · Add to report
     · ✓About this chart  [unchecked]
 
-## Insights (sample lot) › My plots › + New plot editor
+## Insights (sample lot) › My charts › + New chart editor
 
 Controls:
   · Open files ▾  [opens menu]
@@ -1543,28 +1543,28 @@ Controls:
       hint: How tests move together
   · Data
       hint: The same scope as tables, with CSV exports
-  · My plots
-      hint: Plots you have built and saved
+  · My charts
+      hint: Charts you have built and saved
   · None▾  [aria="Group by", opens menu]
   · Auto▾  [aria="Columns", opens menu]
-  · My plots  [radio, checked]
+  · My charts  [radio, checked]
   · Examples  [radio, unchecked]
-  · + New plot
+  · + New chart
       hint: Start a chart of your own: choose its type (a sweep reads runs of tests as response curves), what goes on each axis and how it is coloured
-  · Import plots…
-      hint: Add the plots from a file written by Export plots…
-  · Export plots…
-      hint: Save all your plots to a file, to share or to keep a copy
-  · Delete all plots…
-      hint: Remove every plot and sweep. You are asked first, and Undo brings them back for ten seconds
+  · Import charts…
+      hint: Add the charts from a file written by Export charts…
+  · Export charts…
+      hint: Save all your charts to a file, to share or to keep a copy
+  · Delete all charts…
+      hint: Remove every saved chart, sweeps included. You are asked first, and Undo brings them back for ten seconds
   · Expand   (×2)
   · Chart actions  [opens menu]   (×2)
   · Edit
-      hint: Change this plot’s type, fields, titles, limits and axes
+      hint: Change this chart’s type, fields, titles, limits and axes
   · Duplicate
-      hint: Make a copy of this plot to vary
+      hint: Make a copy of this chart to vary
   · Delete
-      hint: Remove this plot. Undo brings it back for ten seconds
+      hint: Remove this chart. Undo brings it back for ten seconds
   · W01 · TT   (×2)
   · W02 · FF   (×2)
   · W03 · TT   (×2)
@@ -1599,7 +1599,7 @@ Controls:
   · Customise
       hint: Titles, axis limits, scale and direction
   · JSON
-      hint: The plot as text: copy it, paste one in, or edit it directly
+      hint: The chart as text: copy it, paste one in, or edit it directly
   · Scatter  [radio, checked]
   · Histogram  [radio, unchecked]
   · Box  [radio, unchecked]
@@ -1615,7 +1615,7 @@ Controls:
   · Follow Group by (a colour per wafer)▾  [aria="Colour", opens menu]
   · + Add a condition
       hint: Keep only what meets this condition as well as the others
-  · None: one plot▾  [aria="Panels", opens menu]
+  · None: one chart▾  [aria="Panels", opens menu]
   · None  [radio, checked]
   · Least squares  [radio, unchecked]
   · Orthogonal  [radio, unchecked]
@@ -1654,11 +1654,15 @@ Menu — X axis:
     · Yield
     · Dies
     · Temperature
+    · Test date
     · Test station
     · Probe head
     · Site group
     · Burn-in time
+    · Setup date
     · Program rev
+    · Wafer start date
+    · Wafer finish date
 
 Menu — Y axis:
     · vth_n_mV · 1001
@@ -1702,11 +1706,15 @@ Menu — Y axis:
     · Yield — Yield is per wafer: use a bar or line chart  [disabled]
     · Dies
     · Temperature
+    · Test date
     · Test station
     · Probe head
     · Site group
     · Burn-in time
+    · Setup date
     · Program rev
+    · Wafer start date
+    · Wafer finish date
 
 Menu — Colour:
     · Follow Group by (a colour per wafer)
@@ -1788,7 +1796,7 @@ Menu — Colour:
     · Wafer start date
     · Wafer finish date
 
-## Insights (sample lot) › My plots › + New plot editor › Customise
+## Insights (sample lot) › My charts › + New chart editor › Customise
 
 Controls:
   · Open files ▾  [opens menu]
@@ -1820,28 +1828,28 @@ Controls:
       hint: How tests move together
   · Data
       hint: The same scope as tables, with CSV exports
-  · My plots
-      hint: Plots you have built and saved
+  · My charts
+      hint: Charts you have built and saved
   · None▾  [aria="Group by", opens menu]
   · Auto▾  [aria="Columns", opens menu]
-  · My plots  [radio, checked]
+  · My charts  [radio, checked]
   · Examples  [radio, unchecked]
-  · + New plot
+  · + New chart
       hint: Start a chart of your own: choose its type (a sweep reads runs of tests as response curves), what goes on each axis and how it is coloured
-  · Import plots…
-      hint: Add the plots from a file written by Export plots…
-  · Export plots…
-      hint: Save all your plots to a file, to share or to keep a copy
-  · Delete all plots…
-      hint: Remove every plot and sweep. You are asked first, and Undo brings them back for ten seconds
+  · Import charts…
+      hint: Add the charts from a file written by Export charts…
+  · Export charts…
+      hint: Save all your charts to a file, to share or to keep a copy
+  · Delete all charts…
+      hint: Remove every saved chart, sweeps included. You are asked first, and Undo brings them back for ten seconds
   · Expand   (×2)
   · Chart actions  [opens menu]   (×2)
   · Edit
-      hint: Change this plot’s type, fields, titles, limits and axes
+      hint: Change this chart’s type, fields, titles, limits and axes
   · Duplicate
-      hint: Make a copy of this plot to vary
+      hint: Make a copy of this chart to vary
   · Delete
-      hint: Remove this plot. Undo brings it back for ten seconds
+      hint: Remove this chart. Undo brings it back for ten seconds
   · W01 · TT   (×2)
   · W02 · FF   (×2)
   · W03 · TT   (×2)
@@ -1876,7 +1884,7 @@ Controls:
   · Customise
       hint: Titles, axis limits, scale and direction
   · JSON
-      hint: The plot as text: copy it, paste one in, or edit it directly
+      hint: The chart as text: copy it, paste one in, or edit it directly
   · Linear  [radio, checked]   (×2)
   · Log  [radio, unchecked]   (×2)
   · Reverse direction  [checkbox, unchecked]   (×2)
@@ -1887,7 +1895,7 @@ Controls:
   · Reset  [disabled]
   · Cancel
 
-## Insights (sample lot) › + New plot editor › Sweep
+## Insights (sample lot) › + New chart editor › Sweep
 
 Controls:
   · Open files ▾  [opens menu]
@@ -1919,28 +1927,28 @@ Controls:
       hint: How tests move together
   · Data
       hint: The same scope as tables, with CSV exports
-  · My plots
-      hint: Plots you have built and saved
+  · My charts
+      hint: Charts you have built and saved
   · None▾  [aria="Group by", opens menu]
   · Auto▾  [aria="Columns", opens menu]
-  · My plots  [radio, checked]
+  · My charts  [radio, checked]
   · Examples  [radio, unchecked]
-  · + New plot
+  · + New chart
       hint: Start a chart of your own: choose its type (a sweep reads runs of tests as response curves), what goes on each axis and how it is coloured
-  · Import plots…
-      hint: Add the plots from a file written by Export plots…
-  · Export plots…
-      hint: Save all your plots to a file, to share or to keep a copy
-  · Delete all plots…
-      hint: Remove every plot and sweep. You are asked first, and Undo brings them back for ten seconds
+  · Import charts…
+      hint: Add the charts from a file written by Export charts…
+  · Export charts…
+      hint: Save all your charts to a file, to share or to keep a copy
+  · Delete all charts…
+      hint: Remove every saved chart, sweeps included. You are asked first, and Undo brings them back for ten seconds
   · Expand   (×2)
   · Chart actions  [opens menu]   (×2)
   · Edit
-      hint: Change this plot’s type, fields, titles, limits and axes
+      hint: Change this chart’s type, fields, titles, limits and axes
   · Duplicate
-      hint: Make a copy of this plot to vary
+      hint: Make a copy of this chart to vary
   · Delete
-      hint: Remove this plot. Undo brings it back for ten seconds
+      hint: Remove this chart. Undo brings it back for ten seconds
   · Log
       hint: Show the log panel
   · Maximize (F)
@@ -1948,7 +1956,7 @@ Controls:
   · Setup
       hint: Which fields to plot and how they are combined
   · JSON
-      hint: The plot as text: copy it, paste one in, or edit it directly
+      hint: The chart as text: copy it, paste one in, or edit it directly
   · Scatter  [radio, unchecked]
   · Histogram  [radio, unchecked]
   · Box  [radio, unchecked]
@@ -2166,13 +2174,13 @@ Controls:
   · Iddq121.5%
       hint: Click to show this test on the map, with the dies it fails
   · scan_chain70.9%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · io_loopback30.4%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · pll_lock30.4%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · bist_mem10.1%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · On the wafer ▸  [aria="On the wafer: the full table"]
   · Ring 1 (core)100.0%
       hint: Click to show it on the map
@@ -2252,13 +2260,13 @@ Controls:
   · Iddq121.5%
       hint: Click to show this test on the map, with the dies it fails
   · scan_chain70.9%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · io_loopback30.4%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · pll_lock30.4%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · bist_mem10.1%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · On the wafer ▸  [aria="On the wafer: the full table"]
   · Ring 1 (core)100.0%
       hint: Click to show it on the map
@@ -2332,13 +2340,13 @@ Controls:
   · Iddq121.5%
       hint: Click to show this test on the map, with the dies it fails
   · scan_chain70.9%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · io_loopback30.4%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · pll_lock30.4%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · bist_mem10.1%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · On the wafer ▸  [aria="On the wafer: the full table"]
   · Ring 1 (core)100.0%
       hint: Click to show it on the map
@@ -2380,8 +2388,8 @@ Controls:
       hint: How tests move together
   · Data
       hint: The same scope as tables, with CSV exports
-  · My plots
-      hint: Plots you have built and saved
+  · My charts
+      hint: Charts you have built and saved
   · Auto▾  [aria="Columns", opens menu]
   · Bins
   · Tests
@@ -2478,13 +2486,13 @@ Controls:
   · Iddq1272.0%
       hint: Click to show this test on the map, with the dies it fails
   · scan_chain981.5%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · io_loopback871.4%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · bist_mem701.1%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · pll_lock410.6%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · 2 more tests ▸
   · Site 194.3%
       hint: Click to show it on the map
@@ -2580,13 +2588,13 @@ Controls:
   · Iddq1272.0%
       hint: Click to show this test on the map, with the dies it fails
   · scan_chain981.5%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · io_loopback871.4%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · bist_mem701.1%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · pll_lock410.6%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · 2 more tests ▸
   · Site 194.3%
       hint: Click to show it on the map
@@ -2705,11 +2713,11 @@ Controls:
   · Idown_+2.0V301.7%
       hint: Click to show this test on the map, with the dies it fails
   · init_check120.7%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · contact_check110.6%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · ramp_monotonic60.3%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · 1 more tests ▸
   · Site 195.3%
       hint: Click to show it on the map
@@ -3120,7 +3128,7 @@ Controls:
   · freq_MHz335.0%
       hint: Click to show this test on the map, with the dies it fails
   · scan_chain152.3%
-      hint: Click to show it on the map
+      hint: Click to show this test on the map, with the dies it fails
   · Site 182.7%
       hint: Click to show it on the map
   · Site 284.2%

@@ -80,10 +80,10 @@ A fact about a whole wafer rather than a die: its lot, product, test program, te
 Pools whole wafers by a wafer attribute for every chart on the Insights tab, so each chart draws one group for each value. It takes wafer attributes only; to separate the dies within each wafer use **Compare by**. One wafer has nothing to group, so it appears only for a lot. Lessons [05](05-insights-yield.md) and [10](10-your-own-plots.md).
 
 ## Compare by
-What one plot separates its marks by: its **Colour** and, on a bar or box, its **Categories**. It can use a wafer attribute, or a ring, bin, site or verdict. Where **Group by** pools wafers for the whole tab, Compare by acts on a single plot. Lesson [10](10-your-own-plots.md).
+What one chart separates its marks by: its **Colour** and, on a bar or box, its **Categories**. It can use a wafer attribute, or a ring, bin, site or verdict. Where **Group by** pools wafers for the whole tab, Compare by acts on a single chart. Lesson [10](10-your-own-plots.md).
 
 ## Die region
-A category a die falls into from where it sits, worked out rather than recorded: its ring, quadrant, reticle cell or reticle shot. A die belongs to all of them at once, which is why a region can separate the dies in a plot but is never a **Group by** choice. Lessons [10](10-your-own-plots.md) and [11](11-unusual-wafers.md).
+A category a die falls into from where it sits, worked out rather than recorded: its ring, quadrant, reticle cell or reticle shot. A die belongs to all of them at once, which is why a region can separate the dies in a chart but is never a **Group by** choice. Lessons [10](10-your-own-plots.md) and [11](11-unusual-wafers.md).
 
 ## Reticle
 The rectangular area exposed in one step of the lithography machine. The same pattern is stepped across the wafer, so each reticle holds a fixed block of dies. tsmap can overlay the reticle grid. Lesson [11](11-unusual-wafers.md).

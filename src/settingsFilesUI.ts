@@ -120,7 +120,7 @@ export function showSettingsFilesDialog(opts: SettingsFilesOptions): void {
 
       // ── Other settings ───────────────────────────────────────────────────
       const settings = section('Other saved settings',
-        'Theme, wafer-map preferences, pinned tests, saved plots and filters, and remembered test selections. '
+        'Theme, wafer-map preferences, pinned tests, saved charts and filters, and remembered test selections. '
         + `Not included: ${notIncluded()}. `
         + 'Importing replaces the settings you choose and reloads tsmap.');
       const setBody = document.createElement('div');

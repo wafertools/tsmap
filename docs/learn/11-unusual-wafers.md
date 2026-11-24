@@ -173,7 +173,7 @@ Look for where the retests concentrate.
 
 - A bright cell is a ring where retests cluster
 - That can mean a contact problem at that radius, rather than bad dies
-- Re-probed is also a field you can plot (lesson 10)
+- Re-probed is also a field you can chart (lesson 10)
 
 ---
 
@@ -220,7 +220,7 @@ Sites are a different kind of repeat, and are not retests.
 
 - Many testers probe several dies at the same time, each through its own numbered **site** (1, 2, 3…)
 - STDF and ATDF record each die's site. In a CSV, JSON or Parquet file, map the site-number column to **Test site**
-- All sites share one wafer map; the tooltip shows a die's site, the findings compare sites, and a plot can be split by site
+- All sites share one wafer map; the tooltip shows a die's site, the findings compare sites, and a chart can be split by site
 
 ---
 
@@ -274,7 +274,7 @@ Here the field is 4 dies wide and 3 high. **Apply** takes effect at once. **Clea
 
 # Reticle grid
 
-**Overlays ▾ → Reticle grid** hides or shows it. Plots gain two fields: **Reticle cell**, a die's place inside the field, and **Reticle shot**, which exposure it came from.
+**Overlays ▾ → Reticle grid** hides or shows it. Charts gain two fields: **Reticle cell**, a die's place inside the field, and **Reticle shot**, which exposure it came from.
 
 ![The Overlays menu with Reticle grid ticked](images/11/overlays-reticle.png)
 

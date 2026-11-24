@@ -44,7 +44,7 @@ See [Test selector](user-guide.md#test-selector-stdf-and-atdf) in the user guide
 
 The same definitions file can also define **derived tests**: a row with an `expression`,
 such as `abs(t[1020] - t[1010])` or `log10(t[5110])`, is a test computed on every die from
-the tests it reads. It is then plotted, charted and reported like a measured test, and
+the tests it reads. It is then drawn, charted and reported like a measured test, and
 marked **†** wherever it appears so it is never mistaken for a measurement. See
 [Derived tests](user-guide.md#derived-tests).
 
@@ -114,11 +114,11 @@ See [Wafer splits](user-guide.md#wafer-splits) in the user guide.
 The Insights tab (wafermap's own built-in chart suite) covers yield, bin pareto, process
 capability, boxplot, histogram, correlation matrix, and scatter — organised into Overview,
 Distributions, and Correlation sub-tabs, with a shared **Group by** control (any wafer
-attribute that varies: lot, program, tester, node, station, part type, or a wafer split) and click-through drilldown. Group by pools whole wafers; a plot's own
+attribute that varies: lot, program, tester, node, station, part type, or a wafer split) and click-through drilldown. Group by pools whole wafers; a chart's own
 **Compare by** (its colour and categories) can also separate the dies within each wafer, by ring, quadrant, bin, site
 or a pass/fail test.
 
-The [Chart reference](https://wafertools.github.io/wafermap/charts/) describes every chart, plot and table: what it shows,
+The [Chart reference](https://wafertools.github.io/wafermap/charts/) describes every chart and table: what it shows,
 how to read it and where to find it.
 
 ![Insights Overview — yield, bin pareto, ring/quadrant yield, test values](images/charts-overview.png)
@@ -147,14 +147,14 @@ the user guide.
 **Sweeps** read an ordered run of tests — up/down switching voltages, bake times, cycle counts,
 resistance thresholds — as a response curve, and measure a pair of curves against each
 other: where they cross, and how far apart they are at a given level. They are defined in a
-card on the Insights My plots tab (**+ New plot**, chart type **Sweep**), kept with your other plots; the swept value can be given directly or read from the
-test names, and plotted on a log axis when it grows by multiples. See
+card on the Insights My charts tab (**+ New chart**, chart type **Sweep**), kept with your other charts; the swept value can be given directly or read from the
+test names, and drawn on a log axis when it grows by multiples. See
 [Sweeps](user-guide.md#sweeps).
 
-**Your own plots.** The **My plots** tab is a chart builder: choose scatter, histogram, box, bar, line, probability, control, heatmap, goal or sweep, and for each axis and for
+**Your own charts.** The **My charts** tab is a chart builder: choose scatter, histogram, box, bar, line, probability, control, heatmap, goal or sweep, and for each axis and for
 colour any test, a die's position, ring, quadrant, reticle cell or shot, bin, site, a pass/fail test, or a wafer attribute. A
-plot is a recipe with no lot in it, so tsmap keeps your plots between sessions and draws them again on the next lot. **Export
-plots…** and **Import plots…** move a set between machines. See [Plots](user-guide.md#your-own-plots).
+chart is a recipe with no lot in it, so tsmap keeps your charts between sessions and draws them again on the next lot. **Export
+charts…** and **Import charts…** move a set between machines. See [Charts](user-guide.md#your-own-charts).
 
 **Tables for the same dies.** Insights' **Data** tab shows the lot as tables: the test statistics, every die in a sortable
 table that scrolls smoothly at hundreds of thousands of dies, and one row per wafer, each with CSV export. Clicking a die row

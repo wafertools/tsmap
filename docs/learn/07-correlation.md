@@ -118,7 +118,7 @@ Click a cell and the scatter shows that pair, with **r** and **n**, the number o
 
 # Bin buttons
 
-The **Bin 1**, **Bin 2** and **Bin 3** buttons above the plot show or hide the dies of each bin. Click one to switch it off or on. This shows whether failing dies sit at one end of the relationship, which tells you whether the link has anything to do with yield.
+The **Bin 1**, **Bin 2** and **Bin 3** buttons above the chart show or hide the dies of each bin. Click one to switch it off or on. This shows whether failing dies sit at one end of the relationship, which tells you whether the link has anything to do with yield.
 
 ![The scatter with only bin 1 shown, the Bin 1 button outlined](images/07/scatter-bins.png)
 

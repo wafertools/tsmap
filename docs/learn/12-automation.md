@@ -24,7 +24,7 @@ Learn tsmap
 If you open the same kind of data every day, or you want another tool to open it for you, clicking through the dialogs gets tiresome. This lesson shows how to open data from a link or the command line, and how to save your setup so you only have to make it once.
 
 - Open data from a link or the command line
-- Use the definitions files: tests, splits, bins and plots
+- Use the definitions files: tests, splits, bins and charts
 - See and reset what tsmap remembers
 
 ---
@@ -204,11 +204,11 @@ Use this to set up a second machine. **Export…** writes a file and **Import…
 ---
 
 <!-- _class: split -->
-<!-- covers: tsmap guide › Definitions files; Definitions file formats… › Save a test definitions template; Definitions file formats… › Save a plots template; Definitions file formats… › Save a splits template; Definitions file formats… › Save a bin definitions template; Definitions file formats… › Save a setup template -->
+<!-- covers: tsmap guide › Definitions files; Definitions file formats… › Save a test definitions template; Definitions file formats… › Save a charts template; Definitions file formats… › Save a splits template; Definitions file formats… › Save a bin definitions template; Definitions file formats… › Save a setup template -->
 
 # Definitions file formats…
 
-Earlier lessons used files that tell tsmap about your data: test names and limits, splits, plots, bin names. This window lists all five kinds. Each has a **Save template…** button that writes a filled-in example in the exact layout tsmap reads.
+Earlier lessons used files that tell tsmap about your data: test names and limits, splits, charts, bin names. This window lists all five kinds. Each has a **Save template…** button that writes a filled-in example in the exact layout tsmap reads.
 
 ![The Definitions file formats window](images/12/definitions-formats.png)
 
@@ -220,13 +220,13 @@ You can save a template and edit it before you have any data. It is the easiest 
 
 ---
 
-<!-- covers: tsmap guide › Test definitions file; tsmap guide › Splits file; tsmap guide › Bin definitions file; tsmap guide › Sweeps in a plots file -->
+<!-- covers: tsmap guide › Test definitions file; tsmap guide › Splits file; tsmap guide › Bin definitions file; tsmap guide › Sweeps in a charts file -->
 
 # Four CSV files and one JSON
 Where each is covered:
 
 - CSV: test definitions (lesson 01), splits (04), bin definitions and the setup file (here)
-- JSON: plots and sweeps (10)
+- JSON: charts and sweeps (10)
 - Every format is in the [user guide](../user-guide.md#definitions-files)
 
 ---
@@ -300,7 +300,7 @@ For a table, you can name the bins in the column mapping before you continue: **
 
 tsmap keeps a lot between sessions, which is convenient until you want a clean start.
 
-- Theme, splits, mappings, plots, filters, geometry: kept on this machine
+- Theme, splits, mappings, charts, filters, geometry: kept on this machine
 - The window lists what is stored now
 
 ![The Reset saved settings window](images/12/reset-settings.png)

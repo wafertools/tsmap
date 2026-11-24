@@ -120,7 +120,7 @@ tsmap working before opening your own files. The same two lots are in the **Samp
 - **Process corner lot** (`PVT-LOT-05`): 25 wafers in five process corners, tested in five sessions. Its
   process-corner [splits](#wafer-splits) apply automatically, so the lot is ready to explore with
   **Group by → Split** right away. It has two voltage sweeps with no limits, **Fmax @ 0.65V** to **0.95V**
-  (MHz) and **Iddq @ 0.65V** to **0.95V** (µA), which the Examples draw as sweep plots.
+  (MHz) and **Iddq @ 0.65V** to **0.95V** (µA), which the Examples draw as sweep charts.
 - **Production lot** (`PROD-LOT-12`): 25 wafers of 593 dies of one process at high yield, on four test
   sites, one STDF file per wafer. It shows what a running line sees: an edge leak on three wafers, a
   scratch, a centre cluster, a reticle defect and a probe site that wears and is cleaned.
@@ -132,13 +132,13 @@ The repository's `sample_data/` folder holds synthetic lots for trying each feat
 
 | File | What it shows | Where to look |
 | --- | --- | --- |
-| `PVT-LOT-05.zip` with `PVT-LOT-05_splits.csv` | A full lot of 25 wafers across 5 process corners, as a zip of one STDF file per probe session. The five sessions differ in temperature, tester, program revision and burn-in time (each with its own effect on the data), on a 4-site probe card, with six parametric and eight functional tests and two voltage sweeps. This is the **Process corner lot** of **Load sample data ▾**. | **Group by → Split**; the Insights correlation tab; the sweep Examples on **My plots** |
+| `PVT-LOT-05.zip` with `PVT-LOT-05_splits.csv` | A full lot of 25 wafers across 5 process corners, as a zip of one STDF file per probe session. The five sessions differ in temperature, tester, program revision and burn-in time (each with its own effect on the data), on a 4-site probe card, with six parametric and eight functional tests and two voltage sweeps. This is the **Process corner lot** of **Load sample data ▾**. | **Group by → Split**; the Insights correlation tab; the sweep Examples on **My charts** |
 | `PROD-LOT-12.zip` | A production lot of 25 wafers of 593 dies at high yield, as a zip of one STDF file per wafer, on four test sites: an edge leak on three wafers, a scratch, a centre cluster, a reticle defect, and a probe site that wears and is cleaned. This is the **Production lot** of **Load sample data ▾**. | The Summary panel's **Worth a look**; **Test sites**; Insights' **Where** section |
 | `PVT-LOT-05_testdefs.csv`, `_testdefs_spec.csv`, `_testdefs_edgecases.csv` | Test-definitions files for that lot: names and test limits; test limits **and** spec limits on the same tests; and a robustness check with an unrecognised column and malformed lines, each reported in the log without dropping the rest of the file. | **Setup ▾ → Tests…** → load. The spec file adds LSL/USL lines and a capability judged against the spec limits |
 | `RETEST-LOT-07.csv` | Dies probed more than once: most failing dies are retested and about two thirds recover, a few passing dies are re-probed and some of those fail, and a few recovered dies fail a third probe. | **Setup ▾ → Retests…**: each choice gives its own yield. The die tooltip's retest count; the log's note about repeated dies |
 | `MPW-LOT-08.csv` | A multi-project wafer: a small cluster of dies repeats in every reticle. | **Overlays ▾ → Compact layout** and **Layout diagnostics** |
 | `VALID-LOT-09.csv` | Long-format file with test limits and validity limits (`lo_limit`, `hi_limit`, `lvl`, `uvl`). A few readings per test are tester clamps: Idsat at its 5000 µA compliance clamp, Vth at 0 mV with no probe contact, Ioff at its ammeter rail. | **Setup ▾ → Exclude values outside limits…**: switch between validity limits and off, and compare the map, the Test Values table's **Excl.** column and the Distributions charts. Yield does not change |
-| `SWEEP-LOT-06.zip`, `_testdefs.csv`, `_plots.json` | A two-state switching lot of 8 wafers in four probe sessions (one STDF file each, in the zip) and more than 70 tests: readable names, 7 derived tests, and two sweeps. | Load the lot, load the definitions in the test selector, then **Insights → My plots → Import plots…** (or launch with `--plots`) |
+| `SWEEP-LOT-06.zip`, `_testdefs.csv`, `_plots.json` | A two-state switching lot of 8 wafers in four probe sessions (one STDF file each, in the zip) and more than 70 tests: readable names, 7 derived tests, and two sweeps. | Load the lot, load the definitions in the test selector, then **Insights → My charts → Import charts…** (or launch with `--plots`) |
 | `EDGE-LOT-01`, `HY-LOT-04`, `CLUST-LOT-03`, `PARAM-LOT-02` (`.zip` for the lot, holding its session STDFs; `_S1`… `.stdf`/`.atdf` per probe session, `_W01`… per wafer, `.csv` merged, `_splits.csv`) | Four lots, each with one story (an edge-ring defect, a high-yield lot, a failure cluster, a parametric shift) probed on four sites with five functional tests each, and its own wafer and die size: 300 mm with 10×8 mm dies (799 dies a wafer), 150 mm with 10 mm dies (145), 200 mm with 8×6 mm dies (581) and 300 mm with 5 mm dies (2,709). Each lot is probed in several sessions that differ in tester, handler, probe card, operator and date, and the wafers differ in a fab split; some of these change the data and one is a decoy (`HY-LOT-04` has none that do). The lot's `.stdf` is the sessions written one after another, `.csv` is the same lot as one export, and `_splits.csv` is the fab's split. Open several together for a mixed gallery and the file filter. | The Summary panel's findings; **Open files ▾ → Scan a folder…**; the gallery's **Columns** (keys **1** to **5**, **0** for Auto) on the 2,709-die lot |
 | `COORDLESS-LOT-01.stdf`, `TESTNUM-COORDLESS-01.{csv,json,parquet}`, `ALL-COORDLESS-01.csv` | Wafers whose dies have no reported position: one positioned, one mixed, one with none. | [Dies with no position](#dies-with-no-reported-position) |
 | `TESTNUM-LONG-01`, `TESTNUM-WIDE-01` (`.csv`, `.json`, `.parquet`) | Real test numbers in long format (no name column, with validity limits and boundary values) and in wide format (numeric column headers). | The column mapping dialog's test number choice |
@@ -748,7 +748,7 @@ reachable with nothing loaded.
 
 ### Grouping data in the Insights tab
 
-The [Chart reference](https://wafertools.github.io/wafermap/charts/) describes each chart, plot and table: what it shows, how to read it and where to find it.
+The [Chart reference](https://wafertools.github.io/wafermap/charts/) describes each chart and table: what it shows, how to read it and where to find it.
 
 The **Insights** side of the **Maps | Insights** switch at the far right of the toolbar row (both the single-wafer view and the gallery have
 their own) switches to a grid of charts and tables — the Overview's Yield, Bins, Tests, Where and Why
@@ -772,10 +772,10 @@ how tsmap feeds data into it:
   except the wafer-configuration sizes and orientation, which describe the map rather than the wafer; a code is shown as
   the file has it, since what a mode or retest code means is each site's own convention. All of them show in the strip
   above the map and in the Wafers table.
-- **Group by pools wafers; Compare by acts on one plot.** Group by separates whole wafers for every panel at once. A plot's
+- **Group by pools wafers; Compare by acts on one chart.** Group by separates whole wafers for every panel at once. A chart's
   own **Colour** and **Categories** (the *Compare by* choices) can also separate the dies within each wafer: by ring,
   quadrant, bin, site or a pass/fail test, as well as by a wafer attribute. See
-  [Your own plots](#your-own-plots).
+  [Your own charts](#your-own-charts).
 - A single-wafer load has nothing to group by, so every panel simply shows that one
   wafer's own data and the **Group by** control doesn't appear.
 
@@ -785,33 +785,33 @@ with one sub-bar per arm, which is the question a split experiment is usually ru
 It reports rates rather than counts, so arms with different wafer counts stay comparable. The
 same comparison is written into the **lot summary report**, so it can leave the app.
 
-### Your own plots
+### Your own charts
 
-The Insights **My plots** tab is a chart builder: **+ New plot** opens a plot beside a large copy of its chart,
+The Insights **My charts** tab is a chart builder: **+ New chart** opens a chart beside a large copy of its chart,
 where you choose the chart type, the fields for X, Y and colour (any measured test, a die's position, ring,
 quadrant, bin or site, the pass or fail of a functional test, a wafer's yield, or a wafer attribute such as split or
 temperature) and the titles and axis limits. A reticle set in [Setup ▾ → Reticle…](#reticle) adds the reticle cell and
 reticle shot as fields too. How the controls work,
-and how a plot divides the data (its X, its colour, and the **Show** control above), is in the
-[full wafer map guide](https://wafertools.github.io/wafermap/user-guide/#plots).
+and how a chart divides the data (its X, its colour, and the **Show** control above), is in the
+[full wafer map guide](https://wafertools.github.io/wafermap/user-guide/#charts).
 
-![The My plots tab with the example plots](images/plots-tab.png)
+![The My charts tab with the example charts](images/plots-tab.png)
 
-*Examples, then Add all, gives one plot of each chart type from the open lot.*
+*Examples, then Add all, gives one chart of each chart type from the open lot.*
 
-![A plot open in its editor](images/plots-editor.png)
+![A chart open in its editor](images/plots-editor.png)
 
-*Edit opens a plot large, beside its settings.*
+*Edit opens a chart large, beside its settings.*
 
-What is specific to tsmap is that **your plots are kept**. A plot is a recipe (which fields, which chart
+What is specific to tsmap is that **your charts are kept**. A chart is a recipe (which fields, which chart
 type), with nothing in it about the lot, so tsmap remembers the list on this machine and draws it again on
-the next lot you open. A plot that needs a test the open lot does not have stays in the list, dimmed, with the
+the next lot you open. A chart that needs a test the open lot does not have stays in the list, dimmed, with the
 reason; it is not removed, and draws again on a lot that has the test. Right-click a selection of dies or a
-wafer and your plots are in the menu, drawn over just those dies.
+wafer and your charts are in the menu, drawn over just those dies.
 
-**Export plots…** writes every plot to a file, and **Import plots…** adds the plots of such a file to yours (as
-copies where one already exists, never replacing). That is how a set of plots moves to another machine or to a
-colleague. To load a file when tsmap starts, name it with [`--plots`](#command-line). **Preferences → Reset saved settings…** lists your saved plots like any other remembered setting.
+**Export charts…** writes every chart to a file, and **Import charts…** adds the charts of such a file to yours (as
+copies where one already exists, never replacing). That is how a set of charts moves to another machine or to a
+colleague. To load a file when tsmap starts, name it with [`--plots`](#command-line). **Preferences → Reset saved settings…** lists your saved charts like any other remembered setting.
 
 The **filter** (**Filter…**, the last button in the toolbar row of the map, the gallery and Insights alike) is kept the same
 way: tsmap remembers its conditions, and whether it was on or off, and applies it to the next lot and after a restart. It
@@ -826,7 +826,7 @@ exists, never replacing), with the file dialog of your system. The file is plain
 generated by a script; its format is described in the wafermap guide's [Filtering wafers and dies](https://wafertools.github.io/wafermap/guide/galleries/#the-filter).
 **Preferences → Reset saved settings…** lists the saved filters, and the filter in force, like any other remembered setting.
 
-**Delete all plots…** removes every saved plot, sweeps included, after asking you to confirm; the question says how many, and that **Export plots…** first keeps a copy. **Undo** brings the whole list back for ten seconds.
+**Delete all charts…** removes every saved chart, sweeps included, after asking you to confirm; the question says how many, and that **Export charts…** first keeps a copy. **Undo** brings the whole list back for ten seconds.
 
 ### Tables and exports
 
@@ -912,16 +912,16 @@ A **sweep** reads a run of tests — one quantity measured at a series of voltag
 temperatures, load currents or cycle counts — as a curve rather than as separate tests. Two
 series side by side (a rising one and a falling one, typically) are measured against each
 other: where they **cross**, and how far apart they are, horizontally, at given levels (the
-**width** of the V they form). A sweep is a kind of plot: it is a card on Insights' **My plots** tab
-beside your other plots, started with **+ New plot** and the **Sweep** chart type and changed in the plot editor, which
+**width** of the V they form). A sweep is a kind of chart: it is a card on Insights' **My charts** tab
+beside your other charts, started with **+ New chart** and the **Sweep** chart type and changed in the chart editor, which
 shows the curve as you type; the card and the editor are described in the
 [wafer map guide](https://wafertools.github.io/wafermap/user-guide/).
 
-Sweeps are kept, exported and imported with your other plots (see [Your own plots](#your-own-plots)),
+Sweeps are kept, exported and imported with your other charts (see [Your own charts](#your-own-charts)),
 so they stay defined from one load to the next. A sweep that names none of a newly loaded lot's tests
 stays in the list, dimmed, with the reason, and draws again on a lot that has them. A file of sweeps
 can also be loaded at launch with [`--plots`](#command-line); its format is under
-[Sweeps in a plots file](#sweeps-in-a-plots-file) in the reference.
+[Sweeps in a charts file](#sweeps-in-a-charts-file) in the reference.
 
 A test number identifies a test only within one test program, so a lot from another program
 can reuse the numbers your derived tests read, for different measurements —
@@ -943,7 +943,7 @@ the same die, rather than measured. A row with a value in the **expression** col
     910002,State separation,1.5,,dec,P,"log10(t[910001] / max(t[5110], 0.01))"
     910003,Sweep OK,,,,F,testPass[2001] and t[910001] > 50
 
-From then on a derived test is an ordinary test — plot it on the map, colour it against its
+From then on a derived test is an ordinary test — chart it on the map, colour it against its
 limits, see it in Insights and the reports. Wherever it is named it carries a **†** mark, and
 its tooltip shows the expression, so it is never mistaken for a measurement.
 
@@ -1112,7 +1112,7 @@ wafer loaded and is remembered between sessions; **Preferences → Reset saved s
 An excluded value is **missing** for that test on that die: grey on the map, and left out of the statistics and every chart, and a
 derived test is computed from what remains. Nothing is hidden: the tooltip on a grey die names the excluded value and the limit set,
 and the count appears in the Statistics table of **Data tables** (a total beside **N** and an **Excl.** column), in the chart captions,
-the My plots tab's footnote, the report and the CSV exports. The wafer's bins and the tester's recorded pass/fail are unchanged, so yield
+the My charts tab's footnote, the report and the CSV exports. The wafer's bins and the tester's recorded pass/fail are unchanged, so yield
 is the same either way. `sample_data/VALID-LOT-09.csv` has a few clamped readings and its limits; open it and switch between
 **Validity limits** and **Off** to see what a clamp does to the scale.
 
@@ -1195,7 +1195,7 @@ re-picking (and re-entering limits for) tests you already set up before.
 writes, and lays it over the bin names and pass flags the data file supplies, as Load then Apply
 would. A file that states pass flags changes the lot's yield, and the log says it was loaded. It belongs to the files in the same command, or to a lot that is already open; with neither it is ignored with a warning, and it is not kept for a later load.
 
-`--plots` takes the file **Export plots…** writes, and adds its plots to the ones tsmap has saved. A plot
+`--plots` takes the file **Export charts…** writes, and adds its charts to the ones tsmap has saved. A chart
 whose id is already saved is replaced, so launching with the same file again leaves one copy of each; the
 log says what was added and replaced, and names anything in the file it cannot use. `--sweeps` is the same
 flag, for a file written as a sweeps file. Unlike `--tests` and `--splits` it needs no data file with it —
@@ -1398,12 +1398,12 @@ tsmap has **three kinds of definitions file** — test definitions (including
 [derived tests](#derived-tests)), [wafer splits](#wafer-splits) and
 [bin definitions](#bin-definitions) — each a small round-trip for one axis of a
 lot's metadata that either isn't in the raw data at all, or that you want to correct or extend
-after parsing. All three are CSV. [Plots](#your-own-plots), sweeps included, are kept and shared as JSON
-(a sweep has series inside it) through the My plots tab rather than a Setup ▾ dialog.
+after parsing. All three are CSV. [Charts](#your-own-charts), sweeps included, are kept and shared as JSON
+(a sweep has series inside it) through the My charts tab rather than a Setup ▾ dialog.
 
 **Help → Definitions file formats…** is reachable at any time, including with nothing loaded
 yet — unlike the Setup ▾ dialogs, which need a file open first. Each row (test
-definitions, splits, bin definitions, plots) has a **Save template…** button that writes a realistic,
+definitions, splits, bin definitions, charts) has a **Save template…** button that writes a realistic,
 filled-in example of that file, using the exact same formatter its real Save button uses — so
 the column layout is discoverable without reading this guide, and without loading any data
 first. Useful for preparing a definitions file ahead of time (e.g. from a fab's lot traveler or
@@ -1605,9 +1605,9 @@ The file is a CSV with a required header row:
   entirely — a bad `type`, `pass` or `color` cell drops just that field, with a warning, and
   the rest of the row still applies.
 
-#### Sweeps in a plots file
+#### Sweeps in a charts file
 
-A plots file is JSON, the file **Export plots…** writes. A sweep is a plot with `"chart": "sweep"`, its
+A charts file is JSON, the file **Export charts…** writes. A sweep is a chart with `"chart": "sweep"`, its
 definition under `sweep`:
 
 ```json
@@ -1635,7 +1635,7 @@ definition under `sweep`:
 
 A file written as a sweeps file (`"format": "tsmap-sweeps"`, a `sweeps` list with `id` and `title` beside
 each sweep's settings) is read too, so earlier files load unchanged. The fields below are a sweep's
-settings, as the sweep editor sets them; `id` and `title` belong to the plot.
+settings, as the sweep editor sets them; `id` and `title` belong to the chart.
 
 | Field | |
 |---|---|
@@ -1679,7 +1679,7 @@ text — `Cum_share= LEVEL_12K / Total_n= …`. `xFromName` reads it from there:
   instead (`V_{x}MV`) and the unit into the axis title. To keep the numbers as the names
   write them (12 rather than 12,000), put the letter in the pattern — `LEVEL_{x}K` —
   and the unit in the axis title, `"xLabel": "Level threshold (kΩ)"`.
-- It is not a regular expression, deliberately: a plots file is shared, and a regular
+- It is not a regular expression, deliberately: a charts file is shared, and a regular
   expression can be written so that it freezes the app. This pattern cannot.
 - A test whose name the pattern does not fit is named on the card, and the crossing and
   widths are not measured. Unlike `xValues`, each value stays with its own test, so a
@@ -1696,7 +1696,7 @@ one short of `xValues`. The card then lists the tests it did find and does not m
 crossing or widths, rather than pairing the remaining values with the wrong tests.
 
 A mistake in the file is reported in the log with where it is: a JSON syntax error by line
-and column, a bad plot or series by its id and label. The good plots in the same file still
+and column, a bad chart or series by its id and label. The good charts in the same file still
 load. A sweep can read derived tests — sweeping `log10(t[n])` per step is how to draw a curve
 whose *values* span decades; `"xScale": "log"` is for swept values that do. The sweep sample's
 endurance sweep does the latter, reading each cycle count (`1e3`) from its test name.
@@ -1798,7 +1798,7 @@ tsmap saves a few things between sessions so you don't have to set them up again
 theme, your wafer-map preferences (colour schemes, overlays, legend position, number format and the
 Insights charts' axis settings, but not a rotation, the compact layout or log scale, which belong to the
 data on screen), recently opened files, recently used definitions files, column mappings (per column
-layout), the tests you selected (per set of tests), the tests you pinned in the charts' test pickers, wafer split assignments (per lot), your saved plots, filter and saved filters, any wafer diameter and edge-exclusion override, the reticle, the limit set values must lie inside, and
+layout), the tests you selected (per set of tests), the tests you pinned in the charts' test pickers, wafer split assignments (per lot), your saved charts, filter and saved filters, any wafer diameter and edge-exclusion override, the reticle, the limit set values must lie inside, and
 the last file filter. The desktop app also remembers its window's size, position and whether it was
 maximised, and opens the next launch the same way; a first launch opens centred at 80% of the screen.
 This one is kept in the app's configuration folder rather than in the list below, so **Reset saved
@@ -1835,12 +1835,12 @@ asks on demand whatever the setting, and says so when you are already up to date
   reads one. An import adds the file's layouts and replaces any you already have for the same headers; nothing else
   changes and nothing needs reloading. A layout whose roles point at a column its own headers do not have is left out
   with a message. Handy for a site where everyone loads the same exports.
-- **Other saved settings.** **Export…** writes the theme, wafer-map preferences, pinned tests, saved plots,
+- **Other saved settings.** **Export…** writes the theme, wafer-map preferences, pinned tests, saved charts,
   Insights filter and saved filters, and remembered test selections. The setup values (diameter, edge exclusion,
   reticle, retest policy, value filter) are not in it: they travel in the [setup file](#saving-the-setup).
   **Import…** reads a file and lists what it holds, each with a line saying
   what it replaces; tick what you want and choose **Import**. tsmap then **reloads, which closes the lot that is
-  open** — saved plots, pins and preferences are held in memory while you work, and would otherwise write their old copy
+  open** — saved charts, pins and preferences are held in memory while you work, and would otherwise write their old copy
   over the import.
 
 Neither file carries **recent files** or **recently used definitions** (they hold paths on your machine and the contents

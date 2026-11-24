@@ -346,18 +346,18 @@ export const CAPTURES = [
     ],
   },
 
-  // ── Your own plots: the My plots tab after Examples ▸ Add all, and a plot open in its editor. Driven by the real UI. ──
+  // ── Your own charts: the My charts tab after Examples ▸ Add all, and a chart open in its editor. Driven by the real UI. ──
   {
     file: 'plots-tab',
     group: 'plots',
-    description: 'Insights Plot tab with the example plots — correlated.stdf',
+    description: 'Insights Chart tab with the example charts — correlated.stdf',
     viewport: { width: 1600, height: 1700 },
     setup: [
       ['loadFile', TD('correlated.stdf')],
       ['waitForOverlay', '#tsmap-test-selector-overlay'],
       ['dismissSelector'],
       ['openInsights'],
-      ['selectInsightsTab', 'My plots'],
+      ['selectInsightsTab', 'My charts'],
     ],
     screenshotFn: async (page, outFile) => {
       await page.locator('[data-wmap-plot-examples]').click();
@@ -374,14 +374,14 @@ export const CAPTURES = [
   {
     file: 'plots-editor',
     group: 'plots',
-    description: 'A plot open in its editor — correlated.stdf',
+    description: 'A chart open in its editor — correlated.stdf',
     viewport: { width: 1600, height: 1100 },
     setup: [
       ['loadFile', TD('correlated.stdf')],
       ['waitForOverlay', '#tsmap-test-selector-overlay'],
       ['dismissSelector'],
       ['openInsights'],
-      ['selectInsightsTab', 'My plots'],
+      ['selectInsightsTab', 'My charts'],
     ],
     screenshotFn: async (page, outFile) => {
       await page.locator('[data-wmap-plot-examples]').click();

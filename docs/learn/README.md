@@ -201,6 +201,6 @@ control (`fold <Name> = <pattern> | <reason>`), and leaves out what is not taugh
 | 07 | Correlation |
 | 08 | Drilling into any population |
 | 09 | Derived tests |
-| 10 | Your own plots and sweeps |
+| 10 | Your own charts and sweeps |
 | 11 | Unusual wafers: multi-project, no positions, retests, multi-site, reticle, geometry, clamped values |
 | 12 | Automation and integration |

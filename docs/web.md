@@ -89,7 +89,7 @@ No wafer files to hand? Download one of these synthetic samples and open it in t
 - [tsmap-sweep-lot.zip](samples/tsmap-sweep-lot.zip) — a zip of four STDF files, one per probe session: lot `SWEEP-LOT-06`, a two-state switching
   lot with sweep tests. Load [tsmap-sweep-testdefs.csv](samples/tsmap-sweep-testdefs.csv) with
   **Setup ▾ → Tests… → Definitions file ▾ → Load definitions…** for readable names and derived tests, and
-  [tsmap-sweep-plots.json](samples/tsmap-sweep-plots.json) in the plot editor for two sweep plots.
+  [tsmap-sweep-plots.json](samples/tsmap-sweep-plots.json) in the chart editor for two sweep charts.
 - [tsmap-scan-folder.zip](samples/tsmap-scan-folder.zip) — six single-wafer STDF files from four
   lots. Unzip it and use **Open files ▾ → Scan a folder…** to try the file scan.
 

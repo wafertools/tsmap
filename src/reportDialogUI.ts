@@ -42,7 +42,7 @@ export interface ReportDialogOptions {
 
 /** Sections that hold only charts: not counted as sections in the summary line. */
 const CHART_ONLY: ReadonlySet<string> = new Set(['correlation', 'my-plots']);
-const TAB_LABELS: Readonly<Record<string, string>> = { overview: 'Overview', distributions: 'Distributions', correlation: 'Correlation', plots: 'My plots' };
+const TAB_LABELS: Readonly<Record<string, string>> = { overview: 'Overview', distributions: 'Distributions', correlation: 'Correlation', plots: 'My charts' };
 
 /** The wafertools mark for the title page, as a `data:` URL (the deck is one file); none when it cannot be read. */
 async function markDataUrl(): Promise<string | undefined> {

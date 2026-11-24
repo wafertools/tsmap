@@ -21,7 +21,7 @@ Absolute URLs: this file is served on its own, where repo-relative paths do not 
 - Sample files: the files the lessons and tutorial use sit under https://wafertools.github.io/tsmap/samples/, for example `tsmap-sample.stdf`, `tsmap-sample.csv`, `tsmap-retest.csv`, `tsmap-edge-ring-lot.zip` (a lot tested in several sessions, one STDF file per session).
 
 ## Use tsmap
-- [User guide](https://wafertools.github.io/tsmap/user-guide/) - the full reference: loading data, column mapping, the test selector, reading the map, splits, Insights, your own plots, sweeps, derived tests, bin definitions, edge exclusion, reticle, retests, saved setups, command line.
+- [User guide](https://wafertools.github.io/tsmap/user-guide/) - the full reference: loading data, column mapping, the test selector, reading the map, splits, Insights, your own charts, sweeps, derived tests, bin definitions, edge exclusion, reticle, retests, saved setups, command line.
 - [Features](https://wafertools.github.io/tsmap/features/) - what tsmap does, by capability.
 - [Use cases](https://wafertools.github.io/tsmap/use-cases/) - five workflows as procedures, each with how to avoid over-reading the result.
 - [Troubleshooting](https://wafertools.github.io/tsmap/troubleshooting/) - installation warnings, parse errors, missing dies or tests, definitions files, geometry, yield and statistics, opening data from a link, self-hosting.
@@ -38,7 +38,7 @@ Absolute URLs: this file is served on its own, where repo-relative paths do not 
 - [07 Correlation](https://wafertools.github.io/tsmap/learn/07-correlation/) - tests that move together.
 - [08 Drilling down](https://wafertools.github.io/tsmap/learn/08-drilling-down/) - filtering wafers and dies.
 - [09 Derived tests](https://wafertools.github.io/tsmap/learn/09-derived-tests/) - computing new tests.
-- [10 Your own plots](https://wafertools.github.io/tsmap/learn/10-your-own-plots/) - the plot editor, and sweeps.
+- [10 Your own charts](https://wafertools.github.io/tsmap/learn/10-your-own-plots/) - the chart editor, and sweeps.
 - [11 Unusual wafers](https://wafertools.github.io/tsmap/learn/11-unusual-wafers/) - multi-project wafers, no positions, retests, multi-site, reticles, edge exclusion, clamped values.
 - [12 Automation and integration](https://wafertools.github.io/tsmap/learn/12-automation/) - open from a link or the command line, saved settings.
 
@@ -57,7 +57,7 @@ wafer-map tools. tsmap defines these precisely, and a general-knowledge answer c
 - Edge exclusion needs a wafer diameter. Excluded dies are left out of yield and drawn dimmed. A die a filter drops is drawn faded. These are different things.
 - Values outside the validity limits (a tester's clamp) can be treated as missing: drawn grey and left out of the statistics. Bins and the tester's own pass/fail, and so yield, are unchanged.
 - Functional tests have no measured value: they show the tester's verdict and get a pass rate, not capability or distribution statistics.
-- Group by pools whole wafers by a wafer attribute (lot, split, temperature). Colour and Categories in a plot (Compare by) separate dies by ring, bin, site or verdict. A ring is never a Group by choice.
+- Group by pools whole wafers by a wafer attribute (lot, split, temperature). Colour and Categories in a chart (Compare by) separate dies by ring, bin, site or verdict. A ring is never a Group by choice.
 - A small p or q means a difference between groups of wafers is unlikely to be chance. It does not say the difference matters or what caused it. Each wafer counts once, so n is wafers.
 - Part average testing here is analysis of collected data, per wafer and test, not a production screen.
 - Findings and patterns are leads to check on the map and the tables behind them, not verdicts. Use cases describes how to avoid over-reading them.

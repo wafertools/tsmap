@@ -4,7 +4,7 @@
  * The sample lot's Insights view: the Maps | Insights switch and the tabs, then the Overview's sections (Yield: yield
  * and bins by wafer; Bins: the pareto; Tests: pass rate; Where: rings, then quadrants and sites under More charts; Why:
  * What divides yield; PAT at the foot), a chart's Expand and Chart actions menu, and Group by. Distributions and
- * the Data tables are lesson 06; Correlation and My plots have their own lessons. Run by scripts/lesson-shots.mjs.
+ * the Data tables are lesson 06; Correlation and My charts have their own lessons. Run by scripts/lesson-shots.mjs.
  */
 
 import { isVisible, hasText } from '../lib/checks.mjs';
@@ -161,7 +161,7 @@ export const scenario = {
     },
     {
       id: '14-chart-actions',
-      title: 'A card\'s ⋯ menu: Save as PNG, Save data as CSV, Copy data, Edit as plot and About this chart',
+      title: 'A card\'s ⋯ menu: Save as PNG, Save data as CSV, Copy data, Edit as chart and About this chart',
       steps: [['scrollIntoView', card('Yield by wafer'), 70], ['click', `${card('Yield by wafer')} button[aria-label="Chart actions"]`], ['wait', 300]],
       checks: [isVisible(MENU, 'the Chart actions menu is open')],
       shots: [{ name: 'chart-actions', clip: { target: MENU, pad: 90 }, callouts: [[`${card('Yield by wafer')} button[aria-label="Chart actions"]`, { pad: 2 }]] }],

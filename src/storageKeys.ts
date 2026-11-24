@@ -121,8 +121,8 @@ export const STORED_ITEMS: readonly StoredItem[] = [
   },
   {
     key: 'tsmap:plots',
-    label: 'Saved plots',
-    description: 'The plots you built on the Insights My plots tab (which fields, which chart type, titles and axis limits), kept for the next lot.',
+    label: 'Saved charts',
+    description: 'The charts you built on the Insights My charts tab (which fields, which chart type, titles and axis limits), kept for the next lot.',
     scope: 'both',
   },
   {

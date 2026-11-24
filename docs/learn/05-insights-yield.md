@@ -239,13 +239,13 @@ Many testers probe several dies at once, each through its own numbered **site**.
 
 ---
 
-<!-- covers: Chart actions; Chart actions › Save as PNG; Chart actions › Save data as CSV; Chart actions › Copy data; Chart actions › Edit as plot; Chart actions › ✓About this chart; wmap guide › A chart's buttons -->
+<!-- covers: Chart actions; Chart actions › Save as PNG; Chart actions › Save data as CSV; Chart actions › Copy data; Chart actions › Edit as chart; Chart actions › ✓About this chart; wmap guide › A chart's buttons -->
 
 # The ⋯ menu
 
-Every chart has the same ⋯ menu, so once you know it you know them all. **Save as PNG** saves the picture. **Save data as CSV** saves the numbers behind it, and **Copy data** puts them on the clipboard as tab-separated text to paste into a spreadsheet. **Edit as plot** opens the chart as a plot of your own (lesson 10), and **About this chart** adds a line saying what it shows.
+Every chart has the same ⋯ menu, so once you know it you know them all. **Save as PNG** saves the picture. **Save data as CSV** saves the numbers behind it, and **Copy data** puts them on the clipboard as tab-separated text to paste into a spreadsheet. **Edit as chart** opens the chart as a chart of your own (lesson 10), and **About this chart** adds a line saying what it shows.
 
-![A chart's ⋯ menu: Save as PNG, Save data as CSV, Copy data, Edit as plot and About this chart](images/05/chart-actions.png)
+![A chart's ⋯ menu: Save as PNG, Save data as CSV, Copy data, Edit as chart and About this chart](images/05/chart-actions.png)
 
 ---
 
