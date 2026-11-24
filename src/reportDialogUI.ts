@@ -47,7 +47,11 @@ const TAB_LABELS: Readonly<Record<string, string>> = { overview: 'Overview', dis
 /** The wafertools mark for the title page, as a `data:` URL (the deck is one file); none when it cannot be read. */
 async function markDataUrl(): Promise<string | undefined> {
   try {
-    const blob = await (await fetch('/pwa-512.png')).blob();
+    // Relative to the page, as the web build is served from a folder (/tsmap/app/), not from the site root.
+    const res = await fetch(new URL('pwa-512.png', document.baseURI));
+    const blob = await res.blob();
+    // A missing file is an error page, never a picture for the title slide.
+    if (!res.ok || !blob.type.startsWith('image/')) return undefined;
     return await new Promise((done) => { const r = new FileReader(); r.onload = () => done(String(r.result)); r.onerror = () => done(undefined); r.readAsDataURL(blob); });
   } catch { return undefined; }
 }
@@ -156,11 +160,28 @@ export function openReportDialog(options: ReportDialogOptions): void {
           if (own.length) {
             appendMenuHeading(popup, 'Your configurations');
             for (const c of own) {
+              const line = el('div', undefined, 'display:flex;align-items:center;gap:2px');
               const r = makeMenuRow(close, { label: c.name, onClick: () => choose(c), hint: 'Use this configuration' });
+              r.style.flex = '1';
+              r.style.minWidth = '0';
               r.setAttribute('role', 'menuitemradio');
               r.setAttribute('aria-checked', String(c.id === config.id));
               if (c.id === config.id) r.style.fontWeight = '600';
-              popup.append(r);
+              const action = (glyph: string, label: string, tip: string, run: () => void): HTMLButtonElement => {
+                const b = el('button', glyph, 'flex-shrink:0;font-size:14px');
+                b.type = 'button';
+                b.className = 'btn-icon';
+                b.setAttribute('aria-label', `${label} ${c.name}`);
+                attachTooltip(b, tip);
+                b.addEventListener('click', (e) => { e.stopPropagation(); close(); run(); });
+                return b;
+              };
+              line.append(
+                r,
+                action('✎', 'Rename', 'Rename this configuration', () => { choose(c); startNaming('rename'); }),
+                action('×', 'Delete', 'Delete this configuration', () => { void deleteOwn(c); }),
+              );
+              popup.append(line);
             }
           }
         });
@@ -211,6 +232,14 @@ export function openReportDialog(options: ReportDialogOptions): void {
         if (e.key === 'Enter') { e.preventDefault(); finishNaming(); }
         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endNaming(); }
       });
+      /** Deletes one of the user's own configurations, after asking; if it was the one in use, the report falls back to the standard one. */
+      const deleteOwn = async (c: ReportConfig): Promise<void> => {
+        if (!await confirmDialog({ title: 'Delete configuration', message: `Delete ${c.name}? This cannot be undone.`, confirmLabel: 'Delete' })) return;
+        state = removeConfig(state, c);
+        saveReportConfigs(state);
+        config = currentConfig(state, scope);
+        refresh();
+      };
       deleteBtn.addEventListener('click', async () => {
         const shipped = shippedConfig(config);
         if (shipped) {
@@ -218,10 +247,8 @@ export function openReportDialog(options: ReportDialogOptions): void {
           if (!await confirmDialog({ title: 'Restore', message: `Put ${config.name} back as it ships? Your changes to it are lost.`, confirmLabel: 'Restore' })) return;
           commit(shipped);
         } else {
-          if (!await confirmDialog({ title: 'Delete configuration', message: `Delete ${config.name}? This cannot be undone.`, confirmLabel: 'Delete' })) return;
-          state = removeConfig(state, config);
-          saveReportConfigs(state);
-          config = currentConfig(state, scope);
+          await deleteOwn(config);
+          return;
         }
         refresh();
       });

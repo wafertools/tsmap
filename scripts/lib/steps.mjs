@@ -326,11 +326,11 @@ async function clickFindingByText(page, textFragment, containerSel = '#map-conta
       return true;
     };
     let row = rows.find(matches);
-    // Categories start closed: open the one that holds the row, and leave the others as they are.
+    // Sections start closed: open each in turn until one shows the row, and close the others again.
     if (!row) {
-      for (const head of root.querySelectorAll('[data-wmap-category] > button[aria-expanded="false"]')) {
+      for (const head of root.querySelectorAll('button[aria-expanded="false"]')) {
         head.click();
-        row = [...head.parentElement.querySelectorAll('[data-wmap-finding]')].find(matches);
+        row = [...root.querySelectorAll('[data-wmap-finding]')].find(matches);
         if (row) break;
         head.click();
       }

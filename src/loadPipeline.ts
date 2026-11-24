@@ -194,6 +194,8 @@ export async function runLoad(files: FileHandle[], isAppend: boolean, continuesC
   if ('error' in expanded) {
     const names = files.filter(f => f.name.toLowerCase().endsWith('.zip')).map(f => f.name).join(', ');
     log('error', `Could not open ${names || 'the archive'}: ${expanded.error}`);
+    // A zip that failed part way may have left files in the temporary folder.
+    if (needsCleanup) platform.expandArchives([]).catch(() => {});
     endLoad(`Error: could not open ${names || 'the archive'}`);
     return;
   }

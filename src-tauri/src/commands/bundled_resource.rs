@@ -16,8 +16,11 @@ pub fn bundled_resource(app: tauri::AppHandle, name: String) -> Result<String, S
 }
 
 fn find_resource(name: &str, dirs: impl IntoIterator<Item = PathBuf>) -> Result<String, String> {
-    // A bare file name only: the caller names a resource, never a path.
-    if name.is_empty() || name.contains(['/', '\\']) || name == ".." {
+    // A bare file name only: the caller names a resource, never a path. One normal path component rules out a drive
+    // prefix ("C:x", which Windows joins as a path of its own), a root, "." and "..".
+    let mut parts = Path::new(name).components();
+    let bare = matches!((parts.next(), parts.next()), (Some(std::path::Component::Normal(_)), None));
+    if !bare || name.contains(['/', '\\']) || name.contains(':') {
         return Err(format!("not a resource name: {name}"));
     }
     let dirs: Vec<PathBuf> = dirs.into_iter().collect();
@@ -56,7 +59,7 @@ mod tests {
 
     #[test]
     fn a_path_is_not_a_resource_name() {
-        for bad in ["", "..", "../etc/passwd", "a/b.zip", "a\\b.zip"] {
+        for bad in ["", "..", ".", "../etc/passwd", "a/b.zip", "a\\b.zip", "C:x", "C:"] {
             assert!(find_resource(bad, [std::env::temp_dir()]).is_err(), "{bad}");
         }
     }

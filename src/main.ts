@@ -1461,7 +1461,7 @@ function showEmptyState() {
   container.classList.remove('gallery');
   container.innerHTML = `
     <div class="welcome">
-      <img class="welcome-icon" src="/pwa-192.png" alt="">
+      <img class="welcome-icon" src="${new URL('pwa-192.png', document.baseURI).href}" alt="">
       <h1 class="welcome-title">Open wafer test data</h1>
       <p class="welcome-sub">STDF, ATDF, CSV, JSON and Parquet, or a zip of them. Or drop files${isTauri ? ' or a folder' : ''} anywhere in this window.</p>
       <div class="welcome-actions"></div>

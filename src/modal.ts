@@ -468,10 +468,12 @@ export function showChoiceDialog<T extends string>(opts: {
   onApply: (value: T) => void;
 }): void {
   const { title, intro, groupLabel, choices, current, fallback, onApply } = opts;
-  let selectedNow = (): T => current;
+  // The choice the dialog opens on: `current`, or the fallback when `current` is not one of the choices.
+  const opensOn: T = choices.some(c => c.value === current) ? current : fallback;
+  let selectedNow = (): T => opensOn;
   const modalHandle = openModal({
     title,
-    isDirty: () => selectedNow() !== current,
+    isDirty: () => selectedNow() !== opensOn,
     sizing: 'content',
     contentSize: { width: 'min(90vw, 480px)', height: 'auto' },
     mount(body) {

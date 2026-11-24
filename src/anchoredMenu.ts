@@ -113,7 +113,11 @@ export function openAnchoredMenu(
   const closeDismiss = () => close('dismiss');
 
   function close(reason: 'escape' | 'dismiss' = 'dismiss') {
+    // A menu holds the keyboard focus while it is open: when a row is activated the popup goes, and focus goes back to
+    // the button that opened it, so the dialog a row opens returns there on closing.
+    const heldFocus = !!options.menu && popup.contains(document.activeElement);
     popup.remove();
+    if (heldFocus) anchor.focus();
     document.removeEventListener('pointerdown', onOutside, true);
     document.removeEventListener('keydown', onKey, true);
     document.removeEventListener('click', swallowNextClick, true);

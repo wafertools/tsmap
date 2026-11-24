@@ -118,16 +118,23 @@ async function sampleInsights(page) {
 }
 
 /**
- * Open every category of the Summary panel. Categories start closed, so the rows inside
- * them (items, their findings and tests) are only on the page once opened. Throws when the panel has no category.
+ * Open every collapsed section of the Summary panel (its evidence, tests, more and reference toggles start closed), so the
+ * rows inside them are on the page. Throws when the panel has nothing to open or to show.
  */
 async function openCategories(page) {
   const n = await page.evaluate(() => {
-    const heads = [...document.querySelectorAll('[data-wmap-category] > button[aria-expanded="false"]')];
-    for (const h of heads) h.click();
-    return document.querySelectorAll('[data-wmap-category]').length;
+    const root = document.querySelector('[data-wmap-results]') ?? document;
+    const toggles = () => [...root.querySelectorAll('button[aria-expanded="false"]')];
+    const total = toggles().length;
+    // A toggle can hold others: open again until none is left, at most a few levels.
+    for (let pass = 0; pass < 4; pass++) {
+      const closed = toggles();
+      if (!closed.length) break;
+      for (const t of closed) t.click();
+    }
+    return total;
   });
-  if (!n) throw new Error('no Summary panel category');
+  if (!n) throw new Error('no Summary panel section to open');
   await page.waitForTimeout(600);
 }
 

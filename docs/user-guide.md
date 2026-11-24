@@ -895,7 +895,7 @@ Some sections have settings of their own:
 - **Test value maps**: each test's stacked map, or every wafer's.
 
 **Your own configurations.** Changes are saved as you make them. **Save as…** keeps the current choice under a
-new name, listed under **Your configurations**; **Rename…** and **Delete** act on your own, and **Restore**
+new name, listed under **Your configurations**; **Rename…** and **Delete** act on your own (each row in the list also has ✎ and × buttons for the same), and **Restore**
 puts a ready-made one back as it ships. Configurations travel in the settings file
 ([Taking settings to another machine](#taking-settings-to-another-machine)).
 

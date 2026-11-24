@@ -21,6 +21,8 @@ const LEFT = IN(64);
 const TOP = IN(48);
 const WIDTH = SLIDE_W - 2 * LEFT;
 const FOOT = SLIDE_H - IN(40);
+/** The least a picture is drawn at when what comes before it leaves no room: small, but never zero or reversed. */
+const MIN_PICTURE = IN(120);
 /**
  * Arial: on every system that opens the file (Windows, macOS, Google Slides; Linux has the same-width Liberation Sans), so
  * the widths below hold wherever it is opened. A font one system lacks is replaced by a wider one, and tables wrap.
@@ -184,7 +186,7 @@ function item(ctx: Ctx, it: SlideItem, x: number, y: number, w: number): number 
       // One wafer of several, large: its label under it, as in the HTML deck.
       // A map below something else on its slide (a group's sentence) is a little smaller, as in the HTML deck.
       // As large as the rest of the slide allows, 560 px at most, as in the HTML deck.
-      const size = Math.min(IN(560), FOOT - y - (it.caption ? IN(28) : 0));
+      const size = Math.min(IN(560), Math.max(MIN_PICTURE, FOOT - y - (it.caption ? IN(28) : 0)));
       s.addImage({ data: imageData(it.src), x, y, w: size, h: size, altText: it.alt });
       if (it.caption) {
         s.addText(it.caption, { x, y: y + size + IN(4), w: size, h: IN(24), fontFace: FONT, fontSize: PT(17), color: hex(C.ink), align: 'center', margin: 0 });
@@ -214,7 +216,7 @@ function item(ctx: Ctx, it: SlideItem, x: number, y: number, w: number): number 
       // Each chart as large as its share of the width and the rest of the slide allow, at its own shape, as in the HTML deck.
       const gap = IN(32);
       const colW = it.charts.length === 1 ? w : (w - gap) / 2;
-      const maxH = FOOT - y;
+      const maxH = Math.max(MIN_PICTURE, FOOT - y);
       let tallest = 0;
       it.charts.forEach((c, i) => {
         const aspect = c.width && c.height ? c.width / c.height : 1.5;
@@ -231,7 +233,7 @@ function item(ctx: Ctx, it: SlideItem, x: number, y: number, w: number): number 
       const gap = IN(32);
       const chartW = it.chart && it.maps.length ? (w - gap) * 0.6 : w;
       const half = it.chart && it.maps.length ? (w - gap) * 0.4 : w;
-      const maxH = FOOT - y;
+      const maxH = Math.max(MIN_PICTURE, FOOT - y);
       let tallest = 0;
       if (it.chart) {
         const aspect = it.chart.width && it.chart.height ? it.chart.width / it.chart.height : 1.5;

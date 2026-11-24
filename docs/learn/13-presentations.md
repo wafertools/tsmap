@@ -142,7 +142,7 @@ To make a PDF, click **Present**. In the browser, use **Print** and choose **Sav
 
 Your changes are saved as you make them. To keep a choice under a name, click **Save as…** and type the name. It then appears in the list under **Your configurations**.
 
-**Rename…** changes the name of one of your own. A ready-made presentation keeps its name, and **Restore** puts it back as it was supplied.
+**Rename…** changes the name of one of your own. Each row under **Your configurations** also has ✎ to rename it and × to delete it, so you need not choose it first. A ready-made presentation keeps its name, and **Restore** puts it back as it was supplied.
 
 ![The name field after clicking Save as…](images/13/report-save-as.png)
 
