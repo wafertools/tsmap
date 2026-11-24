@@ -301,8 +301,10 @@ def generate(output_path: Path) -> None:
                     for tnum, tname, units, lsl, usl, _drive, _dir, _sig, _noise in TESTS:
                         val, passed = values[tnum]
                         buf += ptr_rec(tnum, site, val, passed, tname, lsl, usl, units, first=is_first)
-                    for (snum, sname, sunits), sval in zip(SWEEP_TESTS, sweep_values(values).values()):
-                        buf += ptr_rec(snum, site, sval, True, sname, None, None, sunits, first=is_first)
+                    # By test number: the dict holds the two sweeps interleaved, not in SWEEP_TESTS' order.
+                    sweep = sweep_values(values)
+                    for snum, sname, sunits in SWEEP_TESTS:
+                        buf += ptr_rec(snum, site, sweep[snum], True, sname, None, None, sunits, first=is_first)
 
                     ft_passed = random.random() >= CORNER_FT_FAIL_P[corner]
                     if not ft_passed:
