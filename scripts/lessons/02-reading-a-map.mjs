@@ -26,6 +26,9 @@ const LIMITS = '[role="dialog"]:has(p:has-text("Rename tests and set the limits"
 const SINGLE = '[data-wmap-toolbar="single"]';
 const one = (label) => `${SINGLE} button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
 const SWITCH = '[data-wmap-view-switch]';
+// Expand and Help are a group of their own at the right edge of the row, after Map | Insights.
+const WINDOW = '[data-wmap-toolbar="window"]';
+const win = (label) => `${WINDOW} button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
 
 /** A shot of an open toolbar menu: the menu and its button, with room round them. */
 const menuShot = (name, label) => ({
@@ -60,17 +63,17 @@ export const scenario = {
       id: '00a-one-wafer',
       title: 'A file holding one wafer opens as one map, with the Summary panel open',
       steps: [['loadFile', `${SAMPLEDATA}/EDGE-LOT-01_W01.stdf`], ['wait', 3000], PARK],
-      checks: [isVisible(one('Expand (E)'), 'the one-wafer toolbar is showing'), hasText(SWITCH, 'Map')],
+      checks: [isVisible(win('Expand (E)'), 'the one-wafer toolbar is showing'), hasText(SWITCH, 'Map')],
       shots: [
         { name: 'one-wafer' },
         {
           name: 'one-wafer-toolbar',
-          clip: { rect: { x: 540, y: 34, width: 740, height: 90 } },
+          clip: { rect: { x: 400, y: 34, width: 880, height: 90 } },
           callouts: [
             [one('Download PNG'), { badge: 1, pad: 2, through: one('Charts and tables for this wafer (or right-click)') }],
             [one('Plot mode'), { badge: 2, pad: 2, through: one('Orientation') }],
-            [one('Expand (E)'), { badge: 3, pad: 2 }],
-            [SWITCH, { badge: 4, pad: 2 }],
+            [SWITCH, { badge: 3, pad: 2 }],
+            [win('Expand (E)'), { badge: 4, pad: 2 }],
           ],
         },
       ],

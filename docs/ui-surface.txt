@@ -114,6 +114,7 @@ Controls:
   · Pan (drag to move)   (×25)
   · Select (drag to select dies)   (×25)
   · Charts and tables for this wafer (or right-click)  [opens menu]   (×25)
+  · Expand (E)   (×25)
   · W02 · FF▾  [aria="Wafer info for W02 · FF. Click to expand."]
   · W03 · TT▾  [aria="Wafer info for W03 · TT. Click to expand."]
   · W04 · SS▾  [aria="Wafer info for W04 · SS. Click to expand."]
@@ -665,6 +666,7 @@ Controls:
   · Pan (drag to move)   (×25)
   · Select (drag to select dies)   (×25)
   · Charts and tables for this wafer (or right-click)  [opens menu]   (×25)
+  · Expand (E)   (×25)
   · W02 · FF▾  [aria="Wafer info for W02 · FF. Click to expand."]
   · W03 · TT▾  [aria="Wafer info for W03 · TT. Click to expand."]
   · W04 · SS▾  [aria="Wafer info for W04 · SS. Click to expand."]
@@ -2352,6 +2354,7 @@ Controls:
   · Pan (drag to move)   (×24)
   · Select (drag to select dies)   (×24)
   · Charts and tables for this wafer (or right-click)  [opens menu]   (×24)
+  · Expand (E)   (×24)
   · W03 · TT▾  [aria="Wafer info for W03 · TT. Click to expand."]
   · W04 · SS▾  [aria="Wafer info for W04 · SS. Click to expand."]
   · W05 · TT▾  [aria="Wafer info for W05 · TT. Click to expand."]
@@ -2787,6 +2790,7 @@ Controls:
   · Pan (drag to move)   (×8)
   · Select (drag to select dies)   (×8)
   · Charts and tables for this wafer (or right-click)  [opens menu]   (×8)
+  · Expand (E)   (×8)
   · W02▾  [aria="Wafer info for W02. Click to expand."]
   · W03▾  [aria="Wafer info for W03. Click to expand."]
   · W04▾  [aria="Wafer info for W04. Click to expand."]
@@ -2889,6 +2893,7 @@ Controls:
   · Pan (drag to move)   (×8)
   · Select (drag to select dies)   (×8)
   · Charts and tables for this wafer (or right-click)  [opens menu]   (×8)
+  · Expand (E)   (×8)
   · W02▾  [aria="Wafer info for W02. Click to expand."]
   · W03▾  [aria="Wafer info for W03. Click to expand."]
   · W04▾  [aria="Wafer info for W04. Click to expand."]
@@ -3013,6 +3018,7 @@ Controls:
   · Pan (drag to move)   (×8)
   · Select (drag to select dies)   (×8)
   · Charts and tables for this wafer (or right-click)  [opens menu]   (×8)
+  · Expand (E)   (×8)
   · W02▾  [aria="Wafer info for W02. Click to expand."]
   · W03▾  [aria="Wafer info for W03. Click to expand."]
   · W04▾  [aria="Wafer info for W04. Click to expand."]
@@ -3219,6 +3225,7 @@ Controls:
   · Pan (drag to move)   (×3)
   · Select (drag to select dies)   (×3)
   · Charts and tables for this wafer (or right-click)  [opens menu]   (×3)
+  · Expand (E)   (×3)
   · W02▾  [aria="Wafer info for W02. Click to expand."]
   · W03▾  [aria="Wafer info for W03. Click to expand."]
   · ▸  [aria="Close the Summary panel"]
@@ -3279,6 +3286,7 @@ Controls:
   · Pan (drag to move)   (×3)
   · Select (drag to select dies)   (×3)
   · Charts and tables for this wafer (or right-click)  [opens menu]   (×3)
+  · Expand (E)   (×3)
   · W02▾  [aria="Wafer info for W02. Click to expand."]
   · W03▾  [aria="Wafer info for W03. Click to expand."]
   · ▸  [aria="Close the Summary panel"]
@@ -3341,6 +3349,7 @@ Controls:
   · Pan (drag to move)   (×3)
   · Select (drag to select dies)   (×3)
   · Charts and tables for this wafer (or right-click)  [opens menu]   (×3)
+  · Expand (E)   (×3)
   · W02▾  [aria="Wafer info for W02. Click to expand."]
   · W03▾  [aria="Wafer info for W03. Click to expand."]
   · ▸  [aria="Close the Summary panel"]
@@ -3432,6 +3441,7 @@ Controls:
   · Pan (drag to move)   (×2)
   · Select (drag to select dies)   (×2)
   · Charts and tables for this wafer (or right-click)  [opens menu]   (×2)
+  · Expand (E)   (×3)
   · W02▾  [aria="Wafer info for W02. Click to expand."]
   · +35 dies without position data▾  [aria="35 dies without position data. Click to view."]
   · W03▾  [aria="Wafer info for W03. Click to expand."]

@@ -49,14 +49,14 @@ A file with one wafer opens as one full-size map, with the Summary panel open be
 
 # One toolbar
 
-The toolbar has four groups, and each does one job.
+The top row has four parts, and each does one job.
 
 - <span class="badge" role="img" aria-label="callout 1">1</span> Save, zoom, pan, select and chart this map
 - <span class="badge" role="img" aria-label="callout 2">2</span> What it shows and how it looks
-- <span class="badge" role="img" aria-label="callout 3">3</span> **Expand (E)**: **F** maximises, **Esc** closes
-- <span class="badge" role="img" aria-label="callout 4">4</span> **Map | Insights**
+- <span class="badge" role="img" aria-label="callout 3">3</span> **Map | Insights**, with **Colours** and **Filter…** beside it
+- <span class="badge" role="img" aria-label="callout 4">4</span> **Expand (E)**, at the right edge: **F** maximises, **Esc** closes
 
-![The one-wafer toolbar, its four groups numbered](images/02/one-wafer-toolbar.png)
+![The one-wafer top row, its four parts numbered](images/02/one-wafer-toolbar.png)
 
 ---
 
