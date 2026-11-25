@@ -15,6 +15,8 @@ import { SAMPLEDATA } from '../lib/paths.mjs';
 const GT = '[data-wmap-toolbar="gallery"]';
 const CARD = '.wmap-gallery-card';
 const btn = (label) => `${GT} button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
+// Colours ▾ sits in the chrome row beside Maps | Insights, outside the gallery toolbar.
+const colours = 'button[aria-label="Data colours"] >> nth=0';
 const menu = (label) => `[role="menu"][aria-label="${label}"]`;
 const row = (text) => `[role^="menuitem"]:has-text("${text}")`;
 const cardBtn = (label) => `${CARD} >> nth=0 >> button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
@@ -102,14 +104,14 @@ export const scenario = {
       shots: [{ name: 'soft-bin', callouts: [['[data-wmap-gallery-legend]', {}]] }],
     },
     {
-      id: '04-colour-scheme',
-      title: 'Colour scheme: the default bin colours or a colour-blind safe set',
+      id: '04-data-colours',
+      title: 'Data colours: five sets, one of them colour-blind safe',
       steps: [
         ['click', btn('Plot mode')], ['wait', 300], ['click', `${menu('Plot mode')} ${row('Hard Bin')}`], ['wait', 600],
-        ['click', btn('Colour scheme')], ['wait', 300],
+        ['click', colours], ['wait', 300],
       ],
-      checks: [isVisible(menu('Colour scheme'), 'the Colour scheme menu is open')],
-      shots: [menuShot('colour-scheme-menu', 'Colour scheme')],
+      checks: [isVisible(menu('Data colours'), 'the Data colours menu is open')],
+      shots: [{ name: 'data-colours-menu', clip: { target: menu('Data colours'), pad: 70 }, callouts: [[colours, { pad: 2 }]] }],
     },
     {
       id: '05-test-value',

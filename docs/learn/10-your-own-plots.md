@@ -120,7 +120,7 @@ Pick the type that matches your question. There are ten, and each takes differen
 
 # X, Y and Colour
 
-These three choose the data. Each opens a list of fields: any test, a die's position, ring, bin or site, a wafer's yield, or a wafer field such as split. Colour separates the data into groups, each with its own button above the chart.
+These three choose the data. The Setup page keeps them in order: **Data** (X and Y), then **Split and colour**. Each opens a list of fields: any test, a die's position, ring, bin or site, a wafer's yield, or a wafer field such as split. Colour separates the data into groups, each with its own button above the chart.
 
 ![The Colour list on a scatter plot](images/10/colour-menu.png)
 
@@ -148,17 +148,28 @@ There are two ways to split the data, and they work at different levels.
 
 ---
 
-<!-- covers: + Add a condition; Panels; None; Least squares; Orthogonal; y = x line; Automatic; Die; Wafer -->
+<!-- covers: + Add a condition; Panels; None; Least squares; Orthogonal; y = x line -->
 
 <!-- covers: wmap guide › Fit lines, R² and y = x -->
 
 # More settings
-The editor has more settings than you will need at first. These are the ones people reach for.
+The editor has more settings than you will need at first. The everyday ones are in groups: **Data**, **Split and colour**, **Filter** and **Layout**. These are the ones people reach for.
 
 - **Filter**: keep only the dies that meet conditions
-- **Panels**: one small chart per value of a field; a **Columns** control above them, or the keys **1** to **5** while the pointer is over the chart, sets how many sit side by side
+- **Panels** (**Split into charts by**): one small chart per value of a field; a **Columns** control above them, or the keys **1** to **5** while the pointer is over the chart, sets how many sit side by side
 - **Fit line**: least squares, or orthogonal for two measures of one thing
+
+---
+
+<!-- covers: ▸ Advanced -->
+
+# Advanced settings
+
+**▸ Advanced** holds the less common settings. It stays closed until you open it, and its button names anything set inside, so a closed section hides nothing.
+
 - **One mark per**: a point per die or per wafer
+- **Combine values by**: how a wafer's dies become one value
+- **What-if limits**: proposed limits drawn on a histogram
 
 ---
 
@@ -196,12 +207,28 @@ You can filter in two places, and they combine.
 
 ---
 
+<!-- covers: wmap guide › Zooming and scrolling a chart; chart › Zooming and scrolling a chart; tsmap guide › Zooming a chart -->
+
+# Zoom a chart
+
+A scatter, line, control, histogram or probability chart can zoom in to look closer. Hold **Ctrl** (**Cmd** on a Mac) and turn the wheel, or pinch on a trackpad, to zoom at the pointer. Hold **Shift** and drag to zoom to a box.
+
+---
+
+# Move and reset
+
+Once zoomed, swipe or turn the wheel sideways to move along the chart. **Reset zoom**, at the top right of the chart, a double click or **Esc** goes back to the whole chart. With the keys, give the chart focus, then **+** and **−** zoom, the arrow keys move and **0** resets.
+
+A bar or box chart with many categories shows a window of them, with a scroll bar below and a note such as "21–40 of 120".
+
+---
+
 <!-- _class: split -->
 <!-- covers: Customise; Linear; Reverse direction; Test + spec; Spec -->
 
 # Customise
 
-Customise changes how the chart looks without changing what it says. On the **Customise** page you can set titles, each axis's minimum and maximum, its **Linear** or **Log** scale, **Reverse direction**, reference lines, and which limits are drawn (**Test + spec**, **Test**, **Spec** or **None**).
+Customise changes how the chart looks, not what it says. Set titles, each axis's minimum and maximum, its **Linear** or **Log** scale and **Reverse direction**, and which limits are drawn (**Test + spec**, **Test**, **Spec** or **None**).
 
 ![The Customise page of the chart editor](images/10/customise.png)
 
@@ -229,14 +256,13 @@ You do not have to remember the keys.
 ---
 
 <!-- _class: split -->
+<!-- covers: Add line; Add band; Add median; Add mean -->
 
 # Reference lines
 
-Reference lines mark your own target, guard band or customer limit on a value axis, to see how the data sits against a number that matters to you. In **Customise**, write a value or a `lo..hi` band, each with an optional name:
+Reference lines mark a target or guard band on a value axis. In **Customise**, under an axis, press **Add line**, **Add band**, **Add median** or **Add mean**. Give a line or band a value and an optional name, such as `320 Target`.
 
-`320 Target, 300..340 Window, median`
-
-![Customise with three reference lines written in the X axis field: a target, a shaded band and the median](images/10/reference-lines.png)
+![Customise with three reference lines under the horizontal axis: a target, a shaded band and the median](images/10/reference-lines.png)
 
 ---
 

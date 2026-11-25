@@ -174,10 +174,10 @@ Is the loss at the edge on every wafer, or on a few? In the Where section, this 
 
 # Reading the ring grid
 
-Low yield is drawn in vermillion and high yield in pale green, from 50% to 100%. Look for the shape of the vermillion cells.
+Low yield is drawn in dark red and orange and high yield in pale blue, from 0% to 100%. Look for the shape of the dark red and orange cells.
 
-- A vermillion row across every column is a process pattern: that ring loses yield on every wafer
-- A vermillion cell in one column is one wafer
+- A dark red or orange row across every column is a process pattern: that ring loses yield on every wafer
+- A dark red or orange cell in one column is one wafer
 - Click a cell for the dies in that ring on that wafer
 
 ---
@@ -393,7 +393,7 @@ The bin pareto offers **Bin mix** when grouped: one bar per split, divided into 
 
 # Pass rate as a grid
 
-When grouped, **Pass rate by test** offers **Grid**: the worst 25 tests down the side and the splits across, each cell coloured by pass rate. A test that fails in one split stands out as one vermillion cell. With more than 25 tests the bar view also shows the worst 25; **All tests** shows the rest.
+When grouped, **Pass rate by test** offers **Grid**: the worst 25 tests down the side and the splits across, each cell coloured by pass rate. A test that fails in one split stands out as one dark red or orange cell. With more than 25 tests the bar view also shows the worst 25; **All tests** shows the rest.
 
 ![Pass rate by test as a grid of test by split](images/05/pass-rate-grid.png)
 

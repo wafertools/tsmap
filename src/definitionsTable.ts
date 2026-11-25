@@ -352,8 +352,8 @@ export function mountDefinitionsTable(model: TableModel, opts: DefinitionsTableO
             clear.textContent = '×';
             clear.dataset.focusKey = `${key}\u0000clear`;
             clear.setAttribute('aria-label', `Clear the ${c.header.toLowerCase()} of ${id}`);
-            clear.style.cssText = 'margin-left:4px;padding:0 6px;height:20px;line-height:1;cursor:pointer;color:var(--text-secondary);'
-              + 'border:1px solid var(--border-mid);border-radius:var(--radius-control);background:none';
+            clear.className = 'btn-secondary';
+            clear.style.cssText = 'margin-left:4px;padding:0 6px;height:20px;line-height:1';
             attachTooltip(clear, 'Clear this colour: the bin is drawn in its data colour again');
             clear.addEventListener('click', () => { input.removeAttribute('aria-invalid'); model.set(id, c.id, undefined); });
             td.append(clear);

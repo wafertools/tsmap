@@ -237,6 +237,29 @@ export const scenario = {
       shots: [{ name: 'data-dies', clip: { rect: { x: 0, y: 50, width: 1280, height: 470 } } }],
     },
     {
+      id: '27b-data-filter',
+      title: 'Dies: the filter on the Site column, two sites ticked',
+      steps: [
+        ['click', 'button[aria-label="Filter Site"]'], ['wait', 400],
+        ['click', '[role="dialog"][aria-label="Filter Site"] button:text-is("Select none")'], ['wait', 200],
+        ['click', '[role="dialog"][aria-label="Filter Site"] label >> nth=0'],
+        ['click', '[role="dialog"][aria-label="Filter Site"] label >> nth=1'], ['wait', 300],
+      ],
+      checks: [isVisible('[role="dialog"][aria-label="Filter Site"]', 'the Site filter is open')],
+      shots: [{ name: 'data-filter', clip: { target: '[role="dialog"][aria-label="Filter Site"]', pad: 90 }, callouts: [['button[aria-label="Filter Site"]', { pad: 2 }]] }],
+    },
+    {
+      id: '27c-data-plot-columns',
+      title: 'Dies: Plot columns, with Hard bin and Site ticked',
+      steps: [
+        ['click', '[role="dialog"][aria-label="Filter Site"] button:text-is("Apply")'], ['wait', 600],
+        ['click', 'button:text-is("Plot columns")'], ['wait', 400],
+        ['click', 'input[data-wmap-plot-column="Hard bin"]'], ['click', 'input[data-wmap-plot-column="Site"]'], ['wait', 400], PARK,
+      ],
+      checks: [isVisible('button:has-text("Plot (2)")', 'the Plot button counts two columns')],
+      shots: [{ name: 'data-plot-columns', clip: { rect: { x: 0, y: 50, width: 1280, height: 470 } }, callouts: [['button:has-text("Plot (2)")', { pad: 2 }]] }],
+    },
+    {
       id: '28-limits-choice',
       title: 'With a definitions file that adds spec limits, a Limits choice appears on the box plot',
       steps: [

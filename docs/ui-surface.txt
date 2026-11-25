@@ -84,7 +84,6 @@ Controls:
       hint: Help
   · 19 more fields
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -96,6 +95,7 @@ Controls:
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · 1 · Pass3,65866.2%
@@ -277,10 +277,6 @@ Menu — Plot mode:
     · Stacked hard bins  [unchecked]
     · Stacked soft bins  [unchecked]
 
-Menu — Colour scheme:
-    · ✓Default  [checked]
-    · ✓Colour-blind safe  [unchecked]
-
 Menu — Overlays:
     · ✓Compact layout  [unchecked, disabled]
         hint: Needs a repeating multi-project layout
@@ -323,6 +319,13 @@ Menu — Columns:
     · 3 columns  [unchecked]
     · 4 columns  [unchecked]
     · 5 columns  [unchecked]
+
+Menu — Data colours:
+    · ✓Classic  [checked]
+    · ✓Okabe-Ito  [unchecked]
+    · ✓Calm  [unchecked]
+    · ✓Vivid  [unchecked]
+    · ✓Night  [unchecked]
 
 Menu — Charts and tables for this wafer (or right-click):
     · Value histogram
@@ -506,6 +509,7 @@ Dialog — Bin definitions…
         hint: Close (Esc)
     · Mark pass  [disabled]
     · Mark fail  [disabled]
+    · Clear colours  [disabled]
     · Tick every row that matches the filter  [checkbox, unchecked]
     · Tick h1  [checkbox, unchecked]
     · Pass  [aria="Pass of h1: Pass"]
@@ -631,7 +635,6 @@ Controls:
       hint: Help
   · 19 more fields
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -643,6 +646,7 @@ Controls:
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · 1 · Pass3,65866.2%
@@ -890,11 +894,12 @@ Controls:
       hint: Preferences
   · Help  [opens menu]
       hint: Help
-  · 16 more fields
+  · 17 more fields
   · Maps
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Overview
@@ -1007,6 +1012,13 @@ Menu — Help:
     · About tsmap…
         hint: Version, licence, and the projects this is built on
 
+Menu — Data colours:
+    · ✓Classic  [checked]
+    · ✓Okabe-Ito  [unchecked]
+    · ✓Calm  [unchecked]
+    · ✓Vivid  [unchecked]
+    · ✓Night  [unchecked]
+
 Menu — Group by:
     · None
     · Split (5)
@@ -1051,11 +1063,12 @@ Controls:
       hint: Preferences
   · Help  [opens menu]
       hint: Help
-  · 16 more fields
+  · 17 more fields
   · Maps
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Overview
@@ -1129,11 +1142,12 @@ Controls:
       hint: Preferences
   · Help  [opens menu]
       hint: Help
-  · 16 more fields
+  · 17 more fields
   · Maps
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Overview
@@ -1277,11 +1291,12 @@ Controls:
       hint: Preferences
   · Help  [opens menu]
       hint: Help
-  · 16 more fields
+  · 17 more fields
   · Maps
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Overview
@@ -1340,11 +1355,12 @@ Controls:
       hint: Preferences
   · Help  [opens menu]
       hint: Help
-  · 16 more fields
+  · 17 more fields
   · Maps
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Overview
@@ -1386,6 +1402,302 @@ Menu — By:
     · Burn-in time
     · Program rev
 
+## Insights (sample lot) › Data › Wafers
+
+Controls:
+  · Open files ▾  [opens menu]
+      hint: Choose files, scan a folder, or reopen a recent file — or drop files anywhere
+  · Add files ▾  [opens menu]
+      hint: Append more files to the current view: choose files or scan a folder
+  · Setup ▾  [opens menu]
+      hint: Test and bin definitions, wafer splits, geometry, and analysis options
+  · Report…
+      hint: Make a report of what is shown, as slides to present, print to PDF or save
+  · Clear files
+      hint: Unload all files and return to the start screen
+  · Preferences  [opens menu]
+      hint: Preferences
+  · Help  [opens menu]
+      hint: Help
+  · 17 more fields
+  · Maps
+      hint: The wafer maps
+  · Insights
+      hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
+  · Filter…
+      hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
+  · Overview
+      hint: Yield, bins and what stands out
+  · Distributions
+      hint: How each test’s values spread
+  · Correlation
+      hint: How tests move together
+  · Data
+      hint: The same scope as tables, with CSV exports
+  · My charts
+      hint: Charts you have built and saved
+  · None▾  [aria="Group by", opens menu]
+  · Auto▾  [aria="Columns", opens menu]
+  · Statistics  [unchecked]
+      hint: One row per test: count, spread, limits and limit yield
+  · Wafers  [checked]
+      hint: One row per wafer: its attributes, die counts, yield and test means
+  · Dies  [unchecked]
+      hint: One row per die, with its position, bins and every test
+  · Plot columns
+  · Copy
+  · Export CSV
+  · Filter Wafer  [opens dialog]
+  · Filter Dies  [opens dialog]
+  · Filter Yield %  [opens dialog]
+  · Filter vth_n_mV (mV) mean  [opens dialog]
+  · Filter vth_p_mV (mV) mean  [opens dialog]
+  · Filter idsat_n_uA (uA) mean  [opens dialog]
+  · Filter idsat_p_uA (uA) mean  [opens dialog]
+  · Filter ioff_nA (nA) mean  [opens dialog]
+  · Filter fmax_MHz (MHz) mean  [opens dialog]
+  · Filter Fmax @ 0.65V (MHz) mean  [opens dialog]
+  · Filter Fmax @ 0.70V (MHz) mean  [opens dialog]
+  · Filter Fmax @ 0.75V (MHz) mean  [opens dialog]
+  · Filter Fmax @ 0.80V (MHz) mean  [opens dialog]
+  · Filter Fmax @ 0.85V (MHz) mean  [opens dialog]
+  · Filter Fmax @ 0.90V (MHz) mean  [opens dialog]
+  · Filter Fmax @ 0.95V (MHz) mean  [opens dialog]
+  · Filter Iddq @ 0.65V (uA) mean  [opens dialog]
+  · Filter Iddq @ 0.70V (uA) mean  [opens dialog]
+  · Filter Iddq @ 0.75V (uA) mean  [opens dialog]
+  · Filter Iddq @ 0.80V (uA) mean  [opens dialog]
+  · Filter Iddq @ 0.85V (uA) mean  [opens dialog]
+  · Filter Iddq @ 0.90V (uA) mean  [opens dialog]
+  · Filter Iddq @ 0.95V (uA) mean  [opens dialog]
+  · Filter Bin 1 (pass)  [opens dialog]
+  · Filter Bin 2  [opens dialog]
+  · Filter Bin 3  [opens dialog]
+  · Filter Wafer Id  [opens dialog]
+  · Filter Burn-in time  [opens dialog]
+  · Filter Node  [opens dialog]
+  · Filter Tester  [opens dialog]
+  · Filter Program rev  [opens dialog]
+  · Filter Operator  [opens dialog]
+  · Filter Temperature  [opens dialog]
+  · Filter Probe card  [opens dialog]
+  · Filter Split  [opens dialog]
+  · Log
+      hint: Show the log panel
+
+## Insights (sample lot) › Data › Dies
+
+Controls:
+  · Open files ▾  [opens menu]
+      hint: Choose files, scan a folder, or reopen a recent file — or drop files anywhere
+  · Add files ▾  [opens menu]
+      hint: Append more files to the current view: choose files or scan a folder
+  · Setup ▾  [opens menu]
+      hint: Test and bin definitions, wafer splits, geometry, and analysis options
+  · Report…
+      hint: Make a report of what is shown, as slides to present, print to PDF or save
+  · Clear files
+      hint: Unload all files and return to the start screen
+  · Preferences  [opens menu]
+      hint: Preferences
+  · Help  [opens menu]
+      hint: Help
+  · 17 more fields
+  · Maps
+      hint: The wafer maps
+  · Insights
+      hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
+  · Filter…
+      hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
+  · Overview
+      hint: Yield, bins and what stands out
+  · Distributions
+      hint: How each test’s values spread
+  · Correlation
+      hint: How tests move together
+  · Data
+      hint: The same scope as tables, with CSV exports
+  · My charts
+      hint: Charts you have built and saved
+  · None▾  [aria="Group by", opens menu]
+  · Auto▾  [aria="Columns", opens menu]
+  · Statistics  [unchecked]
+      hint: One row per test: count, spread, limits and limit yield
+  · Wafers  [unchecked]
+      hint: One row per wafer: its attributes, die counts, yield and test means
+  · Dies  [checked]
+      hint: One row per die, with its position, bins and every test
+  · Wide  [checked]
+      hint: A column for each test
+  · Long  [unchecked]
+      hint: A row for each die and test, the shape statistics tools prefer
+  · Plot columns
+  · Copy  [disabled]
+  · Export CSV
+  · Filter Wafer  [opens dialog]
+  · Filter X  [opens dialog]
+  · Filter Y  [opens dialog]
+  · Filter Ring  [opens dialog]
+  · Filter Quadrant  [opens dialog]
+  · Filter Site  [opens dialog]
+  · Filter Hard bin  [opens dialog]
+  · Filter Soft bin  [opens dialog]
+  · Filter PAT  [opens dialog]
+  · Filter PAT tests  [opens dialog]
+  · Filter vth_n_mV (mV)  [opens dialog]
+  · Filter vth_p_mV (mV)  [opens dialog]
+  · Filter idsat_n_uA (uA)  [opens dialog]
+  · Filter idsat_p_uA (uA)  [opens dialog]
+  · Filter ioff_nA (nA)  [opens dialog]
+  · Filter fmax_MHz (MHz)  [opens dialog]
+  · Filter scan_chain  [opens dialog]
+  · Filter bist_mem  [opens dialog]
+  · Filter io_loopback  [opens dialog]
+  · Filter pll_lock  [opens dialog]
+  · Filter ddr_phy  [opens dialog]
+  · Filter serdes_prbs  [opens dialog]
+  · Filter jtag_idcode  [opens dialog]
+  · Filter power_seq  [opens dialog]
+  · Filter Fmax @ 0.65V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.70V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.75V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.80V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.85V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.90V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.95V (MHz)  [opens dialog]
+  · Filter Iddq @ 0.65V (uA)  [opens dialog]
+  · Filter Iddq @ 0.70V (uA)  [opens dialog]
+  · Filter Iddq @ 0.75V (uA)  [opens dialog]
+  · Filter Iddq @ 0.80V (uA)  [opens dialog]
+  · Filter Iddq @ 0.85V (uA)  [opens dialog]
+  · Filter Iddq @ 0.90V (uA)  [opens dialog]
+  · Filter Iddq @ 0.95V (uA)  [opens dialog]
+  · Log
+      hint: Show the log panel
+
+## Insights (sample lot) › Data › Dies › Plot columns
+
+Controls:
+  · Open files ▾  [opens menu]
+      hint: Choose files, scan a folder, or reopen a recent file — or drop files anywhere
+  · Add files ▾  [opens menu]
+      hint: Append more files to the current view: choose files or scan a folder
+  · Setup ▾  [opens menu]
+      hint: Test and bin definitions, wafer splits, geometry, and analysis options
+  · Report…
+      hint: Make a report of what is shown, as slides to present, print to PDF or save
+  · Clear files
+      hint: Unload all files and return to the start screen
+  · Preferences  [opens menu]
+      hint: Preferences
+  · Help  [opens menu]
+      hint: Help
+  · 17 more fields
+  · Maps
+      hint: The wafer maps
+  · Insights
+      hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
+  · Filter…
+      hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
+  · Overview
+      hint: Yield, bins and what stands out
+  · Distributions
+      hint: How each test’s values spread
+  · Correlation
+      hint: How tests move together
+  · Data
+      hint: The same scope as tables, with CSV exports
+  · My charts
+      hint: Charts you have built and saved
+  · None▾  [aria="Group by", opens menu]
+  · Auto▾  [aria="Columns", opens menu]
+  · Statistics  [unchecked]
+      hint: One row per test: count, spread, limits and limit yield
+  · Wafers  [unchecked]
+      hint: One row per wafer: its attributes, die counts, yield and test means
+  · Dies  [checked]
+      hint: One row per die, with its position, bins and every test
+  · Wide  [checked]
+      hint: A column for each test
+  · Long  [unchecked]
+      hint: A row for each die and test, the shape statistics tools prefer
+  · Cancel
+      hint: Stop choosing columns to plot
+  · Plot  [disabled]
+  · Copy  [disabled]
+  · Export CSV
+  · Filter Wafer  [opens dialog]
+  · Filter X  [opens dialog]
+  · Filter Y  [opens dialog]
+  · Filter Ring  [opens dialog]
+  · Filter Quadrant  [opens dialog]
+  · Filter Site  [opens dialog]
+  · Filter Hard bin  [opens dialog]
+  · Filter Soft bin  [opens dialog]
+  · Filter PAT  [opens dialog]
+  · Filter PAT tests  [opens dialog]
+  · Filter vth_n_mV (mV)  [opens dialog]
+  · Filter vth_p_mV (mV)  [opens dialog]
+  · Filter idsat_n_uA (uA)  [opens dialog]
+  · Filter idsat_p_uA (uA)  [opens dialog]
+  · Filter ioff_nA (nA)  [opens dialog]
+  · Filter fmax_MHz (MHz)  [opens dialog]
+  · Filter scan_chain  [opens dialog]
+  · Filter bist_mem  [opens dialog]
+  · Filter io_loopback  [opens dialog]
+  · Filter pll_lock  [opens dialog]
+  · Filter ddr_phy  [opens dialog]
+  · Filter serdes_prbs  [opens dialog]
+  · Filter jtag_idcode  [opens dialog]
+  · Filter power_seq  [opens dialog]
+  · Filter Fmax @ 0.65V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.70V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.75V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.80V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.85V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.90V (MHz)  [opens dialog]
+  · Filter Fmax @ 0.95V (MHz)  [opens dialog]
+  · Filter Iddq @ 0.65V (uA)  [opens dialog]
+  · Filter Iddq @ 0.70V (uA)  [opens dialog]
+  · Filter Iddq @ 0.75V (uA)  [opens dialog]
+  · Filter Iddq @ 0.80V (uA)  [opens dialog]
+  · Filter Iddq @ 0.85V (uA)  [opens dialog]
+  · Filter Iddq @ 0.90V (uA)  [opens dialog]
+  · Filter Iddq @ 0.95V (uA)  [opens dialog]
+  · Plot Wafer  [checkbox, unchecked]
+  · Plot X  [checkbox, unchecked]
+  · Plot Y  [checkbox, unchecked]
+  · Plot Ring  [checkbox, unchecked]
+  · Plot Quadrant  [checkbox, unchecked]
+  · Plot Site  [checkbox, unchecked]
+  · Plot Hard bin  [checkbox, unchecked]
+  · Plot Soft bin  [checkbox, unchecked]
+  · Plot vth_n_mV (mV)  [checkbox, unchecked]
+  · Plot vth_p_mV (mV)  [checkbox, unchecked]
+  · Plot idsat_n_uA (uA)  [checkbox, unchecked]
+  · Plot idsat_p_uA (uA)  [checkbox, unchecked]
+  · Plot ioff_nA (nA)  [checkbox, unchecked]
+  · Plot fmax_MHz (MHz)  [checkbox, unchecked]
+  · Plot Fmax @ 0.65V (MHz)  [checkbox, unchecked]
+  · Plot Fmax @ 0.70V (MHz)  [checkbox, unchecked]
+  · Plot Fmax @ 0.75V (MHz)  [checkbox, unchecked]
+  · Plot Fmax @ 0.80V (MHz)  [checkbox, unchecked]
+  · Plot Fmax @ 0.85V (MHz)  [checkbox, unchecked]
+  · Plot Fmax @ 0.90V (MHz)  [checkbox, unchecked]
+  · Plot Fmax @ 0.95V (MHz)  [checkbox, unchecked]
+  · Plot Iddq @ 0.65V (uA)  [checkbox, unchecked]
+  · Plot Iddq @ 0.70V (uA)  [checkbox, unchecked]
+  · Plot Iddq @ 0.75V (uA)  [checkbox, unchecked]
+  · Plot Iddq @ 0.80V (uA)  [checkbox, unchecked]
+  · Plot Iddq @ 0.85V (uA)  [checkbox, unchecked]
+  · Plot Iddq @ 0.90V (uA)  [checkbox, unchecked]
+  · Plot Iddq @ 0.95V (uA)  [checkbox, unchecked]
+  · Log
+      hint: Show the log panel
+
 ## Insights (sample lot) › My charts
 
 Controls:
@@ -1403,11 +1715,12 @@ Controls:
       hint: Preferences
   · Help  [opens menu]
       hint: Help
-  · 16 more fields
+  · 17 more fields
   · Maps
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Overview
@@ -1452,11 +1765,12 @@ Controls:
       hint: Preferences
   · Help  [opens menu]
       hint: Help
-  · 16 more fields
+  · 17 more fields
   · Maps
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Overview
@@ -1528,11 +1842,12 @@ Controls:
       hint: Preferences
   · Help  [opens menu]
       hint: Help
-  · 16 more fields
+  · 17 more fields
   · Maps
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Overview
@@ -1612,17 +1927,15 @@ Controls:
   · Sweep  [radio, unchecked]
   · vth_n_mV · 1001▾  [aria="X axis", opens menu]
   · vth_p_mV · 1002▾  [aria="Y axis", opens menu]
-  · Follow Group by (a colour per wafer)▾  [aria="Colour", opens menu]
+  · Wafer (no Group by is set)▾  [aria="Colour", opens menu]
+  · None▾  [aria="Panels", opens menu]
   · + Add a condition
       hint: Keep only what meets this condition as well as the others
-  · None: one chart▾  [aria="Panels", opens menu]
   · None  [radio, checked]
   · Least squares  [radio, unchecked]
   · Orthogonal  [radio, unchecked]
   · y = x line  [checkbox, unchecked]
-  · Automatic  [radio, checked]
-  · Die  [radio, unchecked]
-  · Wafer  [radio, unchecked]
+  · ▸ Advanced
   · Reset  [disabled]
   · Cancel
 
@@ -1717,7 +2030,8 @@ Menu — Y axis:
     · Wafer finish date
 
 Menu — Colour:
-    · Follow Group by (a colour per wafer)
+    · Wafer (no Group by is set)
+    · None: one colour, no legend
     · vth_n_mV · 1001
     · vth_p_mV · 1002
     · idsat_n_uA · 1003
@@ -1769,6 +2083,7 @@ Menu — Colour:
     · Soft bin
     · Site
     · PAT
+    · Wafer
     · Wafer order
     · Yield
     · Dies
@@ -1813,11 +2128,12 @@ Controls:
       hint: Preferences
   · Help  [opens menu]
       hint: Help
-  · 16 more fields
+  · 17 more fields
   · Maps
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Overview
@@ -1888,6 +2204,14 @@ Controls:
   · Linear  [radio, checked]   (×2)
   · Log  [radio, unchecked]   (×2)
   · Reverse direction  [checkbox, unchecked]   (×2)
+  · Add line
+      hint: A line at a value   (×2)
+  · Add band
+      hint: A shaded band between two values   (×2)
+  · Add median
+      hint: A line at the median of what the plot draws   (×2)
+  · Add mean
+      hint: A line at the mean of what the plot draws   (×2)
   · Test + spec  [radio, checked]
   · Test  [radio, unchecked]
   · Spec  [radio, unchecked]
@@ -1912,11 +2236,12 @@ Controls:
       hint: Preferences
   · Help  [opens menu]
       hint: Help
-  · 16 more fields
+  · 17 more fields
   · Maps
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Overview
@@ -1995,7 +2320,6 @@ Controls:
       hint: Help
   · 19 more fields
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -2007,6 +2331,7 @@ Controls:
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · 1 · Pass3,65866.2%
@@ -2146,6 +2471,7 @@ Controls:
       hint: The wafer map
   · Insights
       hint: Charts and statistics for this wafer
+  · Colours ▾  [aria="Data colours", opens menu]
   · Download PNG
   · Zoom (drag to zoom region)
   · Zoom in
@@ -2155,7 +2481,6 @@ Controls:
   · Select (drag to select dies)
   · Charts and tables for this wafer (or right-click)  [opens menu]
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -2232,6 +2557,7 @@ Controls:
       hint: The wafer map
   · Insights
       hint: Charts and statistics for this wafer
+  · Colours ▾  [aria="Data colours", opens menu]
   · Download PNG
   · Zoom (drag to zoom region)
   · Zoom in
@@ -2241,7 +2567,6 @@ Controls:
   · Select (drag to select dies)
   · Charts and tables for this wafer (or right-click)  [opens menu]
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -2325,6 +2650,7 @@ Controls:
       hint: The wafer map
   · Insights
       hint: Charts and statistics for this wafer
+  · Colours ▾  [aria="Data colours", opens menu]
   · Expand (E)
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
@@ -2429,7 +2755,6 @@ Controls:
       hint: Help
   · 17 more fields
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -2441,6 +2766,7 @@ Controls:
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · 1 · Pass6,05894.8%
@@ -2531,7 +2857,6 @@ Controls:
       hint: Help
   · 17 more fields
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -2543,6 +2868,7 @@ Controls:
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · 1 · Pass6,05894.8%
@@ -2655,7 +2981,6 @@ Controls:
       hint: Help
   · 18 more fields
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -2667,6 +2992,7 @@ Controls:
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · 1 · Pass1,66894.3%
@@ -2865,7 +3191,6 @@ Controls:
   · Help  [opens menu]
       hint: Help
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -2877,6 +3202,7 @@ Controls:
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Bin 181986.1%
@@ -2925,7 +3251,6 @@ Controls:
   · Help  [opens menu]
       hint: Help
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -2937,6 +3262,7 @@ Controls:
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Bin 181986.1%
@@ -2985,7 +3311,6 @@ Controls:
   · Help  [opens menu]
       hint: Help
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -2997,6 +3322,7 @@ Controls:
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Bin 11,01571.1%
@@ -3076,7 +3402,6 @@ Controls:
       hint: Help
   · 13 more fields
   · Plot mode  [opens menu]
-  · Colour scheme  [opens menu]
   · Overlays  [opens menu]
   · Legend style  [opens menu]
   · Orientation  [opens menu]
@@ -3088,6 +3413,7 @@ Controls:
       hint: The wafer maps
   · Insights
       hint: Charts and statistics for this lot
+  · Colours ▾  [aria="Data colours", opens menu]
   · Filter…
       hint: Show only the wafers and dies that meet conditions you set, on the maps, the gallery and every Insights tab
   · Bin 156084.5%

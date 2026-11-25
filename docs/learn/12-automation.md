@@ -256,11 +256,27 @@ The Bin definitions window ([lesson 04](04-the-lot-view.md)) saves and loads fil
 
 ---
 
-<!-- covers: Colour scheme › ✓Use colours from bin definitions -->
+<!-- covers: Data colours › ✓Use colours from bin definitions -->
 
 # STDF, ATDF and the rest
 
-A table has only bin numbers, so every bin is a bare number until you load definitions. STDF and ATDF files can carry bin names, but you can load definitions for them as well. Bin colours from a file can be switched off under **Colour scheme**.
+A table has only bin numbers, so every bin is a bare number until you load definitions. STDF and ATDF files can carry bin names, but you can load definitions for them as well. Bin colours from a file can be switched off under **Colours ▾**.
+
+---
+
+# Change one bin's colour
+
+To change the colour of one bin, right-click it in the map's legend, or its chip in a chart's key, and choose **Change colour…**. The Bin definitions window opens at that bin, with its colour on the top row.
+
+Click the swatch to pick a colour. The **×** beside a colour takes it off again, and the bin goes back to its colour from **Colours ▾**.
+
+---
+
+<!-- covers: Bin definitions… › Clear colours -->
+
+# Clear colours
+
+To take the colours off several bins at once, tick their rows in the Bin definitions window and press **Clear colours**. Each bin is drawn in its colour from **Colours ▾** again. **Apply** keeps the change.
 
 ---
 

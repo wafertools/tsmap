@@ -3,7 +3,7 @@ marp: true
 theme: tsmap
 paginate: true
 title: "02 · Reading a map and the toolbar"
-description: Plot modes, colour schemes, overlays, orientation, the gallery layout, and one wafer close up.
+description: Plot modes, data colours, overlays, orientation, the gallery layout, and one wafer close up.
 teaser: "Plot modes, colours, overlays, orientation and the gallery layout."
 footer: Learn tsmap · 02 Reading a map
 ---
@@ -219,13 +219,31 @@ Nothing changes in the lot until you press **Apply to N tests →** in the selec
 
 ---
 
-<!-- covers: Colour scheme; Colour scheme › ✓Default; Colour scheme › ✓Colour-blind safe -->
+<!-- covers: Data colours; Data colours › ✓Classic; Data colours › ✓Okabe-Ito; Data colours › ✓Calm; Data colours › ✓Vivid; Data colours › ✓Night; wmap guide › Data colours -->
 
-# Colour scheme
+# Data colours
 
-Choose one of five colour schemes. One choice sets the bin colours, the test value colours and every other colour that stands for data. Passing bins keep their own pass colours, so a pass looks like a pass in every scheme. **Okabe-Ito** is the one for colour-blind readers. In Test Value mode **Reverse gradient** flips the value colours.
+**Colours ▾**, beside Maps | Insights, chooses the colours that stand for data. One choice sets the bin colours, the colours of test values and every other data colour, on every map, chart and table.
 
-![The Colour scheme menu](images/02/colour-scheme-menu.png)
+![The Colours menu](images/02/data-colours-menu.png)
+
+---
+
+# Five sets of colours
+
+- **Classic** is the first set
+- **Okabe-Ito** is made for colour-blind readers
+- **Calm** is soft, for a quiet screen
+- **Vivid** is strong, for a bright room
+- **Night** is made for dark themes
+
+In every set the passing bins have their own colours, apart from the failing ones.
+
+---
+
+# Reverse gradient
+
+In Test value mode, **Reverse gradient** appears in the menu. It flips the value colours, so high values take the colour that low values had. It does not change yields, counts or differences, because their colours have a fixed meaning.
 
 ---
 

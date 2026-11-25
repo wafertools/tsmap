@@ -386,13 +386,67 @@ The Wafers table has one row per wafer: its lot fields, die counts, yield, a col
 
 ---
 
-<!-- covers: Dies; chart › Dies table -->
+<!-- covers: Dies; chart › Dies table; Copy; Export CSV; Wide; Long -->
 
 # Dies
 
 The Dies table has one row per die: position, ring, quadrant, site, bins, every test and the PAT verdict. **Copy** puts it on the clipboard and **Export CSV** saves a file; **Wide** has a column per test, **Long** a row per die and test.
 
 ![The Dies table](images/06/data-dies.png)
+
+---
+
+<!-- covers: Column filter -->
+
+# Filter a column
+
+Every column heading of the Wafers and Dies tables has a small filter button. A number column opens a **From** and **To** range; either can stay empty. Any other column opens a list of its values, with how often each occurs and a search box. Choose **Apply** to filter, or **Clear** to remove that column's filter.
+
+![The filter for the Site column, with two sites ticked](images/06/data-filter.png)
+
+---
+
+# Filters add up
+
+Filters on different columns all apply, so the table keeps only the rows that meet every one. A filtered column's heading is tinted, and the note above the table says how many rows are left ("412 of 5,000 dies shown") and which filters are on. **Clear filters** removes them all.
+
+A column filter only narrows the table. The maps, the charts and **Filter…** in the toolbar do not change. The **Data tables** window from the Summary panel has the same filters; **Plot columns** is on this **Data** tab only.
+
+---
+
+# Export what you see
+
+While a filter is on, **Rows: Filtered | All** appears beside **Copy** and **Export CSV**. **Filtered** is the default: the file holds only the rows that pass the filters, in the order shown, and its name ends in `-filtered`. **All** saves every row of the table. The note above the table says which you will get.
+
+---
+
+<!-- covers: Plot columns; Plot; Plot tick (one per column) -->
+
+# Plot columns
+
+**Plot columns** draws a chart from the columns of a table. Press it, and a tick box appears under each heading that can be plotted. Tick one or more columns, then press **Plot**.
+
+![Two columns ticked in the Dies table, and the Plot button](images/06/data-plot-columns.png)
+
+---
+
+# Which chart you get
+
+The columns you tick suggest a chart. The plot builder opens on it, so you can change it before you keep it.
+
+- One number: a histogram
+- One category, such as a site: a bar of counts
+- A number and a category: a box plot, or in the Wafers table a bar of each group's mean
+- Two numbers: a scatter plot
+- Three or more tests: one box for each test
+
+If the columns do not make a chart, the note says what to change.
+
+---
+
+# The chart keeps your filters
+
+The chart is drawn from the rows left after the column filters. A range on a number, or a list of categories, is saved inside the chart's own filter, so the chart still has it when you keep it. A filter a chart cannot say, such as blank cells kept, is not saved, and the chart's note says "not saved with the chart".
 
 ---
 

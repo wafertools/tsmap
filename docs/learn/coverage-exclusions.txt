@@ -101,3 +101,5 @@ fold Report section or chart = re:^Report… › (?!Presentation: |Save as|Renam
 re:^[●○]{3} | a finding's sentence: one per finding in the loaded lot, taught as the findings under an item
 re:^▾ \d+ (findings?|tests)$ | the opened form of the "▸ N findings" and "▸ N tests" toggles, which the lessons teach
 re:σ$ | a test that differs between groups, one per test in the loaded lot: the lessons teach reading one
+fold Column filter = Filter * | one filter button per column of a Data table; the lot decides how many
+fold Plot tick (one per column) = re:^Plot (?!columns$|mode).+ | one tick box under each plottable column of a Data table

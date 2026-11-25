@@ -131,7 +131,8 @@ Any of these work from the lot view:
 - **Summary report** (under the yield in the Summary panel) — a self-contained HTML report of the
   whole lot.
 - **Data tables** (beside the report button) — the underlying numbers as tables of statistics, dies and wafers, each
-  with **Export CSV** and **Copy**.
+  with **Export CSV** and **Copy**. A filter button on each column heading narrows a table first, and **Rows: Filtered | All**
+  chooses which rows a file holds.
 - **Download gallery PNG** (camera icon in the toolbar) — the wafer grid as an image.
 
 ## What you have done

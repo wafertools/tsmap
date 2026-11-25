@@ -106,8 +106,14 @@ export const scenario = {
     },
     {
       id: '18b-reference-lines',
-      title: 'Customise → Reference lines: a target and a band written as text, drawn on the chart',
-      steps: [['fillInput', `${DIALOG} input[placeholder*="Target"], ${DIALOG} input[placeholder*="median"]`, '320 Target, 300..340 Window, median'], ['wait', 1200]],
+      title: 'Customise → Reference lines: Add line and Add band, with a value and a name, drawn on the chart',
+      steps: [
+        ['click', `${DIALOG} button:text-is("Add line") >> nth=0`], ['fillInput', `${DIALOG} input[aria-label$="reference 1 value"] >> nth=0`, '320'],
+        ['fillInput', `${DIALOG} input[aria-label$="reference 1 name"] >> nth=0`, 'Target'],
+        ['click', `${DIALOG} button:text-is("Add band") >> nth=0`], ['fillInput', `${DIALOG} input[aria-label$="reference 2 from"] >> nth=0`, '300'],
+        ['fillInput', `${DIALOG} input[aria-label$="reference 2 to"] >> nth=0`, '340'], ['fillInput', `${DIALOG} input[aria-label$="reference 2 name"] >> nth=0`, 'Window'],
+        ['click', `${DIALOG} button:text-is("Add median") >> nth=0`], ['wait', 1200],
+      ],
       checks: [isVisible(`${DIALOG} >> text="Reference lines" >> nth=0`, 'the Reference lines field is showing')],
       shots: [{ name: 'reference-lines', clip: { target: DIALOG, pad: 8 } }],
     },
