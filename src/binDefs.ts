@@ -26,8 +26,8 @@ export interface BinDefEntry {
   pass?: boolean;
   /** `#rrggbb`, lower-cased. The colour this bin is drawn in on every map —
    *  a site's standard bin colour sheet, typically. wmap honours it over the
-   *  palette (`BinDef.color`), and the viewer can switch that off in the map's
-   *  Colour scheme menu. undefined = no override. */
+   *  palette (`BinDef.color`), and the viewer can switch that off in the
+   *  Colours menu. undefined = no override. */
   color?: string;
 }
 

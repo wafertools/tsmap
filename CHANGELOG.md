@@ -12,6 +12,8 @@ technical record, including internal changes.
 
 ### Changed
 
+- Changing the colour theme keeps you on the same page, Insights tab and view, with the same selections; the maps and charts are repainted in place.
+
 - **One yield scale in tsmap's charts, heatmaps and Summary strip, and one set of colours for splits.** Yields and pass rates run from vermillion to pale green, counts from the quiet card colour to dark red, and a split keeps the same colour in every chart and on the map (wafermap). A wafer is coloured only where colour is the only way to tell wafers apart.
 - **The lot's yield is passing dies over tested dies across every wafer** (wafermap): the Summary panel, the Insights Overview and the reports show the same figure as **Bin definitions…**' "Yield for the lot".
 - **Two sample lots.** **Load sample data ▾** on the start screen, and the **Sample data** rows in **Open files ▾**, offer **Process corner lot** (PVT-LOT-05, 25 wafers in process splits, with its split file) and **Production lot** (PROD-LOT-12, 25 wafers of 593 dies on four test sites, one STDF file per wafer). The production lot shows the effects a running line sees: an edge leak on three wafers, a scratch, a centre cluster, a reticle defect and a probe site that wears and is cleaned. The process corner lot gains two voltage sweeps with no limits, **Fmax @ 0.65V** to **0.95V** (MHz) and **Iddq @ 0.65V** to **0.95V** (µA), which the Examples draw as sweep charts.

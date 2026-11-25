@@ -21,7 +21,7 @@ import { harmoniseTestUnits, type UnitConversion } from './units';
 import type { FileDefs, ParsedFile, WaferData, TestDef, TestOverride, WaferSource } from './types';
 import { attachTooltip, upgradeTitleTooltips } from './tooltip';
 import { openAnchoredMenu, makeMenuRow, appendMenuHeading } from './anchoredMenu';
-import { initTheme, onThemeChange, getTheme } from './theme';
+import { initTheme, getTheme } from './theme';
 import { showThemeDialog, themeLabel } from './themeUI';
 import { openModal } from './modal';
 import { showSplitsModal } from './splitsUI';
@@ -1302,8 +1302,7 @@ async function renderWaferView(wafers: WaferData[]) {
         (done, _total, phase) => {
           // `IfActive`: renderWaferView always runs inside a load its caller
           // opened, so these report progress and must never BEGIN one. When a
-          // caller ended its load early (or never opened one — `refreshCurrentView`
-          // on a theme change), a phase starting here created a load with no
+          // caller ended its load early (or never opened one), a phase starting here created a load with no
           // owner to end it: the indicator stuck on "Finishing lot summary"
           // forever and the toolbar never came back.
           if (phase === 'building') loadPhaseIfActive('analysing', 'Building wafer maps', done, total);
@@ -3474,9 +3473,8 @@ attachTooltip(fileLabel, () => fileLabel.textContent ?? '');
 
 // ── Theme picker ──────────────────────────────────────────────────────────
 // Apply the persisted theme, add the toolbar dropdown, and re-render the
-// current view on change so the wmap canvas re-resolves its colours (canvas
-// colours are read from CSS at draw time, not live-bound — a CSS var flip alone
-// won't repaint the wafer). Empty state is pure CSS and needs no re-render.
+// view in place: wmap watches the theme on <html> and repaints its own canvases
+// and Insights cards, so the page, tab and selections stay where they are.
 initTheme();
 
 // ── PWA (web build only) ──────────────────────────────────────────────────
@@ -3525,14 +3523,7 @@ function rerenderCurrentLot(verb: string): void {
   }));
 }
 
-function refreshCurrentView(): void {
-  if (session.wafers.length === 0) return; // empty state: CSS-only, nothing to redraw
-  void renderWaferView(session.wafers);
-}
-
 // The right-hand group (Preferences, Help) is right-aligned by Preferences' own margin (index.html).
 helpBtn.style.marginLeft = '';
-
-onThemeChange(refreshCurrentView);
 
 showEmptyState();

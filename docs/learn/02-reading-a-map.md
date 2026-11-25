@@ -223,7 +223,7 @@ Nothing changes in the lot until you press **Apply to N tests →** in the selec
 
 # Colour scheme
 
-Choose default or colour-blind safe bin colours. Passing bins are always shades of green, so a pass looks like a pass whichever you pick. In Test Value mode the same menu picks the value colours, and **Reverse gradient** flips them.
+Choose one of five colour schemes. One choice sets the bin colours, the test value colours and every other colour that stands for data. Passing bins keep their own pass colours, so a pass looks like a pass in every scheme. **Okabe-Ito** is the one for colour-blind readers. In Test Value mode **Reverse gradient** flips the value colours.
 
 ![The Colour scheme menu](images/02/colour-scheme-menu.png)
 

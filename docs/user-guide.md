@@ -1032,11 +1032,13 @@ confirm; the log records the change. If the loaded files disagreed about a bin (
 another fail), the toggle reads **Mixed**; choose Pass or Fail for it before a pass change can be applied, and your choice is used for every file. At least one hard
 bin must count as pass.
 
-**Colour choices are remembered.** Whatever you pick in a map's **Colour scheme** menu — the
-bin colours, the value colours, and whether bin definition colours are used — carries over to
-the next file you open and to the next time tsmap starts. Bin colours and value colours are
-separate choices, so switching between a bin map and a value map never changes either. Clear
-them with **Reset settings** (they are listed there as *Wafer map colours*).
+**Colour choices are remembered.** Whatever you pick in the **Colours** menu — the data colour
+scheme, Reverse gradient, and whether bin definition colours are used — carries over to
+the next file you open and to the next time tsmap starts. One scheme sets the bin colours, the
+value colours and every other colour that stands for data, so switching between a bin map and a value map
+never changes it. Clear it with **Reset settings** (it is listed there as *Wafer map colours*).
+Colours you set for single bins in the bin definitions are part of the lot you have open, not a saved
+setting: **Save…** them to a definitions file to keep them.
 
 The file format is described under [Bin definitions file](#bin-definitions-file) in the reference.
 
@@ -1596,10 +1598,11 @@ The file is a CSV with a required header row:
   bins in practice — a soft-bin row's `pass` value is still read, but tsmap's own pass/fail
   logic looks at hard bin membership.
 - **`color`** is optional: a hex colour such as `#1f77b4` (or the short form `#17b`). A bin
-  with a colour is drawn in it on every map, in place of the colour scheme's choice — the way
+  with a colour is drawn in it on every map, in place of the data colour scheme's choice — the way
   to match a site's standard bin colour sheet. Bins without one still take colours from the
-  scheme. To see the scheme's own colours instead, open the map's **Colour scheme** menu and
-  untick **Use colours from bin definitions**.
+  scheme. To see the scheme's own colours instead, open the **Colours** menu and
+  untick **Use colours from bin definitions**. To take a colour off one bin, use the × beside it in
+  **Bin definitions**, or tick several rows and press **Clear colours**.
 - A blank `name`, `pass` or `color` cell leaves whatever's already set for that bin alone; it
   never clears an existing value (clear one in the **Bin definitions…** table instead). Only a row whose bin number is unreadable is dropped
   entirely — a bad `type`, `pass` or `color` cell drops just that field, with a warning, and
@@ -1795,7 +1798,7 @@ A bare `bin` is the weakest claim on **Hard bin**: when a file also has `Hard bi
 ### What tsmap remembers, and how to forget it
 
 tsmap saves a few things between sessions so you don't have to set them up again: your colour
-theme, your wafer-map preferences (colour schemes, overlays, legend position, number format and the
+theme, your wafer-map preferences (the data colour scheme, overlays, legend position, number format and the
 Insights charts' axis settings, but not a rotation, the compact layout or log scale, which belong to the
 data on screen), recently opened files, recently used definitions files, column mappings (per column
 layout), the tests you selected (per set of tests), the tests you pinned in the charts' test pickers, wafer split assignments (per lot), your saved charts, filter and saved filters, any wafer diameter and edge-exclusion override, the reticle, the limit set values must lie inside, and
