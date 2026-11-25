@@ -176,6 +176,8 @@ export interface DefinitionsTableOptions {
   /** Offer a Delete button on every row (derived tests); without it, only rows a load added can be removed. */
   removable?: boolean;
   onNote?: (message: string) => void;
+  /** Text the filter box starts with, so the table opens on the rows it names. */
+  initialFilter?: string;
 }
 
 export interface MountedTable {
@@ -201,6 +203,7 @@ export function mountDefinitionsTable(model: TableModel, opts: DefinitionsTableO
     'border:1px solid var(--border-mid);border-radius:var(--radius-control)',
     'background:var(--bg-input);color:var(--text-secondary)',
   ].join(';');
+  if (opts.initialFilter) { search.value = opts.initialFilter; query = opts.initialFilter.trim().toLowerCase(); }
   search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); rowLimit = PAGE; render(); });
   toolbar.append(search);
 
@@ -342,6 +345,20 @@ export function mountDefinitionsTable(model: TableModel, opts: DefinitionsTableO
           td.style.whiteSpace = 'nowrap';
           input.style.width = 'calc(100% - 30px)';
           td.append(picker);
+          if (typeof cell === 'string' && cell) {
+            // A set colour can be taken off again: the bin goes back to its colour from the data colours.
+            const clear = document.createElement('button');
+            clear.type = 'button';
+            clear.textContent = '×';
+            clear.dataset.focusKey = `${key}\u0000clear`;
+            clear.setAttribute('aria-label', `Clear the ${c.header.toLowerCase()} of ${id}`);
+            clear.style.cssText = 'margin-left:4px;padding:0 6px;height:20px;line-height:1;cursor:pointer;color:var(--text-secondary);'
+              + 'border:1px solid var(--border-mid);border-radius:var(--radius-control);background:none';
+            attachTooltip(clear, 'Clear this colour: the bin is drawn in its data colour again');
+            clear.addEventListener('click', () => { input.removeAttribute('aria-invalid'); model.set(id, c.id, undefined); });
+            td.append(clear);
+            input.style.width = 'calc(100% - 62px)';
+          }
         }
       }
     }

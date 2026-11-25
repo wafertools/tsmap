@@ -19,19 +19,19 @@ describe('map preferences', () => {
   });
 
   it('keeps each preference the reader changes, colours and the rest', () => {
-    saveMapPrefs({ plotMode: 'value', valueColorScheme: 'mako' }, ['valueColorScheme']);
+    saveMapPrefs({ plotMode: 'value', dataColors: 'calm' }, ['dataColors']);
     saveMapPrefs({ showRingBoundaries: true }, ['showRingBoundaries']);
     saveMapPrefs({ legendPosition: 'bottom' }, ['legendPosition']);
     saveMapPrefs({ chartClipOutliers: true, chartLimitLines: 'spec' }, ['chartClipOutliers', 'chartLimitLines']);
     expect(loadMapPrefs()).toEqual({
-      valueColorScheme: 'mako', showRingBoundaries: true, legendPosition: 'bottom',
+      dataColors: 'calm', showRingBoundaries: true, legendPosition: 'bottom',
       chartClipOutliers: true, chartLimitLines: 'spec',
     });
   });
 
   it('saves only the keys a change touched, so a value set at mount is not taken for a choice', () => {
-    saveMapPrefs({ binColorScheme: 'accessible', valueColorScheme: 'mako' }, ['valueColorScheme']);
-    expect(loadMapPrefs()).toEqual({ valueColorScheme: 'mako' });
+    saveMapPrefs({ useDefinedBinColors: false, dataColors: 'calm' }, ['dataColors']);
+    expect(loadMapPrefs()).toEqual({ dataColors: 'calm' });
   });
 
   it('never keeps what describes the data on screen: orientation, compact layout, log scale, plot mode', () => {
@@ -51,17 +51,19 @@ describe('map preferences', () => {
     expect(loadMapPrefs()).toEqual({ reverseValueScheme: false });
   });
 
-  it('keeps the colour choices saved before every preference was kept', () => {
+  it('keeps the colour choices saved before every preference was kept, and reads a saved colour-blind safe bin palette as Okabe-Ito', () => {
     store.set('tsmap:map-colors', JSON.stringify({ binColorScheme: 'accessible', useDefinedBinColors: false }));
-    expect(loadMapPrefs()).toEqual({ binColorScheme: 'accessible', useDefinedBinColors: false });
+    expect(loadMapPrefs()).toEqual({ dataColors: 'okabe-ito', useDefinedBinColors: false });
+    store.set('tsmap:map-colors', JSON.stringify({ binColorScheme: 'accessible', dataColors: 'night' }));
+    expect(loadMapPrefs()).toEqual({ dataColors: 'night' });
   });
 
   it('drops a saved value that is no longer valid', () => {
     store.set('tsmap:map-colors', JSON.stringify({
-      binColorScheme: 'gone', valueColorScheme: 'mako', legendPosition: 'sideways', chartLimitLines: 'all',
+      dataColors: 'gone-scheme', legendPosition: 'sideways', chartLimitLines: 'all',
       rotation: 90, notAPreference: 1,
     }));
-    expect(loadMapPrefs()).toEqual({ valueColorScheme: 'mako' });
+    expect(loadMapPrefs()).toEqual({});
   });
 
   it('survives malformed storage', () => {

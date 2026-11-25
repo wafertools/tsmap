@@ -35,6 +35,8 @@ export interface BinEditorOptions {
   /** The colour a bin is drawn in now (`#rrggbb`), for a row whose colour is blank. Absent before a lot is drawn. */
   colourNow?: (type: 'hard' | 'soft', bin: number) => string | undefined;
   onLog: (level: 'info' | 'warn' | 'error', message: string) => void;
+  /** Opens with the filter on this bin, so its colour is the row at the top (Change colour… on a legend entry). */
+  focusBin?: { type: 'hard' | 'soft'; bin: number };
 }
 
 const fmtPct = (v: number | undefined): string => (v === undefined ? 'no dies' : `${v.toFixed(2)}%`);
@@ -83,9 +85,12 @@ export function showBinEditor(opts: BinEditorOptions): void {
 
       const table = mountDefinitionsTable(model, {
         columns, label: 'bin definitions', searchColumns: ['name', 'bin', 'type'], onNote: setNote,
+        initialFilter: opts.focusBin ? binRowId(opts.focusBin.type, opts.focusBin.bin) : undefined,
         bulk: [
           { label: 'Mark pass', apply: (ids, m) => { for (const id of ids) if (m.get(id, 'type') === 'hard') m.set(id, 'pass', true); } },
           { label: 'Mark fail', apply: (ids, m) => { for (const id of ids) if (m.get(id, 'type') === 'hard') m.set(id, 'pass', false); } },
+          // Takes the colour off every ticked bin that has one: each is drawn in its data colour again.
+          { label: 'Clear colours', apply: (ids, m) => { for (const id of ids) if (m.get(id, 'color')) m.set(id, 'color', undefined); } },
         ],
       });
 

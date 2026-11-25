@@ -1259,6 +1259,8 @@ async function renderWaferView(wafers: WaferData[]) {
     logDefinitionsNotApplying([waferMap]);
     reportSource = { scope: 'wafer', maps: [waferMap] };
     mainViewController = renderWaferMap(container, waferMap, {
+      // Right-click a bin's legend entry or chart chip: Change colour… opens the bin definitions at that bin.
+      onEditBinColor: (bin, kind) => { void openBinDefinitionsDialog({ type: kind, bin }); },
       statsSummary,
       summaryPanel: { placement: 'right', defaultOpen: true },
       onStatsSummaryChange: (next) => {
@@ -1342,6 +1344,8 @@ async function renderWaferView(wafers: WaferData[]) {
     }
     reportSource = { scope: 'lot', maps: items };
     mainViewController = renderWaferGallery(container, progressive ? items.map(it => () => it) : items, {
+      // Right-click a bin's legend entry or chart chip: Change colour… opens the bin definitions at that bin.
+      onEditBinColor: (bin, kind) => { void openBinDefinitionsDialog({ type: kind, bin }); },
       lotStatsSummary,
       // Fires once every card is built and the lot-wide surfaces have settled,
       // for both forms of `items`, so the indicator is torn down at the right
@@ -3005,7 +3009,7 @@ function applyBinEntriesToSession(entries: BinDefEntry[]): void {
   session.defsBySource = next;
 }
 
-async function openBinDefinitionsDialog(): Promise<void> {
+async function openBinDefinitionsDialog(focusBin?: { type: 'hard' | 'soft'; bin: number }): Promise<void> {
   if (session.wafers.length === 0) return;
   const counts = await binDieCounts();
   const passSetFor = (w: WaferData) => effectivePass(passBinsForWafer(w));
@@ -3014,6 +3018,7 @@ async function openBinDefinitionsDialog(): Promise<void> {
   const mixed = mixedPassBins([...bySource.values()]);
 
   showBinEditor({
+    focusBin,
     rows: buildBinRows({
       hbinDefs: session.hbinDefs, sbinDefs: session.sbinDefs, passHbins: session.passHbins,
       hardCounts: counts.hard, softCounts: counts.soft, knownHard: counts.knownHard, knownSoft: counts.knownSoft, mixed,
