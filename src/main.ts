@@ -274,7 +274,7 @@ const insightsOpts = () => ({
   onPickFiltersFile: () => platform.pickTextFile('definitions', 'Select a filters file to import', ['json']).then(f => f?.content ?? null),
   onPickPlotsFile: () => platform.pickTextFile('definitions', 'Select a charts file to import', ['json']).then(f => f?.content ?? null),
   // Add to report / Remove from report on every Insights chart: changes the report configuration in use for this view
-  // (reportConfigs.ts), the one Report… opens on.
+  // (reportConfigs.ts), the one Presentation… opens on.
   report: {
     has: (id: string) => currentConfig(loadReportConfigs(), reportScope()).charts.includes(id),
     toggle: (id: string, title: string) => {
@@ -340,7 +340,7 @@ let valueFilterMode = getValueFilter();
 let retestPolicy = getRetestPolicy();
 
 let cachedLotStats: NonNullable<Awaited<ReturnType<typeof buildLotStatsSummary>>> | null = null;
-/** The maps the view in front shows, for Report…: one map, or the lot's. Null with nothing shown. */
+/** The maps the view in front shows, for Presentation…: one map, or the lot's. Null with nothing shown. */
 let reportSource: { scope: 'wafer' | 'lot'; maps: Array<ReturnType<typeof buildWaferMap>> } | null = null;
 // The wmap controller for the map currently rendered into the main `container`
 // (full-window map/gallery view). Destroyed before the container is cleared so
@@ -3427,7 +3427,7 @@ document.addEventListener('keydown', (e) => {
 lotBtn.addEventListener('click', () => openLotMenu(lotBtn));
 reportBtn.addEventListener('click', () => {
   const source = reportSource;
-  if (!source) { log('warn', 'Report…: nothing is shown yet. Load data first.'); return; }
+  if (!source) { log('warn', 'Presentation…: nothing is shown yet. Load data first.'); return; }
   const meta = (source.maps[0]?.wafer.metadata ?? {}) as Record<string, unknown>;
   const text = (v: unknown): string | undefined => (v === undefined || v === null || v === '' ? undefined : String(v));
   openReportDialog({
@@ -3437,13 +3437,13 @@ reportBtn.addEventListener('click', () => {
     fields: { lot: text(meta.lot ?? meta.lotId), wafer: text(meta.waferId ?? meta.wafer), product: text(meta.product) },
     sources: [...new Set(session.wafers.map(w => w.source?.sourceFile).filter((f): f is string => !!f))],
     appVersion: __APP_VERSION__,
-    present: (html) => platform.openReport(html, 'Report'),
+    present: (html) => platform.openReport(html, 'Presentation'),
     // The web build shows the report in a browser window of its own (Print → Save as PDF works there), opened at the
     // click; the desktop app hands it to the system browser when it is ready, so needs nothing early.
     presentStart: isTauri ? undefined : () => {
       const win = window.open('', '_blank');
       if (!win) return undefined;
-      win.document.write('<!DOCTYPE html><title>Report</title><p style="font:16px system-ui;margin:24px">Making the report\u2026</p>');
+      win.document.write('<!DOCTYPE html><title>Presentation</title><p style="font:16px system-ui;margin:24px">Making the presentation\u2026</p>');
       return {
         // The charts are drawn in this window: it is in front, and a browser pauses drawing in the page behind it.
         document: win.document,

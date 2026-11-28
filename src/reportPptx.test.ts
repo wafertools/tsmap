@@ -1,4 +1,4 @@
-// The PowerPoint file Report… saves: one slide per slide of wmap's layout, tables as real tables, pictures with their
+// The PowerPoint file Presentation… saves: one slide per slide of wmap's layout, tables as real tables, pictures with their
 // text alternatives, a shortfall's tint and the contents slide's links, read back from the written file.
 
 import { describe, expect, it } from 'vitest';

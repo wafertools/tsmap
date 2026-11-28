@@ -26,6 +26,7 @@ const oneOf = (...allowed: string[]) => (v: unknown): boolean => typeof v === 's
 const VALID: Record<keyof WaferPreferences, (v: unknown) => boolean> = {
   dataColors: (v) => typeof v === 'string' && listDataColorSchemes().some(s => s.name === v),
   reverseValueScheme: isBoolean,
+  greyscaleValues: isBoolean,
   useDefinedBinColors: isBoolean,
   showDieLabels: isBoolean,
   showRingBoundaries: isBoolean,

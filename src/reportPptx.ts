@@ -1,4 +1,4 @@
-// Report… → Save as PowerPoint: writes wmap's report slides (`renderReportSlides`) as a .pptx, slide for slide as the HTML
+// Presentation… → Save as PowerPoint: writes wmap's report slides (`renderReportSlides`) as a .pptx, slide for slide as the HTML
 // deck lays them out (the same breaks, sizes and colours, at 96 px to the inch), with tables as PowerPoint tables a user
 // can edit. pptxgenjs is loaded on first use, so it costs nothing until a report is saved this way.
 

@@ -1,7 +1,7 @@
 /**
  * Lesson 13 — Presentations. Screenshots for docs/learn/13-presentations.md.
  *
- * The Report… dialog on the sample lot: the toolbar button, the ready-made presentations in the picker, the title it
+ * The Presentation… dialog on the sample lot: the toolbar button, the ready-made presentations in the picker, the title it
  * takes, the list of sections and their charts, the three ways to make the presentation (Present, Save as HTML…,
  * Save as PowerPoint…), saving a choice under your own name, and Add to report in an Insights chart's menu. Present and
  * the two saves open a window or write a file, so they are shown by their buttons only. Run by scripts/lesson-shots.mjs.
@@ -25,19 +25,19 @@ export const scenario = {
   beats: [
     {
       id: '01-report-button',
-      title: 'Report… in the toolbar opens the presentation dialog',
+      title: 'Presentation… in the toolbar opens the presentation dialog',
       steps: [
         ['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'],
         PARK,
       ],
-      checks: [isVisible('button:has-text("Report…")', 'the Report… button is in the toolbar')],
-      shots: [{ name: 'report-button', clip: { rect: { x: 0, y: 0, width: 1280, height: 70 } }, callouts: [['button:has-text("Report…")', { pad: 3 }]] }],
+      checks: [isVisible('button:has-text("Presentation…")', 'the Presentation… button is in the toolbar')],
+      shots: [{ name: 'report-button', clip: { rect: { x: 0, y: 0, width: 1280, height: 70 } }, callouts: [['button:has-text("Presentation…")', { pad: 3 }]] }],
     },
     {
       id: '02-dialog',
       title: 'The dialog: a ready-made presentation, its title, and the list of sections',
-      steps: [['click', 'button:has-text("Report…")'], ['wait', 900]],
-      checks: [isVisible(DIALOG, 'the Report… dialog is open'), hasText(DIALOG, 'What stands out')],
+      steps: [['click', 'button:has-text("Presentation…")'], ['wait', 900]],
+      checks: [isVisible(DIALOG, 'the Presentation… dialog is open'), hasText(DIALOG, 'What stands out')],
       shots: [{ name: 'report-dialog', clip: full }],
     },
     {

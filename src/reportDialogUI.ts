@@ -1,4 +1,4 @@
-// Report…: choose what a report holds (its sections and charts, in order), keep the choice under a name, and make the
+// Presentation…: choose what a report holds (its sections and charts, in order), keep the choice under a name, and make the
 // report as a slide deck to present in the browser, or save as HTML or PowerPoint. A configuration is saved as it is
 // changed, as plots are, so Close only closes. wmap makes the report (`renderReportDeck`, and `renderReportSlides` for
 // reportPptx.ts to write) and says what it can hold (`reportContents`); this dialog is tsmap's choice of it.
@@ -88,7 +88,7 @@ export function openReportDialog(options: ReportDialogOptions): void {
   };
 
   const handle = openModal({
-    title: `Report (${scope === 'lot' ? `${options.maps.length} wafer${options.maps.length === 1 ? '' : 's'}` : options.fields.wafer ?? 'wafer'})`,
+    title: `Presentation (${scope === 'lot' ? `${options.maps.length} wafer${options.maps.length === 1 ? '' : 's'}` : options.fields.wafer ?? 'wafer'})`,
     sizing: 'content',
     contentSize: { width: 'min(92vw, 900px)', height: 'min(88vh, 760px)' },
     bodyOverflow: 'hidden',

@@ -290,7 +290,7 @@ const SCENES = [
 // toolbar button opens itself (Report…) is named by the button's text, with no
 // menu: `[button, text, { direct: true }]`.
 const DIALOGS = [
-  ['#report-btn', 'Report…', { direct: true }],
+  ['#report-btn', 'Presentation…', { direct: true }],
   ['#lot-btn', 'Splits…'],
   ['#lot-btn', 'Bin definitions…'],
   ['#lot-btn', 'Diameter & edge exclusion…'],

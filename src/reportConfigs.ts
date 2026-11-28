@@ -18,7 +18,7 @@ import { storageKey } from './storageKeys';
 const KEY = storageKey('tsmap:report-configs');
 /**
  * 3: the ready-made presentations come from wmap (`presentationPresets`) and can be ticked together. The copies earlier
- * versions stored of their own ready-made configurations are dropped (Report… was not yet released).
+ * versions stored of their own ready-made configurations are dropped (Presentation… was not yet released).
  */
 const VERSION = 3;
 
