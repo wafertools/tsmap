@@ -80,7 +80,12 @@ const unreleasedHint = unreleasedLine >= 0 && unreleasedLine + 1 < entries[0].li
     `already bumped them, and run npm version again`
   : '';
 
-if (entries[0].version !== pkgVersion) {
+// During `npm version`, `preversion` builds the web app (whose prebuild runs this check) before package.json is bumped,
+// so a heading written for the release in progress is ahead of it. npm_new_version is set only then, and survives the
+// nested `npm run` calls; outside `npm version` the heading must match package.json.
+const preparingRelease = process.env.npm_new_version === entries[0].version;
+
+if (entries[0].version !== pkgVersion && !preparingRelease) {
   fail(
     `package.json is at ${pkgVersion} but the newest CHANGELOG heading is ` +
       `[${entries[0].version}] (line ${entries[0].line}) — add the entry for ${pkgVersion} ` +
@@ -172,5 +177,6 @@ if (problems.length) {
 }
 
 console.log(
-  `changelog OK — ${entries.length} entries, newest [${entries[0].version}] matches package.json`
+  `changelog OK — ${entries.length} entries, newest [${entries[0].version}] ` +
+    (entries[0].version === pkgVersion ? 'matches package.json' : 'is the release being prepared')
 );

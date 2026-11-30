@@ -51,6 +51,8 @@ if (!existsSync(join(DIST, 'index.html'))) {
       await page.getByRole('button', { name: 'Load sample data' }).click();
       await page.getByRole('menuitem', { name: new RegExp(`^${row}`) }).click();
       await page.waitForSelector('.wmap-gallery-card', { timeout: 180_000 }).catch(() => {});
+      // The load is named when it has finished, after the first cards are on screen.
+      await page.waitForFunction((name) => document.querySelector('#file-label')?.textContent?.includes(name), zip, { timeout: 60_000 }).catch(() => {});
       const n = await cards(page);
       const title = await page.textContent('#file-label').catch(() => '');
       if (n !== 25) fail(`Load sample data, ${row}: ${n} wafer cards, expected 25`);
