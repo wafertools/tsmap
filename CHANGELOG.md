@@ -49,6 +49,10 @@ technical record, including internal changes.
 - **The toolbar menus work from the keyboard.** Setup, Open files, Add files, Help, Preferences and the recent definitions files menu are menus to assistive technology (`role="menu"`, their rows menu items, a toggle row a checkbox item). Focus starts on the first row; the arrow keys, Home and End move between rows, Enter and Space choose one, and Escape or Tab closes the menu with focus back on its button. A greyed row can still be reached, so its hint explains why it is unavailable. This uses wafermap's `wireMenuA11y`.
 - **Saved charts are charts throughout the app.** The Insights tab is **My charts**, and its buttons (**New chart**, **Import charts…**, **Export charts…**, **Delete all charts…**), the drill-down menu's **Charts** section, the settings files, the report dialog and the messages about a charts file say chart (wafermap). The command line still takes `--plots`, and the saved file keeps its `wafermap-plots` format.
 
+### Fixed
+
+- **Saved map pictures name their colours** (wafermap): **Gallery image** has the lot's legend and yield above the grid, and a wafer card's **Save image** has a legend beside the wafer.
+
 ## [0.2.4] — 2026-11-07
 
 ### Changed
