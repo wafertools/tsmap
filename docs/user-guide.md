@@ -467,6 +467,10 @@ program ships without limits (common for characterisation/test-vehicle work, whe
 from simulation or are defined and adjusted separately), or when you need to correct a test's
 parametric/functional classification.
 
+You can also work without limits. When no test has limits or a pass/fail result, the Insights
+Overview shows under **Tests** how the test values of each fail bin differ from those of the passing
+dies, and which tests change from wafer to wafer.
+
 **Saving** writes a plain-text `.csv` file with every selected test's number, current display
 name, and current effective limits/units/type. **Loading** reads that file back, restores the
 selection, and applies whatever the file specifies as overrides on top of the parsed data —

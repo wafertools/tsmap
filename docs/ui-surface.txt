@@ -1559,6 +1559,7 @@ Controls:
   · Filter Site  [opens dialog]
   · Filter Hard bin  [opens dialog]
   · Filter Soft bin  [opens dialog]
+  · Filter Pass / fail  [opens dialog]
   · Filter PAT  [opens dialog]
   · Filter PAT tests  [opens dialog]
   · Filter vth_n_mV (mV)  [opens dialog]
@@ -1662,6 +1663,7 @@ Controls:
   · Filter Site  [opens dialog]
   · Filter Hard bin  [opens dialog]
   · Filter Soft bin  [opens dialog]
+  · Filter Pass / fail  [opens dialog]
   · Filter PAT  [opens dialog]
   · Filter PAT tests  [opens dialog]
   · Filter vth_n_mV (mV)  [opens dialog]
@@ -1708,6 +1710,7 @@ Controls:
   · Plot Site  [checkbox, unchecked]
   · Plot Hard bin  [checkbox, unchecked]
   · Plot Soft bin  [checkbox, unchecked]
+  · Plot Pass / fail  [checkbox, unchecked]
   · Plot vth_n_mV (mV)  [checkbox, unchecked]
   · Plot vth_p_mV (mV)  [checkbox, unchecked]
   · Plot idsat_n_uA (uA)  [checkbox, unchecked]
@@ -2002,6 +2005,8 @@ Menu — X axis:
     · Wafer order
     · Yield
     · Dies
+    · Passing dies
+    · Failing dies
     · Temperature
     · Test date
     · Test station
@@ -2053,7 +2058,9 @@ Menu — Y axis:
     · Radial position
     · Wafer order
     · Yield — Yield is per wafer: use a bar or line chart  [disabled]
-    · Dies
+    · Dies — Dies is a count: use a bar, line or heatmap  [disabled]
+    · Passing dies — Passing dies is a count: use a bar, line or heatmap  [disabled]
+    · Failing dies — Failing dies is a count: use a bar, line or heatmap  [disabled]
     · Temperature
     · Test date
     · Test station
@@ -2117,12 +2124,15 @@ Menu — Colour:
     · Quadrant
     · Hard bin
     · Soft bin
+    · Pass / fail
     · Site
     · PAT
     · Wafer
     · Wafer order
     · Yield
     · Dies
+    · Passing dies
+    · Failing dies
     · Split
     · Lot
     · Part type

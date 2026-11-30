@@ -16,12 +16,13 @@ technical record, including internal changes.
 
 ### Changed
 
-- **The top row has fixed places.** From the left: the file or lot, Plot mode, **Colours**, **View**, **Summary**, **Maps | Insights**, **Filter…**, **Reports**, Expand and Help. **Maps | Insights** and **Filter…** stay at the same place from the right edge in both views. Button words shorten, then go, as the window narrows, and keep the same state when you switch between Maps and Insights.
+- **The top row has fixed places.** From the left: the file or lot, Plot mode, **Colours**, **View**, **Summary**, **Maps | Insights**, **Filter…** and **Reports**, then Expand on a single map. **Maps | Insights** and **Filter…** stay at the same place from the right edge in both views. Button words shorten, then go, as the window narrows, and keep the same state when you switch between Maps and Insights.
 - **View ▾** holds the overlays, the legend position, the orientation, the gallery columns and **Select the same dies on every wafer**; **Greyscale** joins **Reverse gradient** in **Colours**. **Reports ▾** holds the Summary report, Data tables and the gallery image. **Layout diagnostics** is listed only while Compact layout is on.
 - **Small text is body size where you read or click it.** Links, headings, table column headings and descriptions in the Summary panel and Insights are 12 px; the 11 px size is for counts and short sub-labels. The selected item of tabs and segmented controls reads at 4.5:1 or more in every colour theme.
 - **A gallery's fields fit the room.** The identity strip shows as many fields as the row has room for, and a wafer card in its own window keeps its fields apart.
 - **Insights bar charts show their values.** Yield by wafer and the bin pareto label the bars; **Columns** on Insights sets the charts per row.
 - **Clicking a figure opens exactly the dies it counts** (wafermap): a chart bar, point or cell, a legend entry, a table cell or a Summary panel row opens or shows the dies behind its figure, and the menu names what was clicked. The chart editor offers **Pass / fail**, **Passing dies** and **Failing dies**, and its other controls follow each choice at once.
+- **A lot with no limits or pass/fail results has a Tests section in the Insights Overview** (wafermap): **Test shifts in each fail bin** compares the test values of each fail bin with those of the passing dies, beside **Tests by wafer**.
 - Changing the colour theme keeps you on the same page, Insights tab and view, with the same selections; the maps and charts are repainted in place.
 
 - **One yield scale in tsmap's charts, heatmaps and Summary strip, and one set of colours for splits.** Yields and pass rates run from dark red and orange to pale blue, in lightness that changes one way only, counts from the quiet card colour to dark red, and a split keeps the same colour in every chart and on the map (wafermap). A wafer is coloured only where colour is the only way to tell wafers apart.

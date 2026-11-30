@@ -128,6 +128,8 @@ Soft bins (lesson 00) are numbered separately from hard bins, so the two charts 
 
 Beside the pareto, **Tests behind each bin** is a table of the fail bins against the tests. Each cell counts the dies in that bin that fail that test, so you can see which test puts dies in which bin. A die that fails several tests counts under each. Click a count for its dies.
 
+A lot with no limits or pass/fail results has no failing tests to count. Its **Tests** section compares the test values of each fail bin with those of the passing dies instead.
+
 ---
 
 <!-- _class: split -->
