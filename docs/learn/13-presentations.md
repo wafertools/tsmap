@@ -21,9 +21,9 @@ Learn tsmap
 
 # In this lesson
 
-When you have found something in a lot, you often need to show it to other people. **Report…** turns what tsmap shows into a slide presentation, so you do not have to copy charts one by one.
+When you have found something in a lot, you often need to show it to other people. **Presentation…** turns what tsmap shows into a slide presentation, so you do not have to copy charts one by one.
 
-- Open the **Report…** dialog and choose a ready-made presentation
+- Open the **Presentation…** dialog and choose a ready-made presentation
 - Choose which sections and charts it holds
 - Present it, or save it as an HTML file or a PowerPoint file
 - Keep your own choice under your own name
@@ -36,25 +36,25 @@ When you have found something in a lot, you often need to show it to other peopl
 
 ---
 
-<!-- covers: Report…; tsmap guide › Presentations: Report… -->
+<!-- covers: Presentation…; tsmap guide › Presentations -->
 
-# The Report… button
+# The Presentation… button
 
-**Report…** is in the toolbar. It appears when a lot or a wafer is open. Click it to open the dialog where you choose what the presentation holds.
+**Presentation…** is in the toolbar. It appears when a lot or a wafer is open. Click it to open the dialog where you choose what the presentation holds.
 
-![The toolbar, with Report… outlined](images/13/report-button.png)
+![The toolbar, with Presentation… outlined](images/13/report-button.png)
 
 ---
 
-<!-- covers: Report… › Presentation: What stands out; Report… › Close -->
+<!-- covers: Presentation… › Presentation: What stands out; Presentation… › Close -->
 
-# The Report… dialog
+# The Presentation… dialog
 
 At the top, **Presentation** names the ready-made presentation in use. **Title** is the title of the first slide: it already holds the name of the presentation and the lot. Below is the list of sections and their charts.
 
 The dialog stays open when you make a presentation, so you can present it and save it without choosing again. **Close** shuts it.
 
-![The Report dialog](images/13/report-dialog.png)
+![The Presentation dialog](images/13/report-dialog.png)
 
 ---
 
@@ -88,7 +88,7 @@ Type over **Title** to use your own words. **Subtitle** adds a second line to th
 
 ---
 
-<!-- covers: Report section or chart; Report… › Select all; Report… › Select none; Report… › Move up; Report… › Move down -->
+<!-- covers: Report section or chart; Presentation… › Select all; Presentation… › Select none; Presentation… › Move up; Presentation… › Move down -->
 
 # Sections and charts
 
@@ -100,7 +100,7 @@ Each section has a tick box. Under a section are its charts. A chart is in the p
 
 ---
 
-<!-- covers: Report… › Choose tests… -->
+<!-- covers: Presentation… › Choose tests… -->
 
 # Choose tests
 
@@ -116,7 +116,7 @@ The line next to **Tests** says which tests are chosen. It reads **All tests** u
 
 ---
 
-<!-- covers: Report… › Present; Report… › Save as HTML…; Report… › Save as PowerPoint… -->
+<!-- covers: Presentation… › Present; Presentation… › Save as HTML…; Presentation… › Save as PowerPoint… -->
 
 # Present, or save
 
@@ -136,7 +136,7 @@ To make a PDF, click **Present**. In the browser, use **Print** and choose **Sav
 
 ---
 
-<!-- covers: Report… › Save as…; Report… › Rename…; Report… › Restore -->
+<!-- covers: Presentation… › Save as…; Presentation… › Rename…; Presentation… › Restore -->
 
 # Your own presentation
 
@@ -163,7 +163,7 @@ You can also add a chart while you read it. In Insights, open the **⋯** menu o
 
 # Try it yourself
 
-1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data ▾ → Process corner lot**, then click **Report…**
+1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data ▾ → Process corner lot**, then click **Presentation…**
 2. Read the **Title** field: what does it say?
 3. Click **Presentation** and tick **Yield**: how does the title change?
 4. Click **Select none**: what does the dialog say under the list?
@@ -183,12 +183,12 @@ You can also add a chart while you read it. In Insights, open the **⋯** menu o
 
 # Recap
 
-- **Report…** makes a slide presentation of what tsmap shows
+- **Presentation…** makes a slide presentation of what tsmap shows
 - A ready-made presentation is a good start; tick sections and charts to change it
 - **Present**, **Save as HTML…** and **Save as PowerPoint…** make the same slides in three ways
 - **Save as…** keeps your own choice, and **Add to report** adds a chart you are reading
 
-More in the [user guide](../user-guide.md#presentations-report)
+More in the [user guide](../user-guide.md#presentations)
 
 ---
 

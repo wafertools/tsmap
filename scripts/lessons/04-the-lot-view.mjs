@@ -12,12 +12,14 @@ import { isVisible, hasText } from '../lib/checks.mjs';
 import { SAMPLEDATA } from '../lib/paths.mjs';
 
 const EDGE = `${SAMPLEDATA}/EDGE-LOT-01.zip`;
-const GT = '[data-wmap-toolbar="gallery"]';
+const GT = '[data-wmap-chrome-row]:has([data-wmap-view-switch])';
 const CARD = '.wmap-gallery-card';
 const BIN = '[role="dialog"]:has(input[aria-label="Tick every row that matches the filter"])';
 const DIALOG = 'div[role="dialog"]';
 const btn = (label) => `${GT} button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
-const SAME = `${GT} button[aria-label^="Select the same dies"]`;
+// The mode is switched on in View → Selection; while it is on, a pill in the top row says so and counts the selected die positions.
+const SAME = `${GT} button[data-wmap-select-across]`;
+const SAME_ROW = `[role="menu"][aria-label="View"] [role^="menuitem"]:has-text("Select the same dies on every wafer")`;
 const menu = (label) => `[role="menu"][aria-label="${label}"]`;
 const row = (text) => `[role^="menuitem"]:has-text("${text}")`;
 const PARK = ['hover', '#toolbar-title'];
@@ -51,7 +53,7 @@ export const scenario = {
     {
       id: '01-gallery',
       title: 'EDGE-LOT-01 as a gallery, with the Summary panel closed to give the cards room',
-      steps: [['loadFile', EDGE], ['waitForWafers'], ['click', '[data-wmap-summary-close]'], ['wait', 800], PARK],
+      steps: [['loadFile', EDGE], ['waitForWafers'], ['click', 'button[data-wmap-summary-toggle]:visible'], ['wait', 800], PARK],
       checks: [{
         name: 'eight-cards',
         describe: 'the gallery shows 8 wafer cards',
@@ -115,7 +117,7 @@ export const scenario = {
     {
       id: '07b-sample-lot',
       title: 'The sample lot for the rest of the session: its corners are already assigned as splits',
-      steps: [['click', '#reset-btn'], ['wait', 800], ['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'], ['click', '[data-wmap-summary-close]'], ['wait', 800], PARK],
+      steps: [['click', '#reset-btn'], ['wait', 800], ['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'], ['click', 'button[data-wmap-summary-toggle]:visible'], ['wait', 800], PARK],
       checks: [{
         name: 'full-lot-cards',
         describe: 'the gallery shows 25 wafer cards',
@@ -182,23 +184,23 @@ export const scenario = {
     },
     {
       id: '08-same-dies-off',
-      title: 'Select the same dies on every wafer, off',
-      steps: [PARK],
+      title: 'View → Selection → Select the same dies on every wafer, off',
+      steps: [['click', btn('View')], ['wait', 300], PARK, ['wait', 300]],
       checks: [{
         name: 'same-dies-off',
-        describe: 'the toggle says it is off',
-        get: (page) => page.locator(SAME).getAttribute('aria-label'),
-        expect: (v) => v.includes(': off'),
+        describe: 'the Selection row is not ticked',
+        get: (page) => page.locator(SAME_ROW).getAttribute('aria-checked'),
+        expect: (v) => v === 'false',
       }],
-      shots: [{ name: 'same-dies-toggle', clip: { target: GT, pad: 40 }, callouts: [[SAME, { pad: 2 }]] }],
+      shots: [{ name: 'same-dies-toggle', clip: { target: menu('View'), pad: 70 }, callouts: [[SAME_ROW, { pad: 2 }], [btn('View'), { pad: 2 }]] }],
     },
     {
       id: '09-same-dies-on',
       title: 'On, a box dragged on one wafer selects the same die positions on all of them',
-      steps: [['click', SAME], ['wait', 400], ['drag', `${CARD} canvas`, [0.5, 0.4], [0.7, 0.6]], PARK],
+      steps: [['click', SAME_ROW], ['wait', 400], ['press', 'Escape'], ['wait', 300], ['drag', `${CARD} canvas`, [0.5, 0.4], [0.7, 0.6]], PARK],
       checks: [{
         name: 'positions-selected',
-        describe: 'the toggle counts the selected die positions',
+        describe: 'the pill in the top row counts the selected die positions',
         get: (page) => page.locator(SAME).getAttribute('aria-label'),
         expect: (v) => v.includes('die positions selected'),
       }],
@@ -206,13 +208,13 @@ export const scenario = {
     },
     {
       id: '10-same-dies-clear',
-      title: 'Clicking the button clears the selection; once more turns it off',
+      title: 'Clicking the pill clears the selection; once more turns the mode off',
       steps: [['click', SAME], ['wait', 400], ['click', SAME], ['wait', 400], PARK],
       checks: [{
         name: 'same-dies-off-again',
-        describe: 'the toggle is off again',
-        get: (page) => page.locator(SAME).getAttribute('aria-label'),
-        expect: (v) => v.includes(': off'),
+        describe: 'the pill has gone: the mode is off again',
+        get: (page) => page.locator(SAME).isVisible(),
+        expect: (v) => v === false,
       }],
     },
     {

@@ -53,7 +53,7 @@ A band at the rim of the wafer, measured in millimetres, that is left out of yie
 The cut in the edge of a wafer that tells machines which way round it is: a small V-shaped notch, or on older wafers a straight flat. Orientation turns the drawn map to match your convention; the dies' coordinates never change. Lesson [02](02-reading-a-map.md).
 
 ## Test limits
-The range a test's value must fall in for the die to pass: the low and high limits stored in the test program. In Test Value mode a die outside them is marked ▽ (below) or △ (above). Lesson [02](02-reading-a-map.md).
+The range a test's value must fall in for the die to pass: the low and high limits stored in the test program. In Test value mode a die outside them is marked ▽ (below) or △ (above). Lesson [02](02-reading-a-map.md).
 
 ## Verdict
 A go or no-go result: the pass or fail the tester recorded for a die on a test, or a derived test that gives yes or no. It can differ from what the limits say; guard bands are one reason. A verdict has no value to plot, so charts treat it as a category. Lessons [02](02-reading-a-map.md) and [10](10-your-own-plots.md).
@@ -74,13 +74,13 @@ A name you give a wafer that the data file does not include, such as a process c
 Every wafer of a lot laid over the others, so each die position shows a count or a combined value across the wafers. One wafer's pattern can be chance; the same positions failing on many wafers is not. Lesson [04](04-the-lot-view.md).
 
 ## Wafer attribute
-A fact about a whole wafer rather than a die: its lot, product, test program, temperature, operator or test date, or a split you gave it. A wafer attribute tells wafers apart, and it is what **Group by** pools them on. Lessons [01](01-getting-data-in.md) and [05](05-insights-yield.md).
+A fact about a whole wafer rather than a die: its lot, product, test program, temperature, operator or test date, or a split you gave it. A wafer attribute tells wafers apart, and it is what **Group by** groups them on. Lessons [01](01-getting-data-in.md) and [05](05-insights-yield.md).
 
 ## Group by
-Pools whole wafers by a wafer attribute for every chart on the Insights tab, so each chart draws one group for each value. It takes wafer attributes only; to separate the dies within each wafer use **Compare by**. One wafer has nothing to group, so it appears only for a lot. Lessons [05](05-insights-yield.md) and [10](10-your-own-plots.md).
+Groups whole wafers by a wafer attribute for every chart on the Insights tab, so each chart draws one group for each value. It takes wafer attributes only; to separate the dies within each wafer use **Compare by**. One wafer has nothing to group, so it appears only for a lot. Lessons [05](05-insights-yield.md) and [10](10-your-own-plots.md).
 
 ## Compare by
-What one chart separates its marks by: its **Colour** and, on a bar or box, its **Categories**. It can use a wafer attribute, or a ring, bin, site or verdict. Where **Group by** pools wafers for the whole tab, Compare by acts on a single chart. Lesson [10](10-your-own-plots.md).
+What one chart separates its marks by: its **Split and colour by** and, on a bar or box, its **Categories (X axis)**. It can use a wafer attribute, or a ring, bin, site or verdict. Where **Group by** groups wafers for the whole tab, Compare by acts on a single chart. Lesson [10](10-your-own-plots.md).
 
 ## Die region
 A category a die falls into from where it sits, worked out rather than recorded: its ring, quadrant, reticle cell or reticle shot. A die belongs to all of them at once, which is why a region can separate the dies in a chart but is never a **Group by** choice. Lessons [10](10-your-own-plots.md) and [11](11-unusual-wafers.md).

@@ -47,13 +47,13 @@ A multi-project wafer shares one wafer between several products. Each reticle ho
 ---
 
 <!-- _class: split -->
-<!-- covers: Overlays › ✓Compact layout; Overlays › Layout diagnostics -->
+<!-- covers: View › ✓Compact layout -->
 
 # Compact layout
 
-tsmap can tidy this up for you. When the occupied columns and rows repeat at a regular pitch, **Overlays** offers **Compact layout** and **Layout diagnostics** at the top.
+tsmap can tidy this up for you. When the occupied columns and rows repeat at a regular pitch, the **View** menu offers **Compact layout** at the top of its overlays. While it is on, **Layout diagnostics** is listed beside it.
 
-![The Overlays menu with Compact layout and Layout diagnostics](images/11/overlays-compact.png)
+![The View menu with Compact layout offered](images/11/overlays-compact.png)
 
 ---
 
@@ -71,7 +71,7 @@ In the compact layout, empty rows and columns are removed and each group of dies
 
 # Layout diagnostics
 
-If a layout is not recognised as you expect, this window shows what the detector saw: counts and scores only, with no positions, bins or wafer names, so nothing about your data leaves with it. Use **Copy** or **Save as file**, then send the result to whoever supports tsmap.
+With Compact layout on, **View → Layout diagnostics** opens a window that shows what the detector saw: counts and scores only, with no positions, bins or wafer names, so nothing about your data leaves with it. Use **Copy** or **Save as file**, then send the result to whoever supports tsmap.
 
 ![The Layout diagnostics window](images/11/layout-diagnostics.png)
 
@@ -270,13 +270,13 @@ Here the field is 4 dies wide and 3 high. **Apply** takes effect at once. **Clea
 ---
 
 <!-- _class: side -->
-<!-- covers: Overlays › ✓Reticle grid; glossary › Reticle shot -->
+<!-- covers: glossary › Reticle shot -->
 
 # Reticle grid
 
-**Overlays ▾ → Reticle grid** hides or shows it. Charts gain two fields: **Reticle cell**, a die's place inside the field, and **Reticle shot**, which exposure it came from.
+**View ▾ → Reticle grid** hides or shows it. Charts gain two fields: **Reticle cell**, a die's place inside the field, and **Reticle shot**, which exposure it came from.
 
-![The Overlays menu with Reticle grid ticked](images/11/overlays-reticle.png)
+![The View menu with Reticle grid ticked](images/11/overlays-reticle.png)
 
 ---
 
@@ -332,7 +332,7 @@ The tooltip on a grey die names the excluded value, and the Statistics table in 
 
 # Try it yourself
 
-1. Open the [multi-project wafer](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-multi-project.csv&dataFormat=csv), **Continue →**, then **Overlays → Compact layout**
+1. Open the [multi-project wafer](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-multi-project.csv&dataFormat=csv), **Continue →**, then **View → Compact layout**
 2. Open the [wafers without positions](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-coordless.stdf&dataFormat=stdf): open W03's **View die list**
 3. Open the [clamped readings](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-validity.csv&dataFormat=csv) and switch **Exclude values outside limits…** between **Validity limits** and **Off**
 4. Open the [retested lot](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-retest.csv&dataFormat=csv), **Continue →**, then try each choice in **Setup ▾ → Retests…** and watch the yield

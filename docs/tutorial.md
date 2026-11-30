@@ -133,7 +133,7 @@ Any of these work from the lot view:
 - **Data tables** (beside the report button) — the underlying numbers as tables of statistics, dies and wafers, each
   with **Export CSV** and **Copy**. A filter button on each column heading narrows a table first, and **Rows: Filtered | All**
   chooses which rows a file holds.
-- **Download gallery PNG** (camera icon in the toolbar) — the wafer grid as an image.
+- **Reports → Gallery image** — the wafer grid as one image.
 
 ## What you have done
 

@@ -192,11 +192,11 @@ The lot header shows the lot, part type, program and other fields read from the 
 
 ---
 
-# <span class="badge" role="img" aria-label="callout 3">3</span> The map toolbar
+# <span class="badge" role="img" aria-label="callout 3">3</span> The map controls
 
-The map toolbar controls what the maps show and how they look. Lesson 02 takes it button by button.
+The controls in the top row decide what the maps show and how they look: **Plot mode**, **Colours**, **View**, then **Summary**. **Filter…** and **Reports** follow the **Maps | Insights** switch. Lesson 02 takes them one by one.
 
-![The map toolbar](images/00/area-3-map-toolbar.png)
+![The map controls](images/00/area-3-controls.png)
 
 ---
 
@@ -229,7 +229,7 @@ Each wafer gets its own wafer map. Click the ▾ beside its name to show the waf
 ---
 
 <!-- _class: side -->
-<!-- covers: Summary; Close the Summary panel -->
+<!-- covers: Summary -->
 
 # <span class="badge" role="img" aria-label="callout 7">7</span> The Summary panel
 
@@ -301,7 +301,7 @@ tsmap is quick to pick up. Load a file and you can start looking at it straight 
 
 - A wafer map shows every die of a wafer, coloured by its bin or a test value; yield is the share that pass
 - tsmap runs in the browser or as a desktop app, and keeps your files local
-- The screen has eight areas: toolbar, lot header, map toolbar, views, legend, wafers, Summary and log
+- The screen has eight areas: toolbar, lot header, map controls, views, legend, wafers, Summary and log
 
 You now know the words and where things are. The next lesson is about getting your own data in.
 

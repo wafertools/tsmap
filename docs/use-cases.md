@@ -22,8 +22,8 @@ losses are random or structured.
 1. Open the lot. Import the tests you care about — bin and yield data is preserved regardless
    of the test selection, so you can select none and still do the whole of this workflow.
 2. In the **Summary** panel (headed with the lot ID when every wafer shares one), read the lot's **Yield** and **Worth a look**.
-3. Scroll to **Wafer Yield** and switch the **Slot | Yield** toggle to **Yield**. The list
-   re-sorts worst-first.
+3. Click **All wafers ▸** under the strip of wafer yields. The list shows every wafer with its
+   yield, lowest first.
 4. Expand the worst wafer (**⤢** on its card).
 5. Set **Plot mode → Soft bin** to resolve *how* the dies failed rather than just whether.
 
@@ -83,10 +83,11 @@ either shows a genuine trend or reveals that a high *r* came from something else
 - **Always look at the scatter, never the *r* alone.** A single tight cluster plus a few
   outliers, or two separated groups, can both produce a high *r* that means nothing like what
   it appears to.
-- **Pooling wafers can manufacture correlation.** *r* is computed across every die in scope by
-  default; if two wafers sit at different offsets, that between-wafer separation alone creates
-  a trend. Use the **All wafers ▾** scope picker on either panel to re-check a single wafer.
-  If the correlation vanishes, it was a between-wafer effect, not a per-die one.
+- **Wafers together can make a correlation.** The matrix reads **Within wafers** by default:
+  each wafer's mean is taken off every test first. With **All dies together**, two wafers at
+  different offsets can make a trend from that offset alone. Compare the two, or pick one wafer
+  with the **All wafers ▾** picker. If the correlation vanishes, it was a difference between
+  wafers, not a relationship die to die.
 - The matrix hides weak pairs and caps how many tests it shows (**Max tests:**) — an absent
   cell is not evidence of no relationship.
 
@@ -114,7 +115,7 @@ carry them as `lvl` and `uvl` columns, and a [test-definitions file](user-guide.
 1. Open the file. The column mapping dialog reads `lvl` and `uvl` as the low and high validity limits.
 2. Choose **Plot mode → Test value ▶** and pick a test. With **Setup ▾ → Exclude values outside limits…** on its default,
    **Validity limits**, the clamped dies are grey on the map: they are missing, not failing.
-3. Open the Summary panel's Test Values table. The count of excluded values sits beside **N**, in the **Excl.** column.
+3. Open **Reports → Data tables → Statistics**. In the **Test values** table the count of excluded values sits beside **N**, in the **Excl.** column.
 4. Open **Insights → Distributions**. The histogram and box plot captions give the same count, and the scale follows the real readings.
 5. Switch to **Off** and look again. The clamps return as extreme values, and the scale, the mean and σ move with them.
 

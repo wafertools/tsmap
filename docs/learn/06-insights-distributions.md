@@ -35,11 +35,11 @@ Yield tells you how many dies passed. The measurements behind it tell you how cl
 
 ---
 
-<!-- covers: Distributions; Capability, Ppk and the goal plot; chart › Test value distribution; chart › Value histogram -->
+<!-- covers: Distributions; Capability, Ppk and the goal plot; chart › Test value distribution; chart › Value histogram; Test by test; All tests -->
 
 # The Distributions tab
 
-This tab is about how values spread. It answers "are my tests healthy, or close to failing?" It is in two parts. **Test by test** comes first and shows one test in several charts. **All tests** follows, with every test on one chart.
+This tab is about how values spread. It answers "are my tests healthy, or close to failing?" It is in two parts, linked from the line under the tabs. **Test by test** comes first and shows one test in several charts. **All tests** follows, with every test on one chart.
 
 ![The Distributions tab](images/06/distributions.png)
 
@@ -347,13 +347,13 @@ Every chart is drawn from numbers, and you can have them. **Data**, the tab afte
 
 ---
 
-<!-- covers: Data; Statistics; Test values CSV; Functional CSV; chart › Statistics table -->
+<!-- covers: Data; Statistics; chart › Statistics table -->
 
 # Statistics
 
-The **Data** tab holds the same numbers as tables, in three sub-tabs: Statistics, Wafers and Dies. Statistics has two tables, each with its own CSV button: <span class="badge" role="img" aria-label="callout 1">1</span> **Test values CSV**, and **Functional CSV** under the table of functional tests. **Below lo** and **Above hi** count the dies outside each limit.
+The **Data** tab holds the same numbers as tables, in three sub-tabs: Statistics, Wafers and Dies. Statistics has two tables, test values and functional tests. <span class="badge" role="img" aria-label="callout 1">1</span> **Export CSV** and **Copy** ask which table you want. **Below lo** and **Above hi** count the dies outside each limit.
 
-![The Statistics table with the Test values CSV button outlined](images/06/data-statistics.png)
+![The Statistics table with Export CSV outlined](images/06/data-statistics.png)
 
 ---
 
@@ -376,11 +376,11 @@ Here the statistics are **By** site: each test has a row for each of the four te
 
 ---
 
-<!-- covers: Wafers; chart › Wafers table -->
+<!-- covers: Wafers; chart › Wafers table; * fields are the same on every wafer ▸ -->
 
 # Wafers
 
-The Wafers table has one row per wafer: its lot fields, die counts, yield, a column for each bin, and the mean of each test.
+The Wafers table has one row per wafer: its fields, die counts, yield, a column for each bin, and the mean of each test. The fields that are the same on every wafer, such as the lot, are not repeated down a column: the link above the table lists them.
 
 ![The Wafers table](images/06/data-wafers.png)
 
@@ -390,7 +390,7 @@ The Wafers table has one row per wafer: its lot fields, die counts, yield, a col
 
 # Dies
 
-The Dies table has one row per die: position, ring, quadrant, site, bins, every test and the PAT verdict. **Copy** puts it on the clipboard and **Export CSV** saves a file; **Wide** has a column per test, **Long** a row per die and test.
+The Dies table has one row per die: its wafer and the wafer's fields that put wafers into groups (split, temperature, tester and others), then position, ring, quadrant, site, bins, every test and the PAT verdict. **Copy** puts it on the clipboard and **Export CSV** saves a file; **Wide** has a column per test, **Long** a row per die and test.
 
 ![The Dies table](images/06/data-dies.png)
 

@@ -169,7 +169,7 @@ nor excluded with a reason. It checks two lists:
   counts when it has text of its own, so one that only groups others does not.
 
 Topics catch what the control list cannot: a control that only appears in another state (an
-overlay of Test Value mode, an option of one chart type) and an idea that is no control at all.
+overlay of Test value mode, an option of one chart type) and an idea that is no control at all.
 A new section in either guide is reported until a deck teaches it.
 
 A slide declares what it covers in an HTML comment, names separated by semicolons. Controls and

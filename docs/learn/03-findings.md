@@ -51,7 +51,7 @@ This is the best place to start. The panel docks beside the maps and describes t
 
 # Open and close it
 
-<span class="badge" role="img" aria-label="callout 1">1</span> **Summary** opens and closes the panel. The **▸** at the end of the panel's title closes it too.
+<span class="badge" role="img" aria-label="callout 1">1</span> **Summary** opens and closes the panel. The panel has no close button of its own.
 
 ![The Summary button in the row above the maps](images/03/summary-button.png)
 
@@ -216,7 +216,7 @@ Counts of dies outside a test's limits are not listed here. They are in the **Fa
 
 # The report
 
-**Summary report**, under the yield at the top of the panel, opens the report. It follows the panel: the summary, Worth a look, then the tables. Its **Findings** table lists every finding tsmap made.
+**Summary report**, in the **Reports** menu of the top row, opens the report. It follows the panel: the summary, Worth a look, then the tables. Its **Findings** table lists every finding tsmap made.
 
 The wafers of the sample lot form two groups that were tested differently, so its report has one section for each. Each section holds only that group's wafers.
 
@@ -386,21 +386,21 @@ When you open one wafer, its panel adds **On the wafer**: the yield of each ring
 
 ---
 
-<!-- covers: Summary report -->
+<!-- covers: Reports; Reports › Summary report; Full report, with every finding ▸ -->
 
 # Summary report
 
-**Summary report** <span class="badge" role="img" aria-label="callout 1">1</span> opens a printable report: Worth a look, the bins, the regions and the full per-test table. Save it as a PDF from the print dialog.
+**Reports ▾** holds what you can take away from the whole lot. <span class="badge" role="img" aria-label="callout 1">1</span> **Summary report** opens a printable report: Worth a look, the bins, the regions and the full per-test table. Save it as a PDF from the print dialog.
 
-![The Summary report and Data tables buttons, outlined](images/03/report-buttons.png)
+![The Reports menu, with Summary report and Data tables outlined](images/03/report-buttons.png)
 
 ---
 
-<!-- covers: Data tables -->
+<!-- covers: Reports › Data tables -->
 
 # Data tables
 
-**Data tables** <span class="badge" role="img" aria-label="callout 2">2</span>, beside it, opens the same tables as the **Data** tab in Insights (lesson 06): statistics, every die, and one row per wafer, each with **Copy** and **Export CSV**. Insights does not need to be on.
+<span class="badge" role="img" aria-label="callout 2">2</span> **Data tables**, in the same menu, opens the same tables as the **Data** tab in Insights (lesson 06): statistics, every die, and one row per wafer, each with **Copy** and **Export CSV**. Insights does not need to be on.
 
 ![The Data tables dialog](images/03/data-tables.png)
 

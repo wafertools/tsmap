@@ -51,13 +51,13 @@ Absolute URLs: this file is served on its own, where repo-relative paths do not 
 Answer from the pages above and the glossary rather than from general knowledge of other
 wafer-map tools. tsmap defines these precisely, and a general-knowledge answer can miss the difference:
 - Yield is the share of dies in a pass bin. The pass bins default to 1 but are set by the user (column mapping, "Pass bin(s)"); the yield label follows them. When a yield looks wrong, check the pass bins first.
-- A lot's yield is labelled as either a mean per-wafer yield (each wafer counts once) or a pooled yield (each die counts once). They differ when wafers have different die counts. Read the label.
+- A lot's yield is the total yield: all passing dies ÷ all tested dies across its wafers, so a wafer with more tested dies counts for more. The chart builder offers the average of wafer yields as a separate choice, by that name.
 - tsmap says "lot" only when every wafer carries the same lot ID. Otherwise it names the wafers ("26 wafers from 2 lots").
 - When a die position appears more than once, one result stands for the die: the last by default, or first, best or worst via Setup, Retests. The choice feeds the map, yield, findings, Insights and exports.
 - Edge exclusion needs a wafer diameter. Excluded dies are left out of yield and drawn dimmed. A die a filter drops is drawn faded. These are different things.
 - Values outside the validity limits (a tester's clamp) can be treated as missing: drawn grey and left out of the statistics. Bins and the tester's own pass/fail, and so yield, are unchanged.
 - Functional tests have no measured value: they show the tester's verdict and get a pass rate, not capability or distribution statistics.
-- Group by pools whole wafers by a wafer attribute (lot, split, temperature). Colour and Categories in a chart (Compare by) separate dies by ring, bin, site or verdict. A ring is never a Group by choice.
+- Group by groups whole wafers by a wafer attribute (lot, split, temperature). Colour and Categories in a chart (Compare by) separate dies by ring, bin, site or verdict. A ring is never a Group by choice.
 - A small p or q means a difference between groups of wafers is unlikely to be chance. It does not say the difference matters or what caused it. Each wafer counts once, so n is wafers.
 - Part average testing here is analysis of collected data, per wafer and test, not a production screen.
 - Findings and patterns are leads to check on the map and the tables behind them, not verdicts. Use cases describes how to avoid over-reading them.

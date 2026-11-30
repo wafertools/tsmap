@@ -20,9 +20,14 @@ const matchesText = (selector, pattern, describe) => ({
   expect: (t) => typeof t === 'string' && pattern.test(t),
 });
 
-const RIGHT = '[data-wmap-placement]:has([data-wmap-summary-close])';
-const PANEL = '[data-wmap-summary-close]';
-const panelClip = (extra = {}) => ({ target: PANEL, closest: '[data-wmap-placement]', pad: 8, ...extra });
+const RIGHT = '[data-wmap-placement]:visible:has([data-wmap-results])';
+const PANEL = RIGHT;
+// Summary report and Data tables are in the Reports menu of the top row.
+const ROW = '[data-wmap-chrome-row]:has([data-wmap-view-switch])';
+const REPORTS_BTN = `${ROW} button[aria-label="Reports"]`;
+const REPORTS_MENU = '[role="menu"][aria-label="Reports"]';
+const reportsItem = (text) => `${REPORTS_MENU} [role^="menuitem"]:has-text("${text}")`;
+const panelClip = (extra = {}) => ({ target: PANEL, pad: 8, ...extra });
 const RESULTS = `${RIGHT} [data-wmap-results]`;
 /** A part of the lot at a glance, by name: bins, tests, sites (wafer, on a single wafer). */
 const glance = (id) => `${RIGHT} [data-wmap-glance-section="${id}"]`;
@@ -125,29 +130,30 @@ export const scenario = {
     },
     {
       id: '17-report-buttons',
-      title: 'Summary report and Data tables sit under the yield, at the top of the panel',
-      steps: [['scrollTop', RIGHT, 0], TOP, PARK],
-      checks: [isVisible(`${RIGHT} button:has-text("Summary report"):visible`), isVisible(`${RIGHT} button:has-text("Data tables"):visible`)],
+      title: 'Summary report and Data tables are in the Reports menu of the top row',
+      steps: [['scrollTop', RIGHT, 0], TOP, ['click', REPORTS_BTN], ['wait', 300], PARK, ['wait', 300]],
+      checks: [isVisible(reportsItem('Summary report')), isVisible(reportsItem('Data tables'))],
       shots: [{
         name: 'report-buttons',
-        clip: { target: `${RIGHT} button:has-text("Summary report"):visible`, through: `${RIGHT} button:has-text("Data tables"):visible`, pad: 12 },
+        clip: { target: REPORTS_MENU, pad: 70 },
         callouts: [
-          [`${RIGHT} button:has-text("Summary report"):visible`, { badge: 1, pad: 2 }],
-          [`${RIGHT} button:has-text("Data tables"):visible`, { badge: 2, pad: 2 }],
+          [reportsItem('Summary report'), { badge: 1, pad: 2 }],
+          [reportsItem('Data tables'), { badge: 2, pad: 2 }],
+          [REPORTS_BTN, { pad: 2 }],
         ],
       }],
     },
     {
       id: '18-data-tables',
       title: 'Data tables opens every number as a table',
-      steps: [['setViewport', 900, 620], ['click', `${RIGHT} button:has-text("Data tables"):visible`], ['wait', 1000], ['click', `${REPORT} >> text=/^Data tables — /`], ['wait', 400]],
+      steps: [['press', 'Escape'], ['wait', 300], ['setViewport', 900, 620], ['click', REPORTS_BTN], ['wait', 300], ['click', reportsItem('Data tables')], ['wait', 1000], ['click', `${REPORT} >> text=/^Data tables — /`], ['wait', 400]],
       checks: [hasText(REPORT, 'Data tables')],
       shots: [{ name: 'data-tables', clip: { target: REPORT, pad: 12 } }],
     },
     {
       id: '06-full-report',
-      title: 'Summary report, under the yield, opens the report',
-      steps: [['press', 'Escape'], ['wait', 500], ['setViewport', 1280, 820], ['wait', 300], ['scrollTop', RIGHT, 0], ['click', `${RIGHT} button:has-text("Summary report"):visible`], ['wait', 1000], ['click', `${REPORT} >> text="Summary report"`], ['wait', 400]],
+      title: 'Reports → Summary report opens the report',
+      steps: [['press', 'Escape'], ['wait', 500], ['setViewport', 1280, 820], ['wait', 300], ['scrollTop', RIGHT, 0], ['click', REPORTS_BTN], ['wait', 300], ['click', reportsItem('Summary report')], ['wait', 1000], ['click', `${REPORT} >> text="Summary report"`], ['wait', 400]],
       checks: [hasText(REPORT, 'Open as full page')],
       shots: [{ name: 'full-report' }],
     },

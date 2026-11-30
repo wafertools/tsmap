@@ -7,7 +7,7 @@
 // each would describe it wrongly. A save is a plain save-on-change of the preference keys a change touched; a
 // restore spreads what was saved into `viewOptions` at mount.
 
-import { listDataColorSchemes } from '@wafertools/wafermap';
+import { listBinColorSchemes, listDataColorSchemes, listValueColorSchemes } from '@wafertools/wafermap';
 import { WAFER_PREFERENCE_KEYS } from '@wafertools/wafermap/render';
 import type { WaferPreferences, WaferViewOptions } from '@wafertools/wafermap/render';
 import { storageKey } from './storageKeys';
@@ -25,6 +25,8 @@ const oneOf = (...allowed: string[]) => (v: unknown): boolean => typeof v === 's
  */
 const VALID: Record<keyof WaferPreferences, (v: unknown) => boolean> = {
   dataColors: (v) => typeof v === 'string' && listDataColorSchemes().some(s => s.name === v),
+  binColorScheme: (v) => typeof v === 'string' && listBinColorSchemes().some(s => s.name === v),
+  valueColorScheme: (v) => typeof v === 'string' && listValueColorSchemes().some(s => s.name === v),
   reverseValueScheme: isBoolean,
   greyscaleValues: isBoolean,
   useDefinedBinColors: isBoolean,
@@ -58,8 +60,6 @@ function readSaved(): Record<string, unknown> {
  */
 export function loadMapPrefs(): WaferPreferences {
   const saved = readSaved();
-  // Before data colour schemes the colour-blind safe bin palette was a choice of its own: it is now the Okabe-Ito scheme.
-  if (!('dataColors' in saved) && saved.binColorScheme === 'accessible') saved.dataColors = 'okabe-ito';
   const prefs: Record<string, unknown> = {};
   for (const key of WAFER_PREFERENCE_KEYS) {
     if (key in saved && VALID[key](saved[key])) prefs[key] = saved[key];

@@ -11,7 +11,7 @@ import { SAMPLEDATA } from '../lib/paths.mjs';
 
 const SWEEP = `${SAMPLEDATA}/SWEEP-LOT-06.zip`;
 const SWEEP_DEFS = `${SAMPLEDATA}/SWEEP-LOT-06_testdefs.csv`;
-const GT = '[data-wmap-toolbar="gallery"]';
+const GT = '[data-wmap-chrome-row]:has([data-wmap-view-switch])';
 const SELECTOR = '#tsmap-test-selector-overlay [role="dialog"]';
 const SEL_BTN = (t) => `#tsmap-test-selector-overlay button:has-text("${t}")`;
 const PARK = ['hover', '#toolbar-title'];
@@ -34,7 +34,7 @@ export const scenario = {
     {
       id: '01-load-sweep',
       title: 'SWEEP-LOT-06: six wafers of a two-state switching lot',
-      steps: [['loadFile', SWEEP], ['waitForWafers'], ['click', '[data-wmap-summary-close]'], ['wait', 800], PARK],
+      steps: [['loadFile', SWEEP], ['waitForWafers'], ['click', 'button[data-wmap-summary-toggle]:visible'], ['wait', 800], PARK],
       checks: [hasText('[data-wmap-gallery-meta]', 'SWEEP-LOT-06')],
       shots: [],
     },

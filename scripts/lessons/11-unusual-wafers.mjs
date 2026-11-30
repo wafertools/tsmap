@@ -1,7 +1,7 @@
 /**
  * Lesson 11 — Unusual wafers. Screenshots for docs/learn/11-unusual-wafers.md.
  *
- * Multi-project wafer MPW-LOT-08 (Overlays: Compact layout and Layout diagnostics), COORDLESS-LOT-01 (a lot with fully
+ * Multi-project wafer MPW-LOT-08 (View: Compact layout and Layout diagnostics), COORDLESS-LOT-01 (a lot with fully
  * positioned, mixed and positionless wafers), RETEST-LOT-07 (dies probed more than once) and the Retests… dialog, the Reticle…
  * dialog and the field grid,
  * Diameter & edge exclusion…, and Exclude values outside limits… on VALID-LOT-09. Run by scripts/lesson-shots.mjs.
@@ -11,13 +11,13 @@ import { isVisible, hasText } from '../lib/checks.mjs';
 import { SAMPLEDATA } from '../lib/paths.mjs';
 
 const S = (f) => `${SAMPLEDATA}/${f}`;
-const GT = '[data-wmap-toolbar="gallery"]';
-const SINGLE = '[data-wmap-toolbar="single"]';
+const GT = '[data-wmap-chrome-row]:has([data-wmap-view-switch])';
+const SINGLE = '[data-wmap-chrome-row]:has([data-wmap-view-switch])';
 const DIALOG = '[role="dialog"]';
 const PARK = ['hover', '#toolbar-title'];
 const menu = (label) => `[role="menu"][aria-label="${label}"]`;
 const row = (text) => `[role^="menuitem"]:has-text("${text}")`;
-const OV = `${GT} button[aria-label="Overlays"]`;
+const OV = `${GT} button[aria-label="View"]`;
 const hdr = { rect: { x: 0, y: 50, width: 1280, height: 770 } };
 // The lot's yield strip and its three wafers, above the log.
 const RETEST_CLIP = { rect: { x: 0, y: 50, width: 1280, height: 430 } };
@@ -33,34 +33,41 @@ export const scenario = {
     {
       id: '01-mpw',
       title: 'A multi-project wafer: each reticle holds a few dies, so the map is mostly empty',
-      steps: [...loadCsv('MPW-LOT-08.csv'), ['click', '[data-wmap-summary-close]'], ['wait', 800], PARK],
+      steps: [...loadCsv('MPW-LOT-08.csv'), ['click', 'button[data-wmap-summary-toggle]:visible'], ['wait', 800], PARK],
       checks: [hasText('#map-container', 'MPW-LOT-08')],
       shots: [{ name: 'mpw-wafer', clip: hdr }],
     },
     {
       id: '02-overlays-menu',
-      title: 'Overlays offers Compact layout and Layout diagnostics at the top',
-      steps: [['click', OV], ['wait', 400]],
-      checks: [isVisible(menu('Overlays'), 'the Overlays menu is open')],
-      shots: [{ name: 'overlays-compact', clip: { target: menu('Overlays'), pad: 70 } }],
+      title: 'The View menu offers Compact layout at the top of its overlays',
+      steps: [['click', OV], ['wait', 400], PARK, ['wait', 300]],
+      checks: [isVisible(menu('View'), 'the View menu is open'), isVisible(`${menu('View')} ${row('Compact layout')}`, 'Compact layout is offered')],
+      shots: [{ name: 'overlays-compact', clip: { target: menu('View'), pad: 70 }, callouts: [[`${menu('View')} ${row('Compact layout')}`, { pad: 2 }]] }],
     },
     {
       id: '03-compact',
       title: 'Compact layout removes the empty rows and columns and outlines each group of dies',
-      steps: [['click', `${menu('Overlays')} ${row('Compact layout')}`], ['wait', 1500], ['press', 'Escape'], ['setViewport', 900, 620], ['wait', 800], PARK],
+      steps: [['click', `${menu('View')} ${row('Compact layout')}`], ['wait', 1500], ['press', 'Escape'], ['setViewport', 900, 620], ['wait', 800], PARK],
       shots: [{ name: 'mpw-compact', clip: { rect: { x: 0, y: 50, width: 900, height: 520 } } }],
     },
     {
+      id: '03b-diagnostics-offered',
+      title: 'With Compact layout on, the View menu lists Layout diagnostics',
+      steps: [['setViewport', 1280, 820], ['click', OV], ['wait', 400], PARK, ['wait', 300]],
+      checks: [isVisible(`${menu('View')} ${row('Layout diagnostics')}`, 'Layout diagnostics is listed')],
+      shots: [{ name: 'view-diagnostics', clip: { target: menu('View'), pad: 70 }, callouts: [[`${menu('View')} ${row('Layout diagnostics')}`, { pad: 2 }]] }],
+    },
+    {
       id: '04-diagnostics',
-      title: 'Layout diagnostics: counts and scores only, to report why a layout was or was not recognised',
-      steps: [['setViewport', 1280, 820], ['click', OV], ['wait', 400], ['click', `${menu('Overlays')} ${row('Layout diagnostics')}`], ['wait', 800], ['hover', `${DIALOG} >> text=This is everything`], ['wait', 400]],
+      title: 'Layout diagnostics: counts and scores only, to show what the detector saw',
+      steps: [['click', `${menu('View')} ${row('Layout diagnostics')}`], ['wait', 800], ['hover', `${DIALOG} >> text=This is everything`], ['wait', 400]],
       checks: [isVisible(DIALOG, 'the diagnostics window is open')],
       shots: [{ name: 'layout-diagnostics', clip: { target: DIALOG, pad: 12 } }],
     },
     {
       id: '05-coordless',
       title: 'COORDLESS-LOT-01: one positioned wafer, one mixed, one with no positions at all',
-      steps: [['press', 'Escape'], ['wait', 400], ['click', '#reset-btn'], ['wait', 800], ['loadFile', S('COORDLESS-LOT-01.stdf')], ['wait', 3000], ['click', '[data-wmap-summary-close]'], ['wait', 800], PARK],
+      steps: [['press', 'Escape'], ['wait', 400], ['click', '#reset-btn'], ['wait', 800], ['loadFile', S('COORDLESS-LOT-01.stdf')], ['wait', 3000], ['click', 'button[data-wmap-summary-toggle]:visible'], ['wait', 800], PARK],
       checks: [hasText('#map-container', 'No die position data for this wafer')],
       shots: [{ name: 'coordless-lot', clip: { rect: { x: 0, y: 50, width: 1280, height: 480 } } }],
     },
@@ -88,7 +95,7 @@ export const scenario = {
       {
       id: '09-retest-lot',
       title: 'RETEST-LOT-07: dies probed more than once; by default the map keeps the last result for each position',
-      steps: [['click', '#reset-btn'], ['wait', 800], ...loadCsv('RETEST-LOT-07.csv'), ['click', '[data-wmap-summary-close]'], ['wait', 600], ['hover', '.wmap-gallery-card canvas, #map-container canvas >> nth=0'], ['wait', 300]],
+      steps: [['click', '#reset-btn'], ['wait', 800], ...loadCsv('RETEST-LOT-07.csv'), ['click', 'button[data-wmap-summary-toggle]:visible'], ['wait', 600], ['hover', '.wmap-gallery-card canvas, #map-container canvas >> nth=0'], ['wait', 300]],
       shots: [],
     },
     {
@@ -151,10 +158,10 @@ export const scenario = {
     },
     {
       id: '14-reticle-overlay',
-      title: 'Overlays ▾ → Reticle grid hides or shows the grid',
-      steps: [['click', OV], ['wait', 400], ['hover', `${menu('Overlays')} ${row('Ring boundaries')}`], ['wait', 500]],
-      checks: [isVisible(menu('Overlays'), 'the Overlays menu is open')],
-      shots: [{ name: 'overlays-reticle', clip: { target: menu('Overlays'), pad: 70 } }],
+      title: 'View ▾ → Reticle grid hides or shows the grid',
+      steps: [['click', OV], ['wait', 400], ['hover', `${menu('View')} ${row('Ring boundaries')}`], ['wait', 500]],
+      checks: [isVisible(menu('View'), 'the View menu is open')],
+      shots: [{ name: 'overlays-reticle', clip: { target: menu('View'), pad: 70 } }],
     },
     {
       id: '15-diameter',

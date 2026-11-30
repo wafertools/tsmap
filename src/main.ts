@@ -2791,14 +2791,14 @@ function openRetestPolicyDialog() {
 }
 
 /**
- * A reticle that has been set is drawn: the field grid is what the setting is for, and the Overlays menu still
+ * A reticle that has been set is drawn: the field grid is what the setting is for, and the View menu still
  * hides it. The reader's choice this session wins, then their saved preference.
  */
 function reticleViewOption(): { showReticle?: boolean } {
   return reticle === undefined ? {} : { showReticle: reticleGridShown ?? loadMapPrefs().showReticle ?? true };
 }
 
-/** The Overlays ▾ → Reticle grid choice, kept across renders; unset until the reader makes one (the grid is then on). */
+/** The View ▾ → Reticle grid choice, kept across renders; unset until the reader makes one (the grid is then on). */
 let reticleGridShown: boolean | undefined;
 function onMapViewOptionsChange(opts: WaferViewOptions, changed: readonly (keyof WaferViewOptions)[]): void {
   if (changed.includes('showReticle')) reticleGridShown = opts.showReticle;

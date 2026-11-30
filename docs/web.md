@@ -73,7 +73,7 @@ No wafer files to hand? Download one of these synthetic samples and open it in t
   once, most failing dies recovering. Open it, then try **Setup ▾ → Retests…**: each choice gives
   its own yield. The die tooltip shows each die's retest count.
 - [tsmap-multi-project.csv](samples/tsmap-multi-project.csv) — CSV: a multi-project wafer, mostly
-  empty, for **Overlays ▾ → Compact layout**.
+  empty, for **View ▾ → Compact layout**.
 - [tsmap-single-wafer.stdf](samples/tsmap-single-wafer.stdf) — STDF: one wafer with an edge-ring defect, to see how a
   single wafer opens: one map, its own toolbar and the Summary panel.
 - [tsmap-coordless.stdf](samples/tsmap-coordless.stdf) — STDF: 3 wafers, one with a position for

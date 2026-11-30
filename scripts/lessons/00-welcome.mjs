@@ -14,15 +14,16 @@ import { isVisible, hasText } from '../lib/checks.mjs';
 const AREAS = [
   ['#drop-zone', { through: '#reset-btn' }],
   ['[data-wmap-gallery-meta]', {}],
-  ['[data-wmap-toolbar="gallery"]', {}],
+  // Plot mode to Summary: the controls that decide how the maps look, not the whole row, which would cover the lot header's number.
+  ['[data-wmap-chrome-row]:has([data-wmap-view-switch]) button[data-wmap-mode-button]', { through: '[data-wmap-chrome-row]:has([data-wmap-view-switch]) button[data-wmap-summary-toggle]' }],
   ['[data-wmap-view-switch]', {}],
   ['[data-wmap-gallery-legend]', {}],
   ['.wmap-gallery-card', { nth: 0 }],
-  ['[data-wmap-summary-close]', { closest: '[data-wmap-placement]' }],
+  ['[data-wmap-placement]:visible:has([data-wmap-results])', {}],
   ['#log-toggle', {}],
 ];
 const numbered = AREAS.map(([target, opts], i) => [target, { ...opts, badge: i + 1 }]);
-const AREA_NAMES = ['toolbar', 'lot', 'map-toolbar', 'views', 'legend', 'wafer', 'summary', 'log'];
+const AREA_NAMES = ['toolbar', 'lot', 'controls', 'views', 'legend', 'wafer', 'summary', 'log'];
 
 export const scenario = {
   session: '00',

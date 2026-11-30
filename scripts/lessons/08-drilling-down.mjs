@@ -9,7 +9,7 @@
 
 import { isVisible, hasText } from '../lib/checks.mjs';
 
-const GT = '[data-wmap-toolbar="gallery"]';
+const GT = '[data-wmap-chrome-row]:has([data-wmap-view-switch])';
 const CARD = '.wmap-gallery-card';
 const DIALOG = '[role="dialog"]';
 const PARK = ['hover', '#toolbar-title'];
@@ -30,7 +30,7 @@ export const scenario = {
     {
       id: '01-gallery',
       title: 'The sample lot, with the Filter… button at the right of the toolbar row',
-      steps: [['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'], ['click', '[data-wmap-summary-close]'], ['wait', 800], PARK],
+      steps: [['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'], ['click', 'button[data-wmap-summary-toggle]:visible'], ['wait', 800], PARK],
       checks: [isVisible(FILTER, 'the Filter… button is showing')],
       shots: [{
         name: 'filter-button',

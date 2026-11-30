@@ -51,16 +51,16 @@ describe('map preferences', () => {
     expect(loadMapPrefs()).toEqual({ reverseValueScheme: false });
   });
 
-  it('keeps the colour choices saved before every preference was kept, and reads a saved colour-blind safe bin palette as Okabe-Ito', () => {
-    store.set('tsmap:map-colors', JSON.stringify({ binColorScheme: 'accessible', useDefinedBinColors: false }));
-    expect(loadMapPrefs()).toEqual({ dataColors: 'okabe-ito', useDefinedBinColors: false });
+  it('keeps the bin palette and value gradient saved before data colour schemes, beside a scheme', () => {
+    store.set('tsmap:map-colors', JSON.stringify({ binColorScheme: 'accessible', valueColorScheme: 'cividis', useDefinedBinColors: false }));
+    expect(loadMapPrefs()).toEqual({ binColorScheme: 'accessible', valueColorScheme: 'cividis', useDefinedBinColors: false });
     store.set('tsmap:map-colors', JSON.stringify({ binColorScheme: 'accessible', dataColors: 'night' }));
-    expect(loadMapPrefs()).toEqual({ dataColors: 'night' });
+    expect(loadMapPrefs()).toEqual({ binColorScheme: 'accessible', dataColors: 'night' });
   });
 
   it('drops a saved value that is no longer valid', () => {
     store.set('tsmap:map-colors', JSON.stringify({
-      dataColors: 'gone-scheme', legendPosition: 'sideways', chartLimitLines: 'all',
+      dataColors: 'gone-scheme', binColorScheme: 'gone-palette', valueColorScheme: 'gone-gradient', legendPosition: 'sideways', chartLimitLines: 'all',
       rotation: 90, notAPreference: 1,
     }));
     expect(loadMapPrefs()).toEqual({});

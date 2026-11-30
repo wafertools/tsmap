@@ -302,14 +302,14 @@ async function hoverMapCard(page, idx, strict = false) {
 async function openSummaryPanel(page, containerSel = '#map-container', strict = false) {
   const status = await page.evaluate((sel) => {
     const root = document.querySelector(sel) ?? document;
-    const btn = [...root.querySelectorAll('button')].find(b => b.ariaLabel === 'Summary panel');
+    const btn = [...root.querySelectorAll('button')].find(b => b.ariaLabel === 'Summary');
     if (!btn) return 'not-found';
-    if (btn.dataset.active) return 'already-open';
+    if (btn.getAttribute('aria-pressed') === 'true') return 'already-open';
     btn.click();
     return 'opened';
   }, containerSel);
   if (status === 'not-found' && strict) {
-    throw new Error(`openSummaryPanel: "Summary panel" button not found in ${containerSel}`);
+    throw new Error(`openSummaryPanel: "Summary" button not found in ${containerSel}`);
   }
   await page.waitForTimeout(600);
   await hoverMapCanvas(page, containerSel, false);
@@ -351,49 +351,58 @@ async function clickFindingByText(page, textFragment, containerSel = '#map-conta
   await page.waitForTimeout(400);
 }
 
-async function selectWmapDropdownItem(page, btnAriaLabel, itemLabel) {
-  await page.evaluate((label) => {
-    const btn = [...document.querySelectorAll('button')].find(b => (b.dataset.wmapModeButton ? 'Plot mode' : b.ariaLabel) === label);
-    if (!btn) return;
-    let el = btn.parentElement;
-    while (el) { if (el.hasAttribute('data-wmap-toolbar')) { el.style.opacity = '1'; el.style.visibility = 'visible'; break; } el = el.parentElement; }
-  }, btnAriaLabel);
-  await page.click(`button[aria-label="${btnAriaLabel}"], button[data-wmap-mode-button][aria-label^="${btnAriaLabel}: "]`);
+// Every wafermap toolbar menu is a `[role="menu"]`, and its rows are `[role^="menuitem"]`, named by their `aria-label` when they
+// have one (the View menu's icon buttons, the legend positions, the columns) and otherwise by their text without the tick.
+// The controls were regrouped under View, so a step written for an old button name finds the menu that holds the item now.
+function wmapMenuTarget(btnLabel, itemLabel) {
+  if (btnLabel === 'Overlays' || btnLabel === 'Orientation') return ['View', itemLabel];
+  if (btnLabel === 'Legend style') return ['View', itemLabel === undefined || itemLabel === null ? itemLabel : `Legend position: ${itemLabel}`];
+  if (btnLabel === 'Columns') return ['View', itemLabel === 'Auto' ? 'Columns: Auto' : itemLabel];
+  return [btnLabel, itemLabel];
+}
+
+/** Click the visible button with this aria-label (the chrome row's, not a hidden gallery card's). */
+async function clickWmapButton(page, label) {
+  await page.locator(`button[aria-label="${label}"]:visible, button[data-wmap-mode-button][aria-label^="${label}: "]:visible`).first().click();
   await page.waitForTimeout(300);
-  const clicked = await page.evaluate((label) => {
-    const menus = [...document.body.children].filter(el => el.tagName === 'DIV' && el.style.position === 'fixed');
-    for (const menu of menus) {
-      // Use startsWith to handle items with trailing decoration like ' ▶'
-      const row = [...menu.querySelectorAll('div')].find(d => d.textContent?.trim().startsWith(label));
-      if (row) { row.click(); return true; }
-    }
-    return false;
+}
+
+/** Click the open menu's row named `itemLabel` (its aria-label, else its text without the tick, else its text's start). */
+async function clickWmapMenuItem(page, itemLabel) {
+  return page.evaluate((label) => {
+    const rows = [...document.querySelectorAll('[role="menu"] [role^="menuitem"]')];
+    const name = (r) => r.getAttribute('aria-label') ?? r.textContent?.replace('✓', '').trim();
+    const row = rows.find(r => name(r) === label) ?? rows.find(r => name(r)?.startsWith(label));
+    if (!row) return false;
+    row.click();
+    return true;
   }, itemLabel);
-  if (!clicked) throw new Error(`Dropdown item not found: "${itemLabel}" in "${btnAriaLabel}"`);
+}
+
+async function selectWmapDropdownItem(page, btnAriaLabel, itemLabel) {
+  const [btn, item] = wmapMenuTarget(btnAriaLabel, itemLabel);
+  await clickWmapButton(page, btn);
+  if (!await clickWmapMenuItem(page, item)) throw new Error(`Dropdown item not found: "${item}" in "${btn}"`);
   await page.waitForTimeout(200);
+  // A check row or an icon button leaves its menu open, and Escape returns focus to the button: no focus ring in a picture.
+  if (await page.$('[role="menu"]')) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
+  await page.evaluate(() => document.activeElement?.blur?.());
 }
 
 async function openWmapDropdown(page, btnAriaLabel, highlightItem = null, strict = false) {
-  const found = await page.evaluate((label) => {
-    const btn = [...document.querySelectorAll('button')].find(b => (b.dataset.wmapModeButton ? 'Plot mode' : b.ariaLabel) === label);
-    if (!btn) return false;
-    let el = btn.parentElement;
-    while (el) { if (el.hasAttribute('data-wmap-toolbar')) { el.style.opacity = '1'; el.style.visibility = 'visible'; break; } el = el.parentElement; }
-    btn.click();
-    return true;
-  }, btnAriaLabel);
-  if (!found && strict) {
-    throw new Error(`openWmapDropdown: button not found for aria-label "${btnAriaLabel}"`);
+  const [btn, item] = wmapMenuTarget(btnAriaLabel, highlightItem ?? undefined);
+  try {
+    await clickWmapButton(page, btn);
+  } catch (e) {
+    if (strict) throw new Error(`openWmapDropdown: button not found for aria-label "${btn}"`);
+    return;
   }
-  await page.waitForTimeout(150);
-  if (highlightItem) {
+  if (item) {
     await page.evaluate((label) => {
-      const menus = [...document.body.children].filter(el => el.tagName === 'DIV' && el.style.position === 'fixed' && el.offsetParent !== null);
-      for (const menu of menus) {
-        const div = [...menu.querySelectorAll('div')].find(d => d.textContent?.trim() === label);
-        if (div) { div.style.fontWeight = 'bold'; return; }
-      }
-    }, highlightItem);
+      const name = (r) => r.getAttribute('aria-label') ?? r.textContent?.replace('✓', '').trim();
+      const row = [...document.querySelectorAll('[role="menu"] [role^="menuitem"]')].find(r => name(r) === label);
+      if (row) row.style.fontWeight = 'bold';
+    }, item);
   }
   await pinWmapToolbar(page);
   await page.waitForTimeout(100);

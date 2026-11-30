@@ -120,9 +120,21 @@ Pick the type that matches your question. There are ten, and each takes differen
 
 # X, Y and Colour
 
-These three choose the data. The Setup page keeps them in order: **Data** (X and Y), then **Split and colour**. Each opens a list of fields: any test, a die's position, ring, bin or site, a wafer's yield, or a wafer field such as split. Colour separates the data into groups, each with its own button above the chart.
+These three choose the data. The Setup page keeps them in order: **Data** (X and Y), then **Split and colour**. Each opens a list of fields. Colour separates the data into groups, each with its own button above the chart.
 
 ![The Colour list on a scatter plot](images/10/colour-menu.png)
+
+---
+
+# The fields you can choose
+
+The lists hold every field the data has:
+
+- any test
+- a die's position, ring, bin, pass or fail, or site
+- a wafer's yield, its passing or failing dies, or a wafer field such as split
+
+**Passing dies** and **Failing dies** are counted by each wafer's own pass bins, and a bar adds its wafers up. So a bar of failing dies by split, largest first, can take a cumulative line.
 
 ---
 
@@ -142,8 +154,8 @@ Colouring by Split gives one colour per split. **Follow Group by** is the defaul
 
 There are two ways to split the data, and they work at different levels.
 
-- **Group by** pools whole wafers by a wafer field, for every chart
-- A chart's **Colour** and **Categories** can also split dies: by ring, bin, site or a pass/fail test
+- **Group by** groups whole wafers by a wafer field, for every chart
+- A chart's **Split and colour by** and **Categories (X axis)** can also split dies: by ring, bin, site or a pass/fail test
 - A ring is never a Group by choice: every wafer has dies in every ring
 
 ---
@@ -156,7 +168,7 @@ There are two ways to split the data, and they work at different levels.
 The editor has more settings than you will need at first. The everyday ones are in groups: **Data**, **Split and colour**, **Filter** and **Layout**. These are the ones people reach for.
 
 - **Filter**: keep only the dies that meet conditions
-- **Panels** (**Split into charts by**): one small chart per value of a field; a **Columns** control above them, or the keys **1** to **5** while the pointer is over the chart, sets how many sit side by side
+- **Split into charts by**: one small chart per value of a field; a **Columns** control above them, or the keys **1** to **5** while the pointer is over the chart, sets how many sit side by side
 - **Fit line**: least squares, or orthogonal for two measures of one thing
 
 ---
@@ -294,14 +306,20 @@ Right after deleting, **Undo** brings the whole list back.
 
 ---
 
-<!-- _class: side -->
-<!-- covers: Charts and tables for this wafer (or right-click) › New chart…; Charts and tables for this wafer (or right-click) › New sweep… -->
-
 # From the right-click menu
 
-You can also chart a selection with your own charts. Every saved chart is a row in the menu on a selection, drawn over just those dies. **New chart…** and **New sweep…** at the end of its Charts section start a draft on them.
+You can also chart a selection with your own charts. Every saved chart is a row in the menu on a selection, drawn over just those dies. A saved chart whose tests are all from another test program is listed greyed, with the reason as its hint.
 
-![The right-click menu with New chart… and New sweep… outlined](images/10/menu-new-plot.png)
+---
+
+<!-- _class: side -->
+<!-- covers: Charts and tables for this wafer (or right-click) › New chart… -->
+
+# A new chart on a selection
+
+**New chart…** at the end of the menu's Charts section starts a draft on the selected dies; choose **Sweep** as its chart type for a sweep.
+
+![The right-click menu with New chart… outlined](images/10/menu-new-plot.png)
 
 ---
 

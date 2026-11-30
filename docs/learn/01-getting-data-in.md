@@ -467,4 +467,4 @@ More in the user guide: [Loading your data](../user-guide.md#loading-your-data)
 
 [02 · Reading a map and the toolbar →](02-reading-a-map.md)
 
-Plot modes, colours, overlays, orientation and the gallery layout.
+Plot modes, colours, the View menu and the gallery layout.

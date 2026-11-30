@@ -72,9 +72,9 @@ const MIME = {
 // without a fixture of its own.
 const SAMPLE = (name) => join(ROOT, 'sample_data', name);
 
-/** A load has FINISHED when the Summary report button exists and Add files is enabled again. */
+/** A load has FINISHED when the Summary button exists (its report is in the Reports menu) and Add files is enabled again. */
 async function waitLoaded(page) {
-  await page.getByRole('button', { name: 'Summary report' }).first().waitFor({ timeout: 60000 });
+  await page.locator('button[aria-label="Summary"]').first().waitFor({ timeout: 60000 });
   await page.waitForFunction(() => {
     const add = [...document.querySelectorAll('button')].find(b => b.textContent.trim().startsWith('Add files'));
     return add !== undefined && !add.disabled;
@@ -249,7 +249,7 @@ const SCENES = [
   {
     // Compact layout is offered only when the occupied rows and columns repeat.
     name: 'Multi-project wafer (compact layout offered)',
-    menus: ['Overlays'],
+    menus: ['View'],
     setup: (page) => openFile(page, 'MPW-LOT-08.csv', { mapping: true }),
   },
   {

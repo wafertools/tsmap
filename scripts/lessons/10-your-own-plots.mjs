@@ -13,7 +13,7 @@ import { SAMPLEDATA } from '../lib/paths.mjs';
 const SWEEP = `${SAMPLEDATA}/SWEEP-LOT-06.zip`;
 const SWEEP_DEFS = `${SAMPLEDATA}/SWEEP-LOT-06_testdefs.csv`;
 const SWEEP_PLOTS = `${SAMPLEDATA}/SWEEP-LOT-06_plots.json`;
-const GT = '[data-wmap-toolbar="gallery"]';
+const GT = '[data-wmap-chrome-row]:has([data-wmap-view-switch])';
 const SELECTOR = '#tsmap-test-selector-overlay [role="dialog"]';
 const SEL_BTN = (t) => `#tsmap-test-selector-overlay button:has-text("${t}")`;
 const PARK = ['hover', '#toolbar-title'];
@@ -126,11 +126,11 @@ export const scenario = {
       {
       id: '20-menu-new-plot',
       title: 'From a map, the right-click menu starts a draft chart or sweep over just those dies',
-      steps: [['click', '[data-wmap-view="maps"]'], ['wait', 1200], ['click', '[data-wmap-summary-close]'], ['wait', 600], ['rightClick', '.wmap-gallery-card >> nth=1 >> canvas', [0.4, 0.45]],
+      steps: [['click', '[data-wmap-view="maps"]'], ['wait', 1200], ['click', 'button[data-wmap-summary-toggle]:visible'], ['wait', 600], ['rightClick', '.wmap-gallery-card >> nth=1 >> canvas', [0.4, 0.45]],
         // With the examples added the menu lists every plot, taller than the window, so it scrolls.
         ['scrollIntoView', '[role="menu"] >> text=New chart…']],
       checks: [isVisible('[role="menu"]', 'the menu is open')],
-      shots: [{ name: 'menu-new-plot', clip: { target: '[role="menu"]', pad: 90 }, callouts: [['[role="menu"] >> text=New chart…', { pad: 2 }], ['[role="menu"] >> text=New sweep…', { pad: 2 }]] }],
+      shots: [{ name: 'menu-new-plot', clip: { target: '[role="menu"]', pad: 90 }, callouts: [['[role="menu"] >> text=New chart…', { pad: 2 }]] }],
     },
     {
       id: '21-draft',

@@ -136,8 +136,8 @@ The repository's `sample_data/` folder holds synthetic lots for trying each feat
 | `PROD-LOT-12.zip` | A production lot of 25 wafers of 593 dies at high yield, as a zip of one STDF file per wafer, on four test sites: an edge leak on three wafers, a scratch, a centre cluster, a reticle defect, and a probe site that wears and is cleaned. This is the **Production lot** of **Load sample data ▾**. | The Summary panel's **Worth a look**; **Test sites**; Insights' **Where** section |
 | `PVT-LOT-05_testdefs.csv`, `_testdefs_spec.csv`, `_testdefs_edgecases.csv` | Test-definitions files for that lot: names and test limits; test limits **and** spec limits on the same tests; and a robustness check with an unrecognised column and malformed lines, each reported in the log without dropping the rest of the file. | **Setup ▾ → Tests…** → load. The spec file adds LSL/USL lines and a capability judged against the spec limits |
 | `RETEST-LOT-07.csv` | Dies probed more than once: most failing dies are retested and about two thirds recover, a few passing dies are re-probed and some of those fail, and a few recovered dies fail a third probe. | **Setup ▾ → Retests…**: each choice gives its own yield. The die tooltip's retest count; the log's note about repeated dies |
-| `MPW-LOT-08.csv` | A multi-project wafer: a small cluster of dies repeats in every reticle. | **Overlays ▾ → Compact layout** and **Layout diagnostics** |
-| `VALID-LOT-09.csv` | Long-format file with test limits and validity limits (`lo_limit`, `hi_limit`, `lvl`, `uvl`). A few readings per test are tester clamps: Idsat at its 5000 µA compliance clamp, Vth at 0 mV with no probe contact, Ioff at its ammeter rail. | **Setup ▾ → Exclude values outside limits…**: switch between validity limits and off, and compare the map, the Test Values table's **Excl.** column and the Distributions charts. Yield does not change |
+| `MPW-LOT-08.csv` | A multi-project wafer: a small cluster of dies repeats in every reticle. | **View ▾ → Compact layout** and **Layout diagnostics** |
+| `VALID-LOT-09.csv` | Long-format file with test limits and validity limits (`lo_limit`, `hi_limit`, `lvl`, `uvl`). A few readings per test are tester clamps: Idsat at its 5000 µA compliance clamp, Vth at 0 mV with no probe contact, Ioff at its ammeter rail. | **Setup ▾ → Exclude values outside limits…**: switch between validity limits and off, and compare the map, the **Test values** table's **Excl.** column and the Distributions charts. Yield does not change |
 | `SWEEP-LOT-06.zip`, `_testdefs.csv`, `_plots.json` | A two-state switching lot of 8 wafers in four probe sessions (one STDF file each, in the zip) and more than 70 tests: readable names, 7 derived tests, and two sweeps. | Load the lot, load the definitions in the test selector, then **Insights → My charts → Import charts…** (or launch with `--plots`) |
 | `EDGE-LOT-01`, `HY-LOT-04`, `CLUST-LOT-03`, `PARAM-LOT-02` (`.zip` for the lot, holding its session STDFs; `_S1`… `.stdf`/`.atdf` per probe session, `_W01`… per wafer, `.csv` merged, `_splits.csv`) | Four lots, each with one story (an edge-ring defect, a high-yield lot, a failure cluster, a parametric shift) probed on four sites with five functional tests each, and its own wafer and die size: 300 mm with 10×8 mm dies (799 dies a wafer), 150 mm with 10 mm dies (145), 200 mm with 8×6 mm dies (581) and 300 mm with 5 mm dies (2,709). Each lot is probed in several sessions that differ in tester, handler, probe card, operator and date, and the wafers differ in a fab split; some of these change the data and one is a decoy (`HY-LOT-04` has none that do). The lot's `.stdf` is the sessions written one after another, `.csv` is the same lot as one export, and `_splits.csv` is the fab's split. Open several together for a mixed gallery and the file filter. | The Summary panel's findings; **Open files ▾ → Scan a folder…**; the gallery's **Columns** (keys **1** to **5**, **0** for Auto) on the 2,709-die lot |
 | `COORDLESS-LOT-01.stdf`, `TESTNUM-COORDLESS-01.{csv,json,parquet}`, `ALL-COORDLESS-01.csv` | Wafers whose dies have no reported position: one positioned, one mixed, one with none. | [Dies with no position](#dies-with-no-reported-position) |
@@ -563,12 +563,12 @@ follows immediately below in this same window, not a separate page.
 ### Multi-project wafers
 
 On a multi-project wafer each reticle holds only a few of one product's dies, so the map is mostly empty and every die is
-tiny. When the occupied columns and rows repeat at a regular pitch, the map's **Overlays** menu offers **Compact layout**,
+tiny. When the occupied columns and rows repeat at a regular pitch, the map's **View** menu offers **Compact layout**,
 which removes the empty rows and columns and outlines each group of dies; the
 [full wafer map guide](https://wafertools.github.io/wafermap/user-guide/#compact-layout) describes it. Every die is still
 counted, so yield and the findings do not change, and the labels give the original die coordinates.
 
-If a layout is not recognised the way you expect, open **Layout diagnostics** in the same menu. It shows counts and
+If a layout is not recognised the way you expect, open **Layout diagnostics** in the same menu (listed while Compact layout is on). It shows counts and
 scores only, with no die positions, bins, test values or wafer names. **Save as file** writes it with the native save
 dialog, and **Copy** puts it on the clipboard, so it can be sent to whoever supports tsmap without sharing the data.
 
@@ -606,7 +606,7 @@ JSON, or Parquet.
 `sample_data/COORDLESS-LOT-01.stdf` (and `.atdf`) demonstrates all three wafer states in one lot:
 `W01` is fully positioned, `W02` is a mixed wafer (~15% of dies unpositioned), and `W03` is fully
 coordinate-less. `sample_data/TESTNUM-COORDLESS-01.{csv,json,parquet}` is the same three-wafer
-lot in the other formats. The Summary panel's **Data tables** button opens every die of the lot in
+lot in the other formats. **Data tables** in the **Reports** menu opens every die of the lot in
 one table (with a wafer column), plus a statistics table and a table of wafers, each with its own
 CSV export covering the whole lot.
 
@@ -772,8 +772,8 @@ how tsmap feeds data into it:
   except the wafer-configuration sizes and orientation, which describe the map rather than the wafer; a code is shown as
   the file has it, since what a mode or retest code means is each site's own convention. All of them show in the strip
   above the map and in the Wafers table.
-- **Group by pools wafers; Compare by acts on one chart.** Group by separates whole wafers for every panel at once. A chart's
-  own **Colour** and **Categories** (the *Compare by* choices) can also separate the dies within each wafer: by ring,
+- **Group by groups wafers; Compare by acts on one chart.** Group by separates whole wafers for every panel at once. A chart's
+  own **Split and colour by** and **Categories (X axis)** (the *Compare by* choices) can also separate the dies within each wafer: by ring,
   quadrant, bin, site or a pass/fail test, as well as by a wafer attribute. See
   [Your own charts](#your-own-charts).
 - A single-wafer load has nothing to group by, so every panel simply shows that one
@@ -839,8 +839,8 @@ box chart with more categories than fit shows a window of them, with a scroll ba
 
 ### Tables and exports
 
-Every number behind a chart is also a table. Insights' **Data** tab holds three, and the Summary panel's
-**Data tables** button opens the same three in a window, with no Insights needed:
+Every number behind a chart is also a table. Insights' **Data** tab holds three, and **Data tables** in the
+**Reports** menu opens the same three in a window, with no Insights needed:
 
 - **Statistics** — per test: min, quartiles, median, mean, max, standard deviation, Ppk, limits and yield within the limits, plus pass and fail counts for functional tests, for the wafer or the whole lot.
 - **Dies** — one row per die with its position, bins and every test value, plus the wafer's lot fields.
@@ -874,9 +874,9 @@ To tabulate just some dies, select them on a map (or drag a rectangle on the Ins
 the menu offers the same tables for the selection. With **Select the same dies on every wafer** on in the gallery
 toolbar, one selection covers those positions on every wafer.
 
-### Presentations: Report…
+### Presentations
 
-**Report…** in the toolbar makes a presentation of what is shown: a slide deck with a title page, a contents
+**Presentation…** in the toolbar makes a presentation of what is shown: a slide deck with a title page, a contents
 slide, the maps, the tables and the Insights charts you choose, and a last slide with the data details (the
 source files, the pass bins, and the program and versions that made it). It is shown once a lot or a wafer is
 open.
@@ -1063,7 +1063,7 @@ another fail), the toggle reads **Mixed**; choose Pass or Fail for it before a p
 bin must count as pass.
 
 **Colour choices are remembered.** Whatever you pick in the **Colours** menu — the data colour
-scheme, Reverse gradient, and whether bin definition colours are used — carries over to
+scheme, Reverse gradient, Greyscale, and whether bin definition colours are used — carries over to
 the next file you open and to the next time tsmap starts. One scheme sets the bin colours, the
 value colours and every other colour that stands for data, so switching between a bin map and a value map
 never changes it. Clear it with **Reset settings** (it is listed there as *Wafer map colours*).
@@ -1113,7 +1113,7 @@ many dies make a field, so tsmap draws no field grid until you say. Open **Setup
 
 With a reticle set:
 
-- the **field grid** is drawn on every map (**Overlays ▾ → Reticle grid** hides it), and a die's tooltip gives its
+- the **field grid** is drawn on every map (**View ▾ → Reticle grid** hides it), and a die's tooltip gives its
   position within its own field;
 - the Summary panel looks for **reticle-position findings**: a yield or value signature that repeats at the same cell of
   every field, which points at the stepper (alignment drift, a mask defect) rather than at the wafer.

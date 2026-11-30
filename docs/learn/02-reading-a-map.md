@@ -3,8 +3,8 @@ marp: true
 theme: tsmap
 paginate: true
 title: "02 · Reading a map and the toolbar"
-description: Plot modes, data colours, overlays, orientation, the gallery layout, and one wafer close up.
-teaser: "Plot modes, colours, overlays, orientation and the gallery layout."
+description: Plot modes, data colours, the View menu (overlays, orientation, legend, columns), and one wafer close up.
+teaser: "Plot modes, colours, the View menu and the gallery layout."
 footer: Learn tsmap · 02 Reading a map
 ---
 
@@ -25,7 +25,7 @@ A map only helps if you know what its colours mean and can change them to answer
 
 - Open one wafer, then a whole lot
 - Change what the maps show: bins or a test's values
-- Add overlays, turn the wafer, zoom in and read a single die
+- Use the View menu to add overlays and turn the wafer, then zoom in and read a single die
 
 ---
 
@@ -49,14 +49,16 @@ A file with one wafer opens as one full-size map, with the Summary panel open be
 
 # One toolbar
 
-The top row has four parts, and each does one job.
+The top row has four parts, and each does one job. A gallery's row has the same parts in the same order.
 
 - <span class="badge" role="img" aria-label="callout 1">1</span> Save, zoom, pan, select and chart this map
-- <span class="badge" role="img" aria-label="callout 2">2</span> What it shows and how it looks
-- <span class="badge" role="img" aria-label="callout 3">3</span> **Map | Insights**, with **Colours** and **Filter…** beside it
-- <span class="badge" role="img" aria-label="callout 4">4</span> **Expand (E)**, at the right edge: **F** maximises, **Esc** closes
+- <span class="badge" role="img" aria-label="callout 2">2</span> **Plot mode**, **Colours** and **View**: what the map shows and how it is drawn
+- <span class="badge" role="img" aria-label="callout 3">3</span> **Summary**, **Map | Insights** and **Filter…**: the panel, the view and the filter
+- <span class="badge" role="img" aria-label="callout 4">4</span> **Reports**, then **Expand (E)** at the right edge: **F** maximises, **Esc** closes
 
 ![The one-wafer top row, its four parts numbered](images/02/one-wafer-toolbar.png)
+
+**Map | Insights** and **Filter…** are in the same place in both views: switching to Insights only takes away the controls to their left. When the window is narrow the row drops words before it drops controls: the details after the name go first, then the words on the buttons. Every button keeps its icon and a tooltip.
 
 ---
 
@@ -72,8 +74,8 @@ Insights on a single wafer has the same tabs, over this wafer's dies. There is n
 
 One wafer has nothing to stack, group or compare, so these appear only for a lot:
 
-- the stacked plot modes, **Columns** and **Select the same dies** (lesson 04)
-- the Summary panel's **Wafer Yield** list (lesson 03)
+- the stacked plot modes, the **Columns** choice in **View** and **Select the same dies** (lesson 04)
+- the Summary panel's strip of wafer yields and **All wafers ▸** (lesson 03)
 - in Insights, **Group by**, What divides yield and the comparisons (lessons 05 and 06)
 
 ---
@@ -84,13 +86,13 @@ One wafer has nothing to stack, group or compare, so these appear only for a lot
 
 ---
 
-<!-- covers: Download gallery PNG; wmap guide › Gallery; wmap guide › Toolbar controls -->
+<!-- covers: Reports › Gallery image; wmap guide › Gallery; wmap guide › Toolbar controls -->
 
-# The gallery toolbar
+# The gallery's top row
 
-Several wafers open as a gallery, one card per wafer. Every button here acts on all of them at once, so the wafers stay comparable. The camera saves the whole gallery as one PNG.
+Several wafers open as a gallery, one card per wafer. Every control in this row acts on all of them at once, so the wafers stay comparable. **Reports ▾ → Gallery image** saves the whole gallery as one PNG.
 
-![The gallery toolbar](images/02/gallery-toolbar.png)
+![The gallery's top row](images/02/gallery-toolbar.png)
 
 ---
 
@@ -105,19 +107,19 @@ This is the button you will use most. It decides what the colours mean: each die
 
 ---
 
-# Soft Bin
+# Soft bin
 
-Soft Bin colours each die by the test program's failure category, with its own legend. Use it when a hard bin is too coarse to tell you why dies failed.
+Soft bin colours each die by the test program's failure category, with its own legend. Use it when a hard bin is too coarse to tell you why dies failed.
 
-![The sample lot in Soft Bin mode](images/02/soft-bin.png)
+![The sample lot in Soft bin mode](images/02/soft-bin.png)
 
 ---
 
 <!-- covers: chart › Test value map -->
 
-# Test Value
+# Test value
 
-Test Value colours each die by its reading, so you see how a measurement varies across the wafer. ▽ and △ mark dies below and above the test limits.
+Test value colours each die by its reading, so you see how a measurement varies across the wafer. ▽ and △ mark dies below and above the test limits.
 
 ![W04 · SS coloured by fmax_MHz](images/02/test-value-card.png)
 
@@ -127,9 +129,9 @@ Test Value colours each die by its reading, so you see how a measurement varies 
 
 # Two more buttons for values
 
-In Test Value mode two more buttons appear: <span class="badge" role="img" aria-label="callout 1">1</span> Log scale. <span class="badge" role="img" aria-label="callout 2">2</span> Colour bar range: the test limits, the same on every wafer, or the data's own range.
+In Test value mode two more buttons appear: <span class="badge" role="img" aria-label="callout 1">1</span> Log scale. <span class="badge" role="img" aria-label="callout 2">2</span> Colour bar range: the test limits, the same on every wafer, or the data's own range.
 
-![The gallery in Test Value mode, with its two extra buttons outlined](images/02/test-value.png)
+![The gallery in Test value mode, with its two extra buttons outlined](images/02/test-value.png)
 
 ---
 
@@ -150,9 +152,9 @@ A test can have two sets of limits, and they answer different questions.
 
 # Pass or fail, two ways
 
-Sometimes you want to see which dies passed a test rather than its raw reading. In Test Value mode **Overlays** adds <span class="badge" role="img" aria-label="callout 1">1</span> **Limit pass/fail**, judged by the test limits, and <span class="badge" role="img" aria-label="callout 2">2</span> **Test pass/fail**, the verdict the tester recorded.
+Sometimes you want to see which dies passed a test rather than its raw reading. In Test value mode **View** adds <span class="badge" role="img" aria-label="callout 1">1</span> **Limit pass/fail**, judged by the test limits, and <span class="badge" role="img" aria-label="callout 2">2</span> **Test pass/fail**, the verdict the tester recorded.
 
-![The Overlays menu in Test Value mode](images/02/passfail-menu.png)
+![The View menu in Test value mode](images/02/passfail-menu.png)
 
 ---
 
@@ -241,9 +243,9 @@ In every set the passing bins have their own colours, apart from the failing one
 
 ---
 
-# Reverse gradient
+# Reverse gradient and Greyscale
 
-In Test value mode, **Reverse gradient** appears in the menu. It flips the value colours, so high values take the colour that low values had. It does not change yields, counts or differences, because their colours have a fixed meaning.
+In Test value mode, two more choices appear in the Colours menu. **Reverse gradient** flips the value colours, so high values take the colour that low values had. **Greyscale** draws the values in greys, dark for low and light for high, so the map still reads in a black-and-white print. Neither changes yields, counts, differences or bin colours, because their colours have a fixed meaning.
 
 ---
 
@@ -257,22 +259,33 @@ To follow one bin across the whole lot, click it in the legend. The others grey 
 
 <!-- _class: divider -->
 
-# Overlays and orientation
+# The View menu
+
+---
+
+<!-- covers: View; View › ✓Ring boundaries; View › ✓Quadrant lines; View › ✓Die labels; View › ✓XY indicator; View › ✓Axis labels; View › ✓Mark failing dies; View › ✓Compact layout; View › Clear overlays; wmap guide › The View menu -->
+
+# How the maps are drawn
+
+**View** holds how every map is drawn, apart from its colours, in sections: **Overlays**, **Legend**, **Orientation** and, for a lot, **Columns** and **Selection**.
 
 ---
 
 <!-- _class: side -->
-<!-- covers: Overlays; Overlays › ✓Ring boundaries; Overlays › ✓Quadrant lines; Overlays › ✓Die labels; Overlays › ✓XY indicator; Overlays › ✓Axis labels; Overlays › ✓Mark failing dies; Overlays › Clear overlays -->
 
-# Overlays
+# The View button
 
-Overlays are layers drawn over every map, to help you read position. **Clear overlays** turns them all off, and is greyed when none are on.
+The **View** button shows as pressed while anything in it differs from the map as it was built. The menu scrolls inside itself in a short window.
 
-![The Overlays menu](images/02/overlays-menu.png)
+![The View menu](images/02/view-menu.png)
 
 ---
 
-<!-- covers: wmap guide › Overlays -->
+# Overlays
+
+Overlays are layers drawn over every map, to help you read position. **Clear overlays** turns them all off, and is greyed when none are on. **Mark failing dies** adds a hatch to failing dies, so pass and fail stay clear without colour.
+
+---
 
 # Rings and quadrants
 
@@ -282,13 +295,13 @@ Ring boundaries match the zones the findings use, so you can see what a finding 
 
 ---
 
-<!-- covers: Orientation; Orientation › *; wmap guide › Wafer orientation; glossary › Notch / flat -->
+<!-- covers: View › Rotate 90° clockwise; View › Flip horizontal; View › Flip vertical; View › Reset orientation; wmap guide › Wafer orientation; glossary › Notch / flat -->
 
 # Orientation
 
-Rotate or flip how the wafer is drawn, to match the way you are used to seeing it, such as with the notch at the bottom. Die coordinates never change, so a die keeps its address however the wafer is turned.
+Four small buttons rotate or flip how the wafer is drawn, to match the way you are used to seeing it, such as with the notch at the bottom. <span class="badge" role="img" aria-label="callout 1">1</span> Rotate 90° clockwise. <span class="badge" role="img" aria-label="callout 2">2</span> Flip horizontally or vertically. <span class="badge" role="img" aria-label="callout 3">3</span> Reset. Die coordinates never change, so a die keeps its address however the wafer is turned.
 
-![The Orientation menu](images/02/orientation-menu.png)
+![The Orientation buttons in the View menu](images/02/orientation-menu.png)
 
 ---
 
@@ -300,25 +313,25 @@ Once the wafer is turned, the XY indicator is shown too. **Reset orientation** g
 
 ---
 
-<!-- covers: Legend style; Legend style › * -->
+<!-- covers: View › ✓Legend on each map; View › Legend position: Default (right); View › Legend position: Compact (right); View › Legend position: Left; View › Legend position: Top; View › Legend position: Bottom; View › Legend position: Floating -->
 
-# Legend style
+# Legend
 
-**Legend on each map** adds a legend to every card, then lets you choose where it sits.
+<span class="badge" role="img" aria-label="callout 1">1</span> **Legend on each map** adds a legend to every card, then <span class="badge" role="img" aria-label="callout 2">2</span> lets you choose where it sits: Right, Compact, Left, Top, Bottom or Floating. The choices are greyed until the first is on.
 
-![The Legend style menu](images/02/legend-style-menu.png)
+![The Legend section of the View menu](images/02/legend-style-menu.png)
 
 ---
 
-<!-- covers: Columns; Columns › * -->
+<!-- covers: View › Columns: Auto; View › 1 column; View › 2 columns; View › 3 columns; View › 4 columns; View › 5 columns; Columns; Columns › * -->
 
 # Columns
 
 **Auto** fits as many cards as keep each die at least 6 pixels across, so a dense wafer gets a wider card. A number divides the width between that many cards. With the pointer over the gallery, the keys **1** to **5** set the columns and **0** returns to Auto.
 
-Try it on [`PARAM-LOT-02`](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-dense-lot.zip&dataFormat=zip), twelve wafers of 2,709 dies each: with few columns the dies are big enough to aim at; with five they are not.
+Insights has its own **Columns** choice for its charts, with the same keys. Try it on [`PARAM-LOT-02`](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-dense-lot.zip&dataFormat=zip), twelve wafers of 2,709 dies each: with few columns the dies are big enough to aim at; with five they are not.
 
-![The Columns menu](images/02/columns-menu.png)
+![The Columns choices in the View menu](images/02/columns-menu.png)
 
 ---
 
@@ -393,10 +406,10 @@ tsmap tells you when something about a map needs care. A **⚠** or **⛔** butt
 
 # Try it yourself
 
-1. Open the [single wafer](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-single-wafer.stdf&dataFormat=stdf) and find the toolbar's four groups
+1. Open the [single wafer](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-single-wafer.stdf&dataFormat=stdf) and find the top row's four parts
 2. **Clear files**, then **Load sample data ▾ → Process corner lot**
-3. **Plot mode → Test Value → fmax_MHz**: which split reads lowest?
-4. **Overlays → Ring boundaries**, then back to **Hard Bin**
+3. **Plot mode → Test value → fmax_MHz**: which split reads lowest?
+4. **View → Ring boundaries**, then back to **Hard bin**
 5. Zoom into W04 · SS and hover a failing die
 
 ---
@@ -412,7 +425,7 @@ tsmap tells you when something about a map needs care. A **⚠** or **⛔** butt
 # Recap
 
 - **Plot mode** picks bins or a test; the legend highlights one bin
-- **Overlays** and **Orientation** change how every map is drawn
+- **View** changes how every map is drawn: overlays, orientation, legend and columns
 - Each card zooms, pans and saves on its own
 
 You can now ask the map a question by choosing what it colours, and read the answer die by die. Next, see what tsmap finds without being asked.

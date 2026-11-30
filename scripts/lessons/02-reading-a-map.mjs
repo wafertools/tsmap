@@ -3,8 +3,8 @@
  * docs/learn/02-reading-a-map.md.
  *
  * First a file holding one wafer (EDGE-LOT-01_W01): the map with its Summary
- * panel, its one toolbar and its Insights. Then the sample lot: the gallery toolbar's menus one at a time (plot
- * mode, colour scheme, overlays, orientation, legend style, columns), a test
+ * panel, its one top row and its Insights. Then the sample lot: the top row's menus one at a time (plot
+ * mode, colour scheme, the View menu: overlays, orientation, legend, columns), a test
  * value map, a highlighted bin, then one wafer close up — its toolbar, zoom,
  * the die tooltip and the wafer's details. Run by scripts/lesson-shots.mjs.
  */
@@ -12,18 +12,20 @@
 import { isVisible, hasText } from '../lib/checks.mjs';
 import { SAMPLEDATA } from '../lib/paths.mjs';
 
-const GT = '[data-wmap-toolbar="gallery"]';
+const GT = '[data-wmap-chrome-row]:has([data-wmap-view-switch])';
 const CARD = '.wmap-gallery-card';
 const btn = (label) => `${GT} button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
 // Colours ▾ sits in the chrome row beside Maps | Insights, outside the gallery toolbar.
 const colours = 'button[aria-label="Data colours"] >> nth=0';
 const menu = (label) => `[role="menu"][aria-label="${label}"]`;
 const row = (text) => `[role^="menuitem"]:has-text("${text}")`;
+// A View-menu icon button or a one-line choice has no text, only a name.
+const item = (name) => `[role^="menuitem"][aria-label="${name}"]`;
 const cardBtn = (label) => `${CARD} >> nth=0 >> button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
 const PARK = ['hover', '#toolbar-title'];
 const SELECTOR = '#tsmap-test-selector-overlay [role="dialog"]';
 const LIMITS = '[role="dialog"]:has(p:has-text("Rename tests and set the limits"))';
-const SINGLE = '[data-wmap-toolbar="single"]';
+const SINGLE = '[data-wmap-chrome-row]:has([data-wmap-view-switch])';
 const one = (label) => `${SINGLE} button:is([aria-label="${label}"], [aria-label^="${label}:"])`;
 const SWITCH = '[data-wmap-view-switch]';
 // Expand and Help are a group of their own at the right edge of the row, after Map | Insights.
@@ -40,11 +42,11 @@ const menuShot = (name, label) => ({
 /** A check that an Overlays row is ticked: opens the menu, reads aria-checked, closes it. */
 const overlayOn = (label) => ({
   name: `overlay-${label}`,
-  describe: `Overlays → ${label} is ticked`,
+  describe: `View → ${label} is ticked`,
   get: async (page) => {
-    await page.click(btn('Overlays'));
+    await page.click(btn('View'));
     await page.waitForTimeout(300);
-    const v = await page.locator(`${menu('Overlays')} ${row(label)}`).getAttribute('aria-checked');
+    const v = await page.locator(`${menu('View')} ${row(label)}`).getAttribute('aria-checked');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     return v;
@@ -68,12 +70,12 @@ export const scenario = {
         { name: 'one-wafer' },
         {
           name: 'one-wafer-toolbar',
-          clip: { rect: { x: 400, y: 34, width: 880, height: 90 } },
+          clip: { target: GT, pad: 14 },
           callouts: [
             [one('Download PNG'), { badge: 1, pad: 2, through: one('Charts and tables for this wafer (or right-click)') }],
-            [one('Plot mode'), { badge: 2, pad: 2, through: one('Orientation') }],
-            [SWITCH, { badge: 3, pad: 2 }],
-            [win('Expand (E)'), { badge: 4, pad: 2 }],
+            [one('Plot mode'), { badge: 2, pad: 2, through: one('View') }],
+            [one('Summary'), { badge: 3, pad: 2, through: one('Filter…') }],
+            [one('Reports'), { badge: 4, pad: 2, through: win('Expand (E)') }],
           ],
         },
       ],
@@ -87,10 +89,10 @@ export const scenario = {
     },
     {
       id: '01-sample-lot',
-      title: 'The sample lot in Hard Bin mode, and the gallery toolbar',
+      title: 'The sample lot in Hard Bin mode, and the top row',
       steps: [['click', '#reset-btn'], ['wait', 800], ['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'], PARK],
       checks: [hasText('[data-wmap-gallery-meta]', 'PVT-LOT-05'), hasText('[data-wmap-gallery-legend]', 'HARD BIN')],
-      shots: [{ name: 'gallery-toolbar', clip: { target: GT, pad: 40 } }],
+      shots: [{ name: 'gallery-toolbar', clip: { target: GT, pad: 14 } }],
     },
     {
       id: '02-plot-mode-menu',
@@ -144,26 +146,26 @@ export const scenario = {
     },
     {
       id: '05a-passfail-menu',
-      title: 'In Test Value mode, Overlays adds Limit pass/fail and Test pass/fail',
+      title: 'In Test Value mode, View adds Limit pass/fail and Test pass/fail',
       // The pointer is parked off the menu: a disabled row under it opens a tooltip that the crop would cut off.
-      steps: [['click', btn('Overlays')], ['wait', 300], PARK, ['wait', 300]],
+      steps: [['click', btn('View')], ['wait', 300], PARK, ['wait', 300]],
       checks: [
-        isVisible(`${menu('Overlays')} ${row('Limit pass/fail')}`, 'Limit pass/fail is offered'),
-        isVisible(`${menu('Overlays')} ${row('Test pass/fail')}`, 'Test pass/fail is offered'),
+        isVisible(`${menu('View')} ${row('Limit pass/fail')}`, 'Limit pass/fail is offered'),
+        isVisible(`${menu('View')} ${row('Test pass/fail')}`, 'Test pass/fail is offered'),
       ],
       shots: [{
         name: 'passfail-menu',
-        clip: { target: menu('Overlays'), pad: 70 },
+        clip: { target: menu('View'), pad: 70 },
         callouts: [
-          [`${menu('Overlays')} ${row('Limit pass/fail')}`, { badge: 1, pad: 2 }],
-          [`${menu('Overlays')} ${row('Test pass/fail')}`, { badge: 2, pad: 2 }],
+          [`${menu('View')} ${row('Limit pass/fail')}`, { badge: 1, pad: 2 }],
+          [`${menu('View')} ${row('Test pass/fail')}`, { badge: 2, pad: 2 }],
         ],
       }],
     },
     {
       id: '05b-limit-passfail',
       title: 'Limit pass/fail: each die judged against the test limits, below and above apart',
-      steps: [['click', `${menu('Overlays')} ${row('Limit pass/fail')}`], ['wait', 300], ['press', 'Escape'], ['wait', 600], PARK],
+      steps: [['click', `${menu('View')} ${row('Limit pass/fail')}`], ['wait', 300], ['press', 'Escape'], ['wait', 600], PARK],
       checks: [overlayOn('Limit pass/fail')],
       shots: [{ name: 'limit-passfail', clip: { target: CARD, nth: 3, pad: 8 } }],
     },
@@ -171,8 +173,8 @@ export const scenario = {
       id: '05c-test-passfail',
       title: "Test pass/fail: each die coloured by the tester's own recorded verdict",
       steps: [
-        ['click', btn('Overlays')], ['wait', 300],
-        ['click', `${menu('Overlays')} ${row('Test pass/fail')}`], ['wait', 300], ['press', 'Escape'], ['wait', 600], PARK,
+        ['click', btn('View')], ['wait', 300],
+        ['click', `${menu('View')} ${row('Test pass/fail')}`], ['wait', 300], ['press', 'Escape'], ['wait', 600], PARK,
       ],
       checks: [overlayOn('Test pass/fail')],
       shots: [{ name: 'test-passfail', clip: { target: CARD, nth: 3, pad: 8 } }],
@@ -181,8 +183,8 @@ export const scenario = {
       id: '05d-passfail-off',
       title: 'Clear overlays returns to the value gradient',
       steps: [
-        ['click', btn('Overlays')], ['wait', 300],
-        ['click', `${menu('Overlays')} ${row('Clear overlays')}`], ['wait', 300], ['press', 'Escape'], ['wait', 400],
+        ['click', btn('View')], ['wait', 300],
+        ['click', `${menu('View')} ${row('Clear overlays')}`], ['wait', 300], ['press', 'Escape'], ['wait', 400],
       ],
       checks: [isVisible(`${GT} button[aria-label^="Colour bar range"]`, 'the value gradient is back')],
       shots: [],
@@ -204,29 +206,29 @@ export const scenario = {
     },
     {
       id: '07-overlays-menu',
-      title: 'Overlays: optional layers drawn over every map',
+      title: 'View: how the maps are drawn, in sections: overlays, legend, orientation, columns, selection',
       steps: [
         ['click', '[data-wmap-gallery-legend] [role="button"] >> nth=1'], ['wait', 400],
-        ['click', btn('Overlays')], ['wait', 300], PARK, ['wait', 300],
+        ['click', btn('View')], ['wait', 300], PARK, ['wait', 300],
       ],
-      checks: [isVisible(menu('Overlays'), 'the Overlays menu is open')],
-      shots: [menuShot('overlays-menu', 'Overlays')],
+      checks: [isVisible(menu('View'), 'the View menu is open')],
+      shots: [menuShot('view-menu', 'View')],
     },
     {
       id: '08-overlays-on',
       title: 'Ring boundaries and quadrant lines on',
       steps: [
-        ['click', `${menu('Overlays')} ${row('Ring boundaries')}`], ['wait', 300],
-        ['click', `${menu('Overlays')} ${row('Quadrant lines')}`], ['wait', 300],
+        ['click', `${menu('View')} ${row('Ring boundaries')}`], ['wait', 300],
+        ['click', `${menu('View')} ${row('Quadrant lines')}`], ['wait', 300],
         ['press', 'Escape'], ['wait', 400], PARK,
       ],
       checks: [{
         name: 'clear-overlays-enabled',
         describe: 'Clear overlays is enabled: something is on',
         get: async (page) => {
-          await page.click(btn('Overlays'));
+          await page.click(btn('View'));
           await page.waitForTimeout(300);
-          const disabled = await page.locator(`${menu('Overlays')} ${row('Clear overlays')}`).getAttribute('aria-disabled');
+          const disabled = await page.locator(`${menu('View')} ${row('Clear overlays')}`).getAttribute('aria-disabled');
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);
           return disabled;
@@ -237,41 +239,57 @@ export const scenario = {
     },
     {
       id: '09-orientation',
-      title: 'Orientation: rotate and flip how the wafer is drawn',
+      title: 'Orientation: four buttons to rotate and flip how the wafer is drawn',
       steps: [
-        ['click', btn('Overlays')], ['wait', 300], ['click', `${menu('Overlays')} ${row('Clear overlays')}`], ['wait', 300],
-        ['press', 'Escape'], ['wait', 300],
-        ['click', btn('Orientation')], ['wait', 300],
+        ['click', btn('View')], ['wait', 300], ['click', `${menu('View')} ${row('Clear overlays')}`], ['wait', 300], PARK, ['wait', 300],
       ],
-      checks: [isVisible(menu('Orientation'), 'the Orientation menu is open')],
-      shots: [menuShot('orientation-menu', 'Orientation')],
+      checks: [isVisible(item('Rotate 90° clockwise'), 'the orientation buttons are in the View menu')],
+      shots: [{
+        name: 'orientation-menu',
+        clip: { target: menu('View'), pad: 70 },
+        callouts: [
+          [item('Rotate 90° clockwise'), { badge: 1, pad: 2 }],
+          [item('Flip horizontal'), { badge: 2, pad: 2, through: item('Flip vertical') }],
+          [item('Reset orientation'), { badge: 3, pad: 2 }],
+          [btn('View'), { pad: 2 }],
+        ],
+      }],
     },
     {
       id: '10-rotated',
       title: 'Rotated 90°: the notch moves and the XY indicator comes on',
-      steps: [['click', `${menu('Orientation')} ${row('Rotate 90° clockwise')}`], ['wait', 600], ['press', 'Escape'], ['wait', 300], PARK],
+      steps: [['click', item('Rotate 90° clockwise')], ['wait', 600], ['press', 'Escape'], ['wait', 300], PARK],
       shots: [{ name: 'rotated-card', clip: { target: CARD, nth: 0, pad: 8 } }],
     },
     {
       id: '11-legend-style',
-      title: 'Legend style: a legend on each map, and where it sits',
+      title: 'Legend: a legend on each map, and where it sits',
       steps: [
-        ['click', btn('Orientation')], ['wait', 300], ['click', `${menu('Orientation')} ${row('Reset orientation')}`], ['wait', 400],
-        ['press', 'Escape'], ['wait', 300],
+        ['click', btn('View')], ['wait', 300], ['click', item('Reset orientation')], ['wait', 400],
         // Reset orientation leaves the XY indicator on, by design; clear it for the shots that follow.
-        ['click', btn('Overlays')], ['wait', 300], ['click', `${menu('Overlays')} ${row('Clear overlays')}`], ['wait', 300],
-        ['press', 'Escape'], ['wait', 300],
-        ['click', btn('Legend style')], ['wait', 300],
+        ['click', `${menu('View')} ${row('Clear overlays')}`], ['wait', 300],
+        ['click', `${menu('View')} ${row('Legend on each map')}`], ['wait', 400], PARK, ['wait', 300],
       ],
-      checks: [isVisible(menu('Legend style'), 'the Legend style menu is open')],
-      shots: [menuShot('legend-style-menu', 'Legend style')],
+      checks: [isVisible(item('Legend position: Floating'), 'the legend positions are in the View menu')],
+      shots: [{
+        name: 'legend-style-menu',
+        clip: { target: menu('View'), pad: 70 },
+        callouts: [
+          [`${menu('View')} ${row('Legend on each map')}`, { badge: 1, pad: 2 }],
+          [item('Legend position: Default (right)'), { badge: 2, pad: 2, through: item('Legend position: Floating') }],
+        ],
+      }],
     },
     {
       id: '12-columns',
       title: 'Columns: how many cards share the width',
-      steps: [['press', 'Escape'], ['wait', 300], ['click', btn('Columns')], ['wait', 300]],
-      checks: [isVisible(menu('Columns'), 'the Columns menu is open')],
-      shots: [menuShot('columns-menu', 'Columns')],
+      steps: [['click', `${menu('View')} ${row('Legend on each map')}`], ['wait', 300]],
+      checks: [isVisible(item('Columns: Auto'), 'the columns are in the View menu')],
+      shots: [{
+        name: 'columns-menu',
+        clip: { target: menu('View'), pad: 70 },
+        callouts: [[item('Columns: Auto'), { badge: 1, pad: 2, through: item('5 columns') }]],
+      }],
     },
     {
       id: '13-card-toolbar',

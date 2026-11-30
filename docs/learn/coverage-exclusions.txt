@@ -68,7 +68,6 @@ Lot gallery | wafermap demo page only; tsmap has no such control
 Lot stack | wafermap demo page only; tsmap has no such control
 Open | wafermap demo page only; tsmap has no such control
 Closed | wafermap demo page only; tsmap has no such control
-Show the sweep ↓ | wafermap demo page only; tsmap has no such control
 Compact | wafermap demo page only; tsmap has no such control
 On | wafermap demo page only; tsmap has no such control
 Off | wafermap demo page only; tsmap has no such control
@@ -92,9 +91,9 @@ glossary › Gross die yield | a library option tsmap does not use
 glossary › Gross die per wafer | a library layout calculation tsmap does not show
 glossary › Chart | explains the library's naming (the API calls a saved chart a plot), which tsmap users never meet
 
-# ── Report… dialog: the sections and charts, which the loaded lot decides ───────
+# ── Presentation… dialog: the sections and charts, which the loaded lot decides ───────
 
-fold Report section or chart = re:^Report… › (?!Presentation: |Save as|Rename|Restore|Choose tests|Select |Move |Close|Present$).+ | one row per section or chart of the presentation, and the settings of a section; lesson 13 teaches the list as a whole
+fold Report section or chart = re:^Presentation… › (?!Presentation: |Save as|Rename|Restore|Choose tests|Select |Move |Close|Present$).+ | one row per section or chart of the presentation, and the settings of a section; lesson 13 teaches the list as a whole
 
 # ── The Summary panel with its sections opened: rows that are data ───────────────────────────────────────────────
 

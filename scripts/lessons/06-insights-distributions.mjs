@@ -3,7 +3,7 @@
  *
  * The sample lot's Distributions tab (Test by test: the histogram, the box plot, Test value by site, the probability
  * plot and Test value by wafer order, with their shared controls; All tests: capability and Tests by wafer), comparing
- * groups of wafers under Group by, and the Data tables with their CSV buttons and the By menu. Run by scripts/lesson-shots.mjs.
+ * groups of wafers under Group by, and the Data tables with their Copy and Export CSV and the By menu. Run by scripts/lesson-shots.mjs.
  */
 
 import { isVisible, hasText } from '../lib/checks.mjs';
@@ -202,13 +202,13 @@ export const scenario = {
     },
     {
       id: '25-data-statistics',
-      title: 'Data: Statistics, the numbers behind the charts, with CSV buttons',
+      title: 'Data: Statistics, the numbers behind the charts, with Copy and Export CSV',
       steps: [['click', groupBy], ['wait', 300], ['click', '[role="option"]:has-text("None")'], ['wait', 500], ['click', tab('Data')], ['wait', 800], ['scrollTop', '#map-container', 0], PARK],
-      checks: [hasText('#map-container', 'Test values CSV')],
+      checks: [hasText('#map-container', 'Test values')],
       shots: [{
         name: 'data-statistics',
         clip: { rect: { x: 0, y: 50, width: 1280, height: 470 } },
-        callouts: [['button:has-text("Test values CSV")', { badge: 1, pad: 2 }]],
+        callouts: [['[data-wmap-data-export]', { badge: 1, pad: 2 }]],
       }],
     },
     {
@@ -232,7 +232,7 @@ export const scenario = {
     },
     {
       id: '27-data-dies',
-      title: 'Dies: one row per die, with Export CSV, Copy and the Wide or Long layout',
+      title: 'Dies: one row per die, with its wafer\'s fields, Export CSV, Copy and the Wide or Long layout',
       steps: [['press', 'Escape'], ['click', '[role="radiogroup"][aria-label="Table"] button:text-is("Dies")'], ['wait', 1200], PARK],
       shots: [{ name: 'data-dies', clip: { rect: { x: 0, y: 50, width: 1280, height: 470 } } }],
     },

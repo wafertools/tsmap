@@ -57,34 +57,34 @@ One wafer's pattern can be chance. The same die positions failing on many wafers
 
 <!-- covers: wmap guide › Stacked plot modes; chart › Stacked map -->
 
-# Stacked Hard Bins
-Stacked Hard Bins draws one card per bin. Each die position is coloured by how many wafers had that bin there: 0 to 8 here. Pass is high everywhere except a ring at the edge, where the defect sits. A defect that repeats on every wafer is far easier to see here than on any single map.
+# Stacked hard bins
+Stacked hard bins draws one card per bin. Each die position is coloured by how many wafers had that bin there: 0 to 8 here. Pass is high everywhere except a ring at the edge, where the defect sits. A defect that repeats on every wafer is far easier to see here than on any single map.
 
-![Stacked Hard Bins for EDGE-LOT-01, with the stack header outlined](images/04/stack-hard.png)
+![Stacked hard bins for EDGE-LOT-01, with the stack header outlined](images/04/stack-hard.png)
 
 ---
 
-# Stacked Soft Bins
+# Stacked soft bins
 
-Stacked Soft Bins does the same for soft bins, so each lot-level failure mode shows as its own map.
+Stacked soft bins does the same for soft bins, so each lot-level failure mode shows as its own map.
 
-![Stacked Soft Bins for EDGE-LOT-01](images/04/stack-soft.png)
+![Stacked soft bins for EDGE-LOT-01](images/04/stack-soft.png)
 
 ---
 
 <!-- covers: Plot mode › Stacked fails -->
 
-# Stacked Fails
+# Stacked fails
 
-Stacked Fails draws one map for the whole lot. Each die position is coloured by the number of wafers on which a die there fails, whatever its fail bin. It shows in one picture where failures repeat from wafer to wafer.
+Stacked fails draws one map for the whole lot. Each die position is coloured by the number of wafers on which a die there fails, whatever its fail bin. It shows in one picture where failures repeat from wafer to wafer.
 
 ---
 
-# Stacked Test Values
+# Stacked test values
 
-Stacked Test Values draws one card per measured test (three here), with the values combined across the wafers. The header says how many wafers were stacked and how they were combined, so you always know what you are looking at.
+Stacked test values draws one card per measured test (three here), with the values combined across the wafers. The header says how many wafers were stacked and how they were combined, so you always know what you are looking at.
 
-![Stacked Test Values: one card per test, with the Σ button outlined](images/04/stack-values.png)
+![Stacked test values: one card per test, with the Σ button outlined](images/04/stack-values.png)
 
 ---
 
@@ -120,21 +120,21 @@ Selecting dies is how you ask "what is going on here?" about part of a wafer. Dr
 
 ---
 
-<!-- covers: Select the same dies on every wafer: off (click to turn on) -->
+<!-- covers: View › ✓Select the same dies on every wafer -->
 
 # Select the same dies on every wafer
 
-By default each card selects on its own. Turn this on when you want to check whether a region behaves the same way on every wafer.
+By default each card selects on its own. Turn this on when you want to check whether a region behaves the same way on every wafer. It is a mode: switch it on in **View → Selection**.
 
-![The Select the same dies on every wafer button, outlined](images/04/same-dies-toggle.png)
+![The Selection row of the View menu, outlined](images/04/same-dies-toggle.png)
 
 ---
 
 # One box, every wafer
 
-Drag a box on one wafer and the same positions are selected on every wafer. The badge counts them, and the button clears them.
+Drag a box on one wafer and the same positions are selected on every wafer. While the mode is on, a pill in the top row says so and counts them. Click the pill to clear the selection; click it again to turn the mode off.
 
-![A box dragged on W01 selects the same dies on every wafer; the badge reads 24](images/04/same-dies-selected.png)
+![A box dragged on W01 selects the same dies on every wafer; the pill reads 24](images/04/same-dies-selected.png)
 
 *(Charts of the selected dies are covered in lesson 08.)*
 
@@ -311,9 +311,16 @@ When a wafer is detached, its card becomes a placeholder. Its **Reattach to gall
 # Try it yourself
 
 1. Open [`EDGE-LOT-01`](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-edge-ring-lot.zip&dataFormat=zip) in the web app
-2. **Plot mode → Stacked Hard Bins**: on the **Pass** card, where is the count lower?
-3. **Stacked Test Values**, then **Σ → Std Dev**
-4. Back to **Hard Bin**: **Select the same dies on every wafer**, drag a box
+2. **Plot mode → Stacked hard bins**: on the **Pass** card, where is the count lower?
+3. **Stacked test values**, then **Σ → Std Dev**
+
+---
+
+<!-- _class: lab -->
+
+# Try it yourself, continued
+
+4. Back to **Hard bin**: **View → Selection → Select the same dies on every wafer**, drag a box
 5. **Setup ▾ → Splits…**: tick W01 and W03, assign a name, then **Clear all**
 6. **Setup ▾ → Bin definitions…**: **Mark pass** on a bin, read the yield, **Cancel**
 

@@ -114,7 +114,7 @@ See [Wafer splits](user-guide.md#wafer-splits) in the user guide.
 The Insights tab (wafermap's own built-in chart suite) covers yield, bin pareto, process
 capability, boxplot, histogram, correlation matrix, and scatter — organised into Overview,
 Distributions, and Correlation sub-tabs, with a shared **Group by** control (any wafer
-attribute that varies: lot, program, tester, node, station, part type, or a wafer split) and click-through drilldown. Group by pools whole wafers; a chart's own
+attribute that varies: lot, program, tester, node, station, part type, or a wafer split) and click-through drilldown. Group by groups whole wafers; a chart's own
 **Compare by** (its colour and categories) can also separate the dies within each wafer, by ring, quadrant, bin, site
 or a pass/fail test.
 
@@ -158,7 +158,7 @@ charts…** and **Import charts…** move a set between machines. See [Charts](u
 
 **Tables for the same dies.** Insights' **Data** tab shows the lot as tables: the test statistics, every die in a sortable
 table that scrolls smoothly at hundreds of thousands of dies, and one row per wafer, each with CSV export. Clicking a die row
-shows that die on its map. The Summary panel's **Data tables** button opens the same tables over the wafer or lot it describes.
+shows that die on its map. **Data tables** in the **Reports** menu opens the same tables over the wafer or lot on screen.
 
 **Chart just the dies you care about.** Select dies on a map and right-click — or
 right-click a wafer card, or one wafer's bar in a chart — for a histogram, process

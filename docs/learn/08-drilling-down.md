@@ -208,7 +208,7 @@ Process capability shows each test's spread over the selected dies only, drawn a
 
 # Test statistics
 
-Test statistics shows the Test Values and Functional Tests tables, over the same dies.
+Test statistics shows the **Test values** and **Functional tests** tables, over the same dies.
 
 ![Test statistics for the selected dies](images/08/dies-statistics.png)
 

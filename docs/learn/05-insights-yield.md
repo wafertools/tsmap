@@ -49,7 +49,7 @@ The **Maps | Insights** switch <span class="badge" role="img" aria-label="callou
 
 # The Overview
 
-The Overview is in five sections: **Yield**, **Bins**, **Tests**, **Where** and **Why**. The links after **Sections:**, under the headline tiles, jump to each one. Scroll down: every card is a chart you can click.
+The Overview is in five sections: **Yield**, **Bins**, **Tests**, **Where** and **Why**. The links on the line under the tabs go to each one, and that line stays on screen while you scroll. Scroll down: every card is a chart you can click.
 
 ![Insights Overview on the sample lot](images/05/insights-overview.png)
 
@@ -86,7 +86,7 @@ Start here to see which wafers are weak. Each wafer is one bar, with the median 
 
 # Sorted by yield
 
-With **Sort: yield** on, the bars run from highest yield to lowest, so the weakest wafers are at the right: W10 (FF), then W11 and W18 (both SS). (The Wafer Yield list in lesson 03 sorts the other way, lowest first.)
+With **Sort: yield** on, the bars run from highest yield to lowest, so the weakest wafers are at the right: W10 (FF), then W11 and W18 (both SS). (**All wafers ▸** in the Summary panel, lesson 03, lists them the other way, lowest first.)
 
 ![Yield by wafer sorted by yield](images/05/yield-sorted.png)
 
@@ -193,12 +193,20 @@ Low yield is drawn in dark red and orange and high yield in pale blue, from 0% t
 
 ---
 
+<!-- covers: ▸ More charts * -->
+
+# More charts
+
+The other region charts are folded under **▸ More charts**, at the end of the Where section. When an item in the section is about one of them, such as a low quadrant, that chart is shown first instead, so it matches the section's sentence.
+
+---
+
 <!-- _class: split -->
-<!-- covers: ▸ More charts *; chart › Quadrant yield by wafer -->
+<!-- covers: chart › Quadrant yield by wafer -->
 
 # Quadrant yield by wafer
 
-The other region charts are folded under **▸ More charts**, at the end of the Where section. Quadrant yield by wafer is the same grid, for the four quadrants. A quadrant that is low on every wafer points at something one-sided in the process; one that is low on a single wafer points at that wafer.
+Quadrant yield by wafer is the same grid as Ring yield by wafer, for the four quadrants. A quadrant that is low on every wafer points at something one-sided in the process; one that is low on a single wafer points at that wafer.
 
 ![Quadrant yield by wafer: quadrants down the side, wafers across, each cell coloured by yield](images/05/quadrant-yield-by-wafer.png)
 
@@ -347,7 +355,7 @@ More in the [wafer map guide](https://wafertools.github.io/wafermap/user-guide/#
 
 # Group by
 
-Group by lets you compare groups of wafers instead of single wafers. When a wafer field varies across the lot, **Group by** offers it. **None** shows each wafer; a field such as **Split (5)** pools wafers into groups. The number is how many groups the field makes. One wafer has nothing to group, so it has no Group by.
+Group by lets you compare groups of wafers instead of single wafers. When a wafer field varies across the lot, **Group by** offers it. **None** shows each wafer; a field such as **Split (5)** puts the wafers into groups. The number is how many groups the field makes. One wafer has nothing to group, so it has no Group by.
 
 ---
 
@@ -401,7 +409,7 @@ When grouped, **Pass rate by test** offers **Grid**: the worst 25 tests down the
 
 # Columns of cards
 
-Beside **Group by** and **Show**, **Columns** sets how many columns of cards every section of Insights uses. **Auto** fits as many as the width holds; a number divides the width that many ways. The keys **1** to **5** do the same, and **0** returns to Auto, as in the gallery (lesson 02). The choice stays while you move between the tabs.
+Beside **Group by** and **Show**, **Columns** sets how many columns of cards every section of Insights uses. **Auto** fits as many as the width holds; a number divides the width that many ways. The keys **1** to **5** do the same, and **0** returns to Auto, as in the gallery (lesson 02). The choice stays while you move between the tabs. The Data tab holds tables, so it has no Columns.
 
 ---
 

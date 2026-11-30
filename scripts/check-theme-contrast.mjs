@@ -37,7 +37,7 @@ const rawCss = readFileSync(resolve(root, 'index.html'), 'utf8');
 const themeTs = readFileSync(resolve(root, 'src/theme.ts'), 'utf8');
 
 /** The grounds `--accent` is used as text on. Not every theme defines every one. */
-const GROUNDS = ['--bg-app', '--bg-toolbar', '--bg-overlay', '--bg-input', '--bg-hover-row', '--bg-accent-hover'];
+const GROUNDS = ['--bg-app', '--bg-toolbar', '--bg-overlay', '--bg-input', '--bg-hover-row', '--bg-accent-hover', '--bg-selected'];
 const AA_TEXT = 4.5;
 /** Auto's two halves, which are not `[data-theme]` blocks. */
 const AUTO_DARK = 'auto (dark half)';

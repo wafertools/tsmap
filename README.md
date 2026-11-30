@@ -39,7 +39,7 @@ Discussions](https://github.com/wafertools/.github/discussions).
 - **Coordinate-less dies** — X/Y position is optional; a wafer with no reported position shows a CSV-exportable die list instead of a fabricated map, and a partly-positioned wafer shows both
 - **Charts & Insights** — yield by wafer, bin pareto, per-test box plots and histograms, and a cross-test correlation matrix
 - **Your own charts** — Insights has a **Chart** tab, a chart builder (scatter, histogram, box, bar, line and response-curve sweeps over any test, die field or wafer attribute); the charts are kept between sessions and move between machines with **Export charts… / Import charts…**
-- **Data tables** — the lot as sortable tables (statistics, every die, one row per wafer) with CSV export, from Insights' **Data** tab or the Summary panel's **Data tables** button; right-click a selection, a card or a chart mark to chart or tabulate just those dies
+- **Data tables** — the lot as sortable tables (statistics, every die, one row per wafer) with CSV export, from Insights' **Data** tab or **Data tables** in the **Reports** menu; right-click a selection, a card or a chart mark to chart or tabulate just those dies
 - **Reticle and multi-project wafers** — **Setup ▾ → Reticle…** draws the stepper field grid and finds failures that repeat in every field; a multi-project wafer can be drawn on a **Compact layout**
 - **Validity limits** — a long-format file or a test-definitions file can carry the range a real measurement lies in; **Setup ▾ → Exclude values outside limits…** keeps tester clamps and open-circuit readings out of the map, statistics and charts, and counts them
 - **Wafer splits** — attach a process corner or experiment group to each wafer, load and save the assignment as CSV, and group every chart by it
@@ -175,7 +175,7 @@ src/
   mapPrefs.ts         — remembered wafer-map preferences (every key wmap classes as one)
   plotPrefs.ts        — the saved charts behind Insights' My charts tab (as wmap's own plots file) and the filter and the saved filters
   reportConfigs.ts    — the report configurations (sections, charts, order, title) by name, the two standard ones always there
-  reportDialogUI.ts   — Report…: choose a report's sections and charts, keep the choice by name, present it or save it as HTML or PowerPoint
+  reportDialogUI.ts   — Presentation…: choose a presentation's sections and charts, keep the choice by name, present it or save it as HTML or PowerPoint
   reportPptx.ts       — writes a report's slides (wmap's layout) as a PowerPoint file with pptxgenjs, loaded on first use
   binDefs.ts          — hard/soft bin names + pass/fail flags, overriding HBR/SBR or supplying them for CSV/JSON/Parquet
   savedMappings.ts / settingsFile.ts / settingsFilesUI.ts — the saved column mappings and the other saved settings as files (export, import), with Preferences → Export or import settings…
