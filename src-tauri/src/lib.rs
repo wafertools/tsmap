@@ -1,8 +1,11 @@
 mod cli_files;
 mod commands;
 mod migrate;
-use commands::{atdf_file_meta, atdf_test_names, bundled_resource, check_latest_release, cleanup_extract, cleanup_url_fetch, csv_headers, extract_archive, get_file_association_status, get_last_dir, get_startup_files, json_headers, list_dir_files, missing_paths, parse_atdf, parse_atdf_filtered, parse_csv, parse_json, parquet_distinct_count, parquet_headers, parse_parquet, parse_stdf, parse_stdf_filtered, read_text_file, respawn_new_instance, set_file_association, set_last_dir, stdf_file_meta, stdf_test_names, write_temp_html};
+mod packaged;
+mod temp_session;
+use commands::{atdf_file_meta, atdf_test_names, bundled_resource, check_latest_release, csv_headers, extract_archive, get_file_association_status, get_last_dir, get_reports_dir, get_startup_files, json_headers, list_dir_files, missing_paths, parse_atdf, parse_atdf_filtered, parse_csv, parse_json, parquet_distinct_count, parquet_headers, parse_parquet, parse_stdf, parse_stdf_filtered, prepare_reports_dir, read_text_file, respawn_new_instance, set_file_association, set_last_dir, set_reports_dir, stdf_file_meta, stdf_test_names, write_report};
 use commands::get_startup_files::set_startup_args;
+use packaged::{is_packaged, is_store_package};
 use tauri::{Emitter, Manager, WindowEvent};
 
 /// Size the main window to 80% of its monitor and centre it on that monitor, then
@@ -165,25 +168,11 @@ pub fn run() {
         }
     };
 
-    // Wipe stale temp files left over from a previous run — `extract_archive`'s
-    // own `cleanup_extract` command has always been registered but never
-    // actually invoked from anywhere, so its temp dir accumulated silently
-    // forever; doing both here at startup fixes that gap for zip extraction
-    // too, not just the new URL-fetch temp dir this command adds. Must run
-    // *before* `resolve_cli_url` below, which writes this session's own
-    // fetched file into that same directory — reversing the order wipes the
-    // file this launch just created, not just stale ones from before it.
-    cleanup_extract();
-    cleanup_url_fetch();
-
-    // Resolves --url/--url-format to a real local file (or an error) here,
-    // synchronously, before the webview exists — see fetch_url.rs's module
-    // doc for why this can't be left to a frontend-triggered IPC call.
-    commands::resolve_cli_url(&mut initial_args);
+    // Only the argument text is dealt with here. Anything that touches temp files or the network waits for `setup`,
+    // which a launch that hands over to the running instance never reaches.
     if initial_args.is_empty() && !skip_singleton && cli_files::stdin_is_piped() {
         initial_args.files = cli_files::read_stdin_paths(&cwd);
     }
-    set_startup_args(initial_args);
 
     let mut builder = tauri::Builder::default();
     if !skip_singleton {
@@ -231,7 +220,7 @@ pub fn run() {
                 .skip_initial_state("main")
                 .build(),
         )
-        .setup(|app| {
+        .setup(move |app| {
             // FIRST, before any webview exists: carry across data written under
             // an older bundle identifier or last_dir's old hardcoded path.
             // Without it, the rename to com.wafertools.tsmap presents to every
@@ -241,6 +230,19 @@ pub fn run() {
             for from in migrate::migrate_legacy_app_data(app.handle()) {
                 eprintln!("tsmap: migrated settings from {}", from.display());
             }
+
+            // This launch is the running instance, or a window of its own. Remove what ended processes left behind,
+            // take over any temp files another window passed to this one, and fetch `--url` — all before the window
+            // exists, so the frontend finds the files ready (see fetch_url.rs on why this is not an IPC command).
+            // On its own thread because the fetch runs a runtime of its own.
+            temp_session::sweep();
+            if skip_singleton {
+                temp_session::adopt(&mut initial_args.files);
+            }
+            std::thread::scope(|scope| {
+                scope.spawn(|| commands::resolve_cli_url(&mut initial_args));
+            });
+            set_startup_args(std::mem::take(&mut initial_args));
 
             // The main window is `"create": false` in tauri.conf.json so that it
             // is built here, after the migration. Tauri builds `create: true`
@@ -260,7 +262,8 @@ pub fn run() {
             // (returns Err) on macOS/mobile — logged and ignored, same
             // "best-effort, never block startup" treatment as any other
             // optional OS integration here.
-            {
+            // Not for the Store version, whose package declares the scheme (packaged.rs).
+            if !is_packaged() {
                 use tauri_plugin_deep_link::DeepLinkExt;
                 if let Err(e) = app.deep_link().register("tsmap") {
                     eprintln!("tsmap: failed to register tsmap:// URL scheme: {e}");
@@ -291,7 +294,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![atdf_file_meta, atdf_test_names, bundled_resource, check_latest_release, cleanup_extract, cleanup_url_fetch, csv_headers, extract_archive, get_file_association_status, get_last_dir, get_startup_files, json_headers, list_dir_files, missing_paths, parse_atdf, parse_atdf_filtered, parse_csv, parse_json, parquet_distinct_count, parquet_headers, parse_parquet, parse_stdf, parse_stdf_filtered, read_text_file, respawn_new_instance, set_file_association, set_last_dir, stdf_file_meta, stdf_test_names, write_temp_html])
+        .invoke_handler(tauri::generate_handler![atdf_file_meta, atdf_test_names, bundled_resource, check_latest_release, csv_headers, extract_archive, get_file_association_status, get_last_dir, get_reports_dir, get_startup_files, json_headers, list_dir_files, missing_paths, parse_atdf, parse_atdf_filtered, parse_csv, parse_json, parquet_distinct_count, parquet_headers, parse_parquet, parse_stdf, parse_stdf_filtered, prepare_reports_dir, read_text_file, respawn_new_instance, set_file_association, set_last_dir, set_reports_dir, stdf_file_meta, stdf_test_names, write_report, is_store_package])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

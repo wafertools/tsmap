@@ -2,7 +2,7 @@
 // main.ts calls platform.* for all I/O; render/chart code is untouched.
 
 import type { CsvMapping } from './mappingUI';
-import { DATA_FILE_EXTENSIONS } from './lib';
+import { DATA_FILE_EXTENSIONS, fileStamp } from './lib';
 import type { LotMeta, WaferData, TestDef, ParserWarning } from './types';
 import type { BinDef } from '@wafertools/wafermap';
 import { openModal } from './modal';
@@ -194,7 +194,16 @@ export type DialogPurpose =
   /** Test, bin and splits definitions, and their example files. */
   | 'definitions'
   /** Saved file-filter criteria. */
-  | 'filters';
+  | 'filters'
+  /** Saved reports. A save dialog starts in the reports folder (`reports.rs`), not in the last one used. */
+  | 'reports';
+
+/** The desktop reports folder: where an opened report is written, and where saving one starts. */
+export interface ReportsDir {
+  path: string;
+  /** `Documents/tsmap`, not a folder the user chose. */
+  isDefault: boolean;
+}
 
 export interface Platform {
   /** `title` (desktop only — ignored on web, which has no native dialog to
@@ -246,8 +255,19 @@ export interface Platform {
   /** `title` — see `pickFiles`'s doc: desktop-only, replaces the OS's own
    *  generic default with copy naming what's being saved. */
   savePng(blob: Blob, stem: string, purpose: DialogPurpose, title?: string): Promise<void>;
-  /** Shows an HTML report: in the system browser (desktop) or a window of its own (web). `title` names the in-page frame the web build falls back to when the window is refused. */
-  openReport(html: string, title?: string): void;
+  /** Shows an HTML report: written to the reports folder and opened in the system browser (desktop), or in a window of
+   *  its own (web). Resolves to the file written (desktop only); rejects with the reason when it cannot be written or
+   *  opened. `title` names the in-page frame the web build falls back to when the window is refused. */
+  openReport(html: string, title?: string): Promise<string | undefined>;
+  /** Whether this is the Microsoft Store version, which the Store updates and whose package declares the file types
+   *  (`packaged.rs`). Always false on web. */
+  isStorePackage(): Promise<boolean>;
+  /** Desktop only: the reports folder in force. */
+  getReportsDir(): Promise<ReportsDir>;
+  /** Desktop only: asks for a folder and makes it the reports folder. False when the user cancels. */
+  chooseReportsDir(): Promise<boolean>;
+  /** Desktop only: goes back to the default reports folder. */
+  resetReportsDir(): Promise<void>;
   /** Opens an external URL in the system browser (Tauri) / a new tab (web). */
   openExternal(url: string): void;
   /** Desktop only: the newest published tsmap release, from GitHub (see `updateCheck.ts`). Rejects when it cannot be reached. */
@@ -335,6 +355,11 @@ function makeTauriPlatform(): Platform {
   /** Where a `purpose` dialog should open: its own remembered folder, else the
    *  data folder, else nothing (the OS default). See `DialogPurpose`. */
   async function startDir(purpose: DialogPurpose): Promise<string | undefined> {
+    if (purpose === 'reports') {
+      // Unavailable (a drive not mounted): the dialog opens where the system puts it, and the user chooses.
+      const invoke = await getInvoke();
+      return invoke<string>('prepare_reports_dir').catch(() => undefined);
+    }
     const invoke = await getInvoke();
     const own = await invoke<string | null>('get_last_dir', { purpose }).catch(() => null);
     if (own || purpose === 'data') return own ?? undefined;
@@ -344,6 +369,7 @@ function makeTauriPlatform(): Platform {
   /** Record where a `purpose` dialog finished. Only on a real choice — a
    *  cancelled dialog must not move the remembered folder. */
   function remember(purpose: DialogPurpose, path: string): void {
+    if (purpose === 'reports') return;
     getInvoke().then(invoke => invoke('set_last_dir', { path, purpose })).catch(() => {});
   }
 
@@ -524,8 +550,35 @@ function makeTauriPlatform(): Platform {
       }
     },
 
-    openReport(html) {
-      getInvoke().then(invoke => invoke('write_temp_html', { html }));
+    async openReport(html) {
+      const invoke = await getInvoke();
+      return invoke<string>('write_report', { html, stamp: fileStamp(new Date()) });
+    },
+
+    async isStorePackage() {
+      const invoke = await getInvoke();
+      return invoke<boolean>('is_store_package');
+    },
+
+    async getReportsDir() {
+      const invoke = await getInvoke();
+      return invoke<ReportsDir>('get_reports_dir');
+    },
+
+    async chooseReportsDir() {
+      const invoke = await getInvoke();
+      const { open: dialogOpen } = await getDialog();
+      const current = await invoke<string>('prepare_reports_dir').catch(() => undefined);
+      const picked = await dialogOpen({ title: 'Choose the reports folder', directory: true, multiple: false, defaultPath: current });
+      const path = Array.isArray(picked) ? picked[0] : picked;
+      if (!path) return false;
+      await invoke('set_reports_dir', { path });
+      return true;
+    },
+
+    async resetReportsDir() {
+      const invoke = await getInvoke();
+      await invoke('set_reports_dir', { path: null });
     },
 
     openExternal(url) {
@@ -993,7 +1046,7 @@ export function canPickWebFilesByPurpose(): boolean {
 /** The picker's file-type label per purpose (its "Files of type" entry). */
 const PICKER_TYPE_LABEL: Record<DialogPurpose, string> = {
   data: 'Wafer data files', images: 'Images', exports: 'Exported data',
-  definitions: 'Definitions files', filters: 'Saved filters',
+  definitions: 'Definitions files', filters: 'Saved filters', reports: 'Reports',
 };
 
 export async function pickWebFilesByPurpose(
@@ -1209,14 +1262,20 @@ function makeWebPlatform(): Platform {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
 
-    openReport(html, title) {
+    async openReport(html, title) {
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       // Popup first — a real browser window keeps Ctrl+P / Save-as-PDF working,
       // which an iframe modal cannot offer. Fall back only when it's refused.
       if (!openPopup(url)) openFramedModal(title ?? 'Summary report', { src: url });
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      return undefined;
     },
+
+    async isStorePackage() { return false; },
+    async getReportsDir() { throw new Error('A web page has no reports folder'); },
+    async chooseReportsDir() { throw new Error('A web page has no reports folder'); },
+    async resetReportsDir() { throw new Error('A web page has no reports folder'); },
 
     openExternal(url) {
       // An arbitrary external origin can't be iframed (X-Frame-Options /

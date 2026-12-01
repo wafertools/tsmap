@@ -1,6 +1,8 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
+use crate::temp_session;
+
 const SUPPORTED_EXTS: &[&str] = &["stdf", "std", "atdf", "atd", "csv", "txt", "dat", "json", "gz", "bz2"];
 
 fn is_supported(path: &Path) -> bool {
@@ -10,13 +12,9 @@ fn is_supported(path: &Path) -> bool {
         .unwrap_or(false)
 }
 
-fn temp_dir() -> PathBuf {
-    std::env::temp_dir().join("tsmap_extract")
-}
-
 /// Extract a .zip archive and return the paths of the extracted files.
 /// .gz files are handled in-process by the parsers and do not need extraction.
-/// Caller is responsible for cleanup via `cleanup_extract`.
+/// The files go into this process's own temp folder (`temp_session`), removed after it has ended.
 #[tauri::command]
 pub fn extract_archive(path: String) -> Result<Vec<String>, String> {
     let src = PathBuf::from(&path);
@@ -25,19 +23,12 @@ pub fn extract_archive(path: String) -> Result<Vec<String>, String> {
         .unwrap_or("")
         .to_lowercase();
 
-    let out_dir = temp_dir();
-    std::fs::create_dir_all(&out_dir).map_err(|e| e.to_string())?;
+    let out_dir = temp_session::subdir("extract")?;
 
     match ext.as_str() {
         "zip" => extract_zip(&src, &out_dir),
         _ => Err(format!("Unsupported archive format: {}", ext)),
     }
-}
-
-/// Delete all files previously extracted to the temp dir.
-#[tauri::command]
-pub fn cleanup_extract() {
-    let _ = std::fs::remove_dir_all(temp_dir());
 }
 
 fn extract_zip(src: &Path, out_dir: &Path) -> Result<Vec<String>, String> {
@@ -195,7 +186,7 @@ mod tests {
 }
 
 /// Returns `dir/name`, or `dir/name_2`, `dir/name_3` etc. if the path already exists.
-fn unique_path(dir: &Path, file_name: &str) -> PathBuf {
+pub(crate) fn unique_path(dir: &Path, file_name: &str) -> PathBuf {
     let base = Path::new(file_name);
     let stem = base.file_stem().and_then(|s| s.to_str()).unwrap_or(file_name);
     let ext  = base.extension().and_then(|e| e.to_str());

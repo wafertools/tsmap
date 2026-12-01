@@ -31,7 +31,6 @@
 // get wrong.
 
 use futures_util::StreamExt;
-use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
@@ -66,10 +65,6 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 /// that is simply large and making steady progress.
 const READ_TIMEOUT: Duration = Duration::from_secs(60);
 
-fn temp_dir() -> PathBuf {
-    std::env::temp_dir().join("tsmap_url_fetch")
-}
-
 static UNIQUE_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 /// A filename unique within this process's lifetime — no `uuid` dependency
@@ -93,7 +88,7 @@ fn unique_file_name(format: &str) -> String {
 /// non-fatal way a bad `--splits`/`--tests` file already is, via
 /// `log('error', ...)` rather than aborting the launch.
 ///
-/// Called from `run()`'s initial-launch path and the single-instance
+/// Called from the app's `setup` (the initial launch) and the single-instance
 /// relaunch callback in `lib.rs` — both run outside the webview's own
 /// lifecycle (the callback specifically runs on a background thread per the
 /// `tauri-plugin-single-instance` docs), so blocking here is safe and, per
@@ -263,8 +258,7 @@ async fn fetch_impl(url: String, format: String, headers: Vec<(String, String)>)
         return Err(format!("Failed to fetch {url}: HTTP {status}"));
     }
 
-    let out_dir = temp_dir();
-    std::fs::create_dir_all(&out_dir).map_err(|e| e.to_string())?;
+    let out_dir = crate::temp_session::subdir("url")?;
     let out_path = out_dir.join(unique_file_name(&format));
 
     let mut file = tokio::fs::File::create(&out_path)
@@ -288,26 +282,6 @@ async fn fetch_impl(url: String, format: String, headers: Vec<(String, String)>)
     file.flush().await.map_err(|e| e.to_string())?;
 
     Ok(out_path.to_string_lossy().into_owned())
-}
-
-/// Deletes all files previously downloaded to the temp dir. Called once at
-/// app startup (alongside `extract_archive::cleanup_extract`) to clear stale
-/// downloads left over from a previous run — the current session's own
-/// fetched file is not cleaned up mid-session since it may be re-read (e.g.
-/// the "Filter tests…" re-scan on a fetched STDF/ATDF file).
-#[tauri::command]
-pub fn cleanup_url_fetch() {
-    cleanup_url_fetch_at(&temp_dir());
-}
-
-/// `temp_dir()` is a single OS-wide directory shared by every test in this
-/// module (they rely on it *staying alive* while other tests concurrently
-/// write/read their own uniquely-named files under it) — a test that wants
-/// to exercise this deletion must point it at an isolated directory instead,
-/// or it races `remove_dir_all` against every other test in the suite under
-/// `cargo test`'s default parallel execution.
-fn cleanup_url_fetch_at(dir: &Path) {
-    let _ = std::fs::remove_dir_all(dir);
 }
 
 #[cfg(test)]
@@ -527,18 +501,6 @@ mod tests {
     fn parse_headers_file_missing_file_is_a_clean_error() {
         let err = parse_headers_file("/no/such/headers.txt").unwrap_err();
         assert!(err.contains("/no/such/headers.txt"), "error was: {err}");
-    }
-
-    #[test]
-    fn cleanup_removes_the_temp_dir() {
-        // Isolated directory, not the shared temp_dir() every other test in
-        // this file writes into — see cleanup_url_fetch_at's doc comment.
-        let dir = tempfile::tempdir().unwrap();
-        let target = dir.path().join("tsmap_url_fetch");
-        std::fs::create_dir_all(&target).unwrap();
-        std::fs::write(target.join("leftover.json"), b"{}").unwrap();
-        cleanup_url_fetch_at(&target);
-        assert!(!target.exists());
     }
 
     #[test]

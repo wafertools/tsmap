@@ -177,6 +177,7 @@ src/
   reportConfigs.ts    — the report configurations (sections, charts, order, title) by name, the two standard ones always there
   reportDialogUI.ts   — Presentation…: choose a presentation's sections and charts, keep the choice by name, present it or save it as HTML or PowerPoint
   reportPptx.ts       — writes a report's slides (wmap's layout) as a PowerPoint file with pptxgenjs, loaded on first use
+  reportsFolderUI.ts  — desktop only: opens reports into the reports folder, and the dialog that chooses it
   binDefs.ts          — hard/soft bin names + pass/fail flags, overriding HBR/SBR or supplying them for CSV/JSON/Parquet
   savedMappings.ts / settingsFile.ts / settingsFilesUI.ts — the saved column mappings and the other saved settings as files (export, import), with Preferences → Export or import settings…
   setupFile.ts / setupFileUI.ts — the setup file: diameter, edge exclusion, reticle, retest policy and value filter in one CSV, with its Setup ▾ dialog and --setup
@@ -234,6 +235,8 @@ packages/parsers/     — shared Rust crate (native + WASM targets), published a
 src-tauri/src/
   lib.rs              — app setup: single-instance, tsmap:// scheme registration, and
                         --url resolution before the window opens
+  temp_session.rs     — each running window's own temp folder, for downloads and unzipped files
+  packaged.rs         — whether this is the Microsoft Store (MSIX) version
   cli_files.rs        — CLI parsing: positional paths, --list/--tests/--splits/--bins/--setup/--plots,
                         --url/--url-format/--url-headers, and the tsmap:// link form
   migrate.rs          — one-time move of app data from an older bundle identifier
@@ -247,7 +250,7 @@ src-tauri/src/
     fetch_url.rs        — fetch --url / tsmap:// data to a temp file before the window opens
     file_associations.rs — register/unregister default handler (Windows registry, xdg-mime)
     bundled_resource.rs — bundled_resource(name)
-    extract_archive.rs  — extract_archive(path), cleanup_extract()
+    extract_archive.rs  — extract_archive(path)
     read_file.rs        — re-exports the shared crate's read_bytes / read_text
     read_text_file.rs   — plain text file read for the frontend
     missing_paths.rs    — which of a set of paths no longer name a file (recent files, load start)
@@ -255,9 +258,12 @@ src-tauri/src/
     list_dir_files.rs   — lists the data files in a folder, for "Scan a folder…"
     get_startup_files.rs — files passed on the command line at launch
     respawn_new_instance.rs — relaunch for the single-instance handler
-    write_temp_html.rs  — opens wmap HTML reports
+    reports.rs          — the reports folder; writes and opens HTML reports
+
+src-tauri/windows-store/ — the Microsoft Store package manifest
 
 scripts/
+  package-msix.mjs    — stages the contents of the Store package
   generate_*.py       — synthetic STDF/ATDF/CSV/JSON/Parquet fixtures and benchmarks
   fixture_paths.py    — one resolver for where those fixtures land (XDG cache, not /tmp,
                         which is a RAM-backed tmpfs); WAFERTOOLS_FIXTURES overrides

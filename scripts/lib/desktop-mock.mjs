@@ -29,6 +29,8 @@ export function desktopInitScript() {
       if (cmd === 'get_file_association_status') return Promise.resolve(associations);
       if (cmd === 'set_file_association') return Promise.resolve();
       if (cmd === 'get_startup_files') return Promise.resolve(null);
+      if (cmd === 'is_store_package') return Promise.resolve(false);
+      if (cmd === 'get_reports_dir') return Promise.resolve({ path: '/home/lab/Documents/tsmap', isDefault: true });
       // Event subscriptions (the drag-and-drop and second-launch listeners): accepted, and never fired.
       if (typeof cmd === 'string' && cmd.startsWith('plugin:event|')) return Promise.resolve(0);
       return Promise.reject(new Error(`lesson capture mock: unhandled invoke "${cmd}"`));

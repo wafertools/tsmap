@@ -28,7 +28,8 @@ export interface ReportDialogOptions {
   /** The data's source files, named on the report's last slide. */
   sources: readonly string[];
   appVersion: string;
-  present: (html: string) => void;
+  /** Shows the finished report. Resolves false when it could not be opened (the host has said why). */
+  present: (html: string) => void | Promise<boolean>;
   /**
    * Called at the click on Present, before the report is made: a host that must open its window during the click (a
    * browser blocks a window opened later) opens it here and returns how to show the report in it, or `undefined` to
@@ -714,8 +715,9 @@ export function openReportDialog(options: ReportDialogOptions): void {
       presentBtn.addEventListener('click', () => {
         // The window opens now, while the click still counts as the user's: a browser blocks one opened later.
         const early = options.presentStart?.();
-        void make(renderReportDeck, (html) => {
-          if (early) early.show(html); else options.present(html);
+        void make(renderReportDeck, async (html) => {
+          if (early) early.show(html);
+          else if (await options.present(html) === false) return undefined;
           options.log('info', `Report opened: ${config.name}.`);
           return 'Opened in the browser.';
         }, () => early?.close(), early?.document);

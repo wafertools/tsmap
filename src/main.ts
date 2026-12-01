@@ -33,6 +33,7 @@ import { binCounts } from './columns';
 import { loadMapPrefs, saveMapPrefs } from './mapPrefs';
 import { loadSavedPlots, savePlots, importPlotsText, loadInsightsFilter, saveInsightsFilter, loadSavedFilters, saveSavedFilters } from './plotPrefs';
 import { openReportDialog } from './reportDialogUI';
+import { openReportInFolder, refreshReportsFolder, reportsFolderHint, showReportsFolderDialog, type ReportsFolderHost } from './reportsFolderUI';
 import { currentConfig, loadReportConfigs, saveReportConfigs, toggleChart, withConfig, withSectionOn } from './reportConfigs';
 import type { BinDefEntry } from './binDefs';
 import type { WaferGeometry } from './waferGeometry';
@@ -526,9 +527,27 @@ function setDragActive(on: boolean): void {
 // wmap's own fallback is a bare console.warn, so a blocked popup lost the
 // report silently. This used to sit inside the isTauri block below, which left
 // webPlatform.openReport unreachable — implemented, but nothing could call it.
-setReportOpener((html: string) => platform.openReport(html));
+const reportsHost: ReportsFolderHost = {
+  write: (html) => platform.openReport(html),
+  get: () => platform.getReportsDir(),
+  choose: () => platform.chooseReportsDir(),
+  reset: () => platform.resetReportsDir(),
+  log: (level, message) => log(level, message),
+};
+setReportOpener((html: string) => { void openReportInFolder(html, reportsHost); });
+
+// The Microsoft Store version leaves updates and file types to Windows (see packaged.rs), so it offers neither
+// Preferences → File associations… nor an update check.
+let storePackage = false;
+const storePackageKnown: Promise<void> = isTauri
+  ? platform.isStorePackage().then(
+    (is) => { storePackage = is; },
+    (e) => { console.warn('Could not tell whether this is the Store version:', e); },
+  )
+  : Promise.resolve();
 
 if (isTauri) {
+  void refreshReportsFolder(reportsHost);
   // File drop
   import('@tauri-apps/api/event').then(({ listen }) => {
     // Tauri emits its own drag lifecycle rather than DOM drag events.
@@ -3069,6 +3088,7 @@ let closePreferencesMenu: (() => void) | null = null;
  * retests, value filter, and the setup file of those values); this is what is left — the app itself.
  *
  *  - **Export or import settings…** and **Reset saved settings…** — what tsmap remembers on this machine.
+ *  - **Reports folder…** — where opened reports are saved, desktop only.
  *  - **File associations…** — OS integration, desktop only (a browser page cannot register a default app).
  *  - **Troubleshooting** — the load-timing switch, for bug reports only.
  */
@@ -3108,9 +3128,18 @@ function openPreferencesMenu(anchor: HTMLElement) {
         },
       }));
 
-      // No such concept in a browser (there is no OS-level "default app for a file type" a web page can register),
-      // so this row only exists on desktop.
+      // Desktop only: a browser page writes no files of its own, so a report there opens in a window.
       if (isTauri) {
+        popup.appendChild(makeMenuRow(close, {
+          label: 'Reports folder…',
+          hint: reportsFolderHint(),
+          onClick: () => showReportsFolderDialog(reportsHost),
+        }));
+      }
+
+      // No such concept in a browser (there is no OS-level "default app for a file type" a web page can register),
+      // so this row only exists on desktop; the Store version's types are declared by its package.
+      if (isTauri && !storePackage) {
         popup.appendChild(makeMenuRow(close, {
           label: 'File associations…',
           hint: 'Open .stdf/.atdf/.parquet files in tsmap automatically from your file manager',
@@ -3123,8 +3152,9 @@ function openPreferencesMenu(anchor: HTMLElement) {
         }));
       }
 
-      // Desktop only: the web build is updated by its service worker (pwa.ts), and nothing there asks GitHub.
-      if (isTauri) {
+      // Desktop only: the web build is updated by its service worker (pwa.ts), and the Store version by the Store;
+      // neither asks GitHub.
+      if (isTauri && !storePackage) {
         appendMenuHeading(popup, 'Updates');
         popup.appendChild(makeMenuRow(close, {
           label: 'Check for updates at startup',
@@ -3437,7 +3467,7 @@ reportBtn.addEventListener('click', () => {
     fields: { lot: text(meta.lot ?? meta.lotId), wafer: text(meta.waferId ?? meta.wafer), product: text(meta.product) },
     sources: [...new Set(session.wafers.map(w => w.source?.sourceFile).filter((f): f is string => !!f))],
     appVersion: __APP_VERSION__,
-    present: (html) => platform.openReport(html, 'Presentation'),
+    present: (html) => openReportInFolder(html, { ...reportsHost, write: (h) => platform.openReport(h, 'Presentation') }),
     // The web build shows the report in a browser window of its own (Print → Save as PDF works there), opened at the
     // click; the desktop app hands it to the system browser when it is ready, so needs nothing early.
     presentStart: isTauri ? undefined : () => {
@@ -3451,7 +3481,7 @@ reportBtn.addEventListener('click', () => {
         close: () => win.close(),
       };
     },
-    save: (html, name) => platform.saveTextFile(html, name, 'exports', 'Save report').then(r => !!r),
+    save: (html, name) => platform.saveTextFile(html, name, 'reports', 'Save report').then(r => !!r),
     log,
   });
 });
@@ -3495,7 +3525,9 @@ if (!isTauri) {
 // launched with, and so it is not issued in the same breath as the startup
 // commands (see fetch_url.rs's module doc on IPC chained at cold start).
 if (isTauri && startupCheckEnabled()) {
-  setTimeout(() => { void checkForUpdate(updateCheckOptions(), false); }, 5000);
+  setTimeout(() => {
+    void storePackageKnown.then(() => { if (!storePackage) return checkForUpdate(updateCheckOptions(), false); });
+  }, 5000);
 }
 
 /**

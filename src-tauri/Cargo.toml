@@ -60,4 +60,6 @@ tempfile = "3"
 tokio = { version = "1.52.3", features = ["macros"] }
 
 [target."cfg(windows)".dependencies]
+# Package identity only (src/packaged.rs); already in the tree through Tauri.
+windows = { version = "0.62", features = ["ApplicationModel"] }
 winreg = "0.56.0"

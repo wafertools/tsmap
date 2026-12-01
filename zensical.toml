@@ -17,6 +17,7 @@ nav = [
     { "Features"        = "features.md"                },
     { "Use cases"       = "use-cases.md"               },
     { "Troubleshooting" = "troubleshooting.md"         },
+    { "Privacy"         = "privacy.md"                 },
   ] },
   { "Integrate" = [
     { "Integrations"        = "integrating-data-selection.md" },

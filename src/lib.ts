@@ -1100,3 +1100,9 @@ export function webValueBudgetWarning(dieCount: number, testCount: number): stri
     + `Selecting fewer tests, or loading fewer wafers or files at once, keeps you under it. The desktop `
     + `app has no such limit.`;
 }
+
+/** Local date and time as part of a file name, with no character a file system refuses: "2026-12-01 14-32-07". */
+export function fileStamp(d: Date): string {
+  const two = (n: number): string => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}-${two(d.getMinutes())}-${two(d.getSeconds())}`;
+}

@@ -1,0 +1,94 @@
+name: Store package
+
+# Builds the Microsoft Store package (MSIX). Kept apart from build.yml: it needs no write permission, and a failure
+# here cannot hold back a release.
+#
+#   - A release tag gives the unsigned package to upload in Partner Center. The Store signs it; unsigned, it cannot be
+#     installed any other way, so it is a workflow artefact and not a release download.
+#   - A push to the store-test branch, or a manual run with test-sign ticked, signs the package with a certificate made
+#     for that run and uploads the certificate beside it, for installing on a test machine.
+
+on:
+  push:
+    tags:
+      - 'v*'
+    branches:
+      - store-test
+  workflow_dispatch:
+    inputs:
+      test_sign:
+        description: 'Sign with a throwaway certificate, for testing outside the Store'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  msix:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      TEST_SIGN: ${{ inputs.test_sign == true || github.ref == 'refs/heads/store-test' }}
+      WINAPP_CLI_TELEMETRY_OPTOUT: '1'
+
+    steps:
+      # Full history: the prebuild parser check needs git log on packages/parsers/ (see build.yml).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      - run: npm ci
+
+      # The same executable the installers carry; it finds out at run time whether it is packaged.
+      - name: Build tsmap
+        run: npm run tauri build -- --target x86_64-pc-windows-msvc --no-bundle
+
+      - name: Stage the package contents
+        id: stage
+        run: node scripts/package-msix.mjs
+
+      # A public preview tool, so one version is pinned. It finds the Windows SDK's packing tools itself.
+      - uses: microsoft/setup-WinAppCli@9288bd0729bd3f71e2ed1b9eb247dc91470b824e # v0.3.0
+        with:
+          version: v0.8.0
+
+      - name: Make the icons
+        shell: pwsh
+        run: winapp manifest update-assets src-tauri/icons/icon.png --manifest "${{ steps.stage.outputs.content }}/Package.appxmanifest"
+
+      - name: Pack
+        shell: pwsh
+        run: winapp pack "${{ steps.stage.outputs.content }}" --output "target/msix/${{ steps.stage.outputs.package }}" --no-sign
+
+      # The private key and its password exist only for this run; only the public certificate is uploaded.
+      - name: Sign for testing
+        if: env.TEST_SIGN == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $password = [guid]::NewGuid().ToString('N')
+          $pfx = Join-Path $env:RUNNER_TEMP 'tsmap-test.pfx'
+          winapp cert generate --manifest "${{ steps.stage.outputs.content }}/Package.appxmanifest" --output $pfx --password $password --valid-days 30 --export-cer
+          winapp sign "target/msix/${{ steps.stage.outputs.package }}" $pfx --password $password
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'tsmap-test.cer') target/msix/tsmap-test.cer
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.TEST_SIGN == 'true' && 'tsmap-msix-test-signed' || 'tsmap-msix-for-store' }}
+          path: |
+            target/msix/*.msix
+            target/msix/*.cer
+          if-no-files-found: error

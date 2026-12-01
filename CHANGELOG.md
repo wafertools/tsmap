@@ -6,6 +6,19 @@ technical record, including internal changes.
 
 ## [Unreleased]
 
+### Added
+
+- **A reports folder.** A report you open on the desktop is saved in `Documents/tsmap`, or in the folder chosen under **Preferences → Reports folder…**, named with its title, the date and the time, so each one is kept. **Save as HTML…** and **Save as PowerPoint…** start there. When the folder cannot be written, a notice says why and offers another.
+- **Microsoft Store package.** A separate workflow builds tsmap as an MSIX package for the Store. The Store updates that version and its package declares the `.stdf`, `.atdf` and `.parquet` file types, the `tsmap://` link and the `tsmap` command, so it has no update check and no **File associations…**.
+
+### Changed
+
+- Data fetched with `--url` and files unzipped from an archive go into a temporary folder of the running window's own, private to your account on Linux and macOS, and removed by a later launch once that window has closed.
+
+### Fixed
+
+- Opening a second window, or launching tsmap again, keeps the downloaded and unzipped files of every open window, and a `--url` or `tsmap://` launch handed to the running window is fetched once.
+
 ## [0.3.0] — 2026-11-30
 
 ### Added

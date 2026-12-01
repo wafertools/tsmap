@@ -88,8 +88,8 @@ src-tauri/src/commands/  — thin Tauri async wrappers over packages/parsers
   atdf_test_names.rs — atdf_test_names(path) — first-pass test name scan
   parse_stdf_filtered.rs — parse_stdf_filtered(path, selected) — filtered parse
   parse_atdf_filtered.rs — parse_atdf_filtered(path, selected) — filtered parse
-  extract_archive.rs — extract_archive(path), cleanup_extract()
-  write_temp_html.rs — write_temp_html(html)
+  extract_archive.rs — extract_archive(path)
+  reports.rs         — write_report(html, stamp), get/set/prepare_reports_dir
 ```
 
 ## Building and publishing the WASM parser

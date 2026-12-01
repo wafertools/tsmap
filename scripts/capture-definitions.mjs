@@ -189,6 +189,8 @@ export const CAPTURES = [
             if (cmd === 'get_file_association_status') return Promise.resolve(statuses);
             if (cmd === 'set_file_association') return Promise.resolve();
             if (cmd === 'get_startup_files') return Promise.resolve(null);
+            if (cmd === 'is_store_package') return Promise.resolve(false);
+            if (cmd === 'get_reports_dir') return Promise.resolve({ path: '/home/lab/Documents/tsmap', isDefault: true });
             return Promise.reject(new Error(`capture mock: unhandled invoke "${cmd}"`));
           },
           transformCallback: () => 0,
