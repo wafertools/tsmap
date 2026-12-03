@@ -59,6 +59,7 @@ export function openAnchoredMenu(
   fill: (popup: HTMLDivElement, close: () => void) => void,
 ): () => void {
   const popup = document.createElement('div');
+  popup.setAttribute('data-wmap-overlay-root', '');
   popup.style.cssText = [
     'position:fixed', 'z-index:var(--z-tooltip)',
     'background:var(--bg-overlay)', 'color:var(--text-secondary)',

@@ -20,6 +20,7 @@
 // a future incremental-column-growth version of this.
 
 import { openModal } from './modal';
+import { wireTooltip } from '@wafertools/wafermap/render';
 import { buildFilterTable, formatFilterFile, parseFilterFile, type FilterTableColumn, type FilterTableRow, type FilterTableHandle, type FilterCriteria } from './filterTable';
 import { errMsg, effectiveFileExtension, checkSameExtension, formatFamily, isTesterExt, isAtdfExt, DATA_PICKER_EXTENSIONS } from './lib';
 import type { Platform, FileHandle, FileMeta } from './platform';
@@ -526,6 +527,8 @@ export async function openFileFilterDialog(
       const sampleNote = el('div', { fontSize: '12px', color: 'var(--text-muted)' });
       sampleNote.hidden = true;
       body.appendChild(sampleNote);
+      let notShownTip = ''; // every column the note leaves out, when it is too long to list them all
+      wireTooltip(sampleNote, () => notShownTip);
       // Format quick filter — filled once the scan knows which kinds it holds.
       const formatBar = el('div', { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '12px' });
       formatBar.hidden = true;
@@ -625,8 +628,10 @@ export async function openFileFilterDialog(
           sampleNote.textContent = 'CSV, JSON and Parquet files have no lot record, so their columns are read from rows '
             + 'sampled across each file.'
             + (notShown.length > 0 ? ` Not shown, as blank or varying in those rows: ${names}.` : '');
-          sampleNote.title = notShown.join(', ');
           sampleNote.hidden = false;
+          notShownTip = notShown.length > SHOWN_NAMES ? notShown.join(', ') : '';
+          if (notShownTip) sampleNote.tabIndex = 0;
+          else sampleNote.removeAttribute('tabindex');
         }
         const rows = results.map(r => metaToRow(r, dynamicKeys));
 

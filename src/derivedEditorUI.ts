@@ -3,6 +3,7 @@
 // model is `derivedEditor.ts`); Apply is refused while any row would be dropped, so what is applied is what
 // gets computed. Like every change in the selector it takes effect when the tests are imported.
 
+import { attachTooltip } from './tooltip';
 import { openModal } from './modal';
 import { mountDefinitionsTable, TableModel, type ColumnSpec } from './definitionsTable';
 import { parseLimitText } from './testEditor';
@@ -134,6 +135,7 @@ export function showDerivedEditor(opts: DerivedEditorOptions): void {
 
       revertAll.className = 'btn-secondary';
       revertAll.textContent = 'Revert all';
+      attachTooltip(revertAll, 'Undo every edit not yet applied');
       revertAll.addEventListener('click', () => { model.revertAll(); });
 
       const cancel = document.createElement('button');

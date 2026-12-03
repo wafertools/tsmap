@@ -295,17 +295,18 @@ export function buildFilterTable(options: FilterTableOptions): FilterTableHandle
   });
   toolbar.appendChild(searchInput);
 
-  function toolbarBtn(label: string, onClick: () => void): HTMLButtonElement {
+  function toolbarBtn(label: string, onClick: () => void, tip?: string): HTMLButtonElement {
     const btn = el('button', { whiteSpace: 'nowrap' }, label);
     btn.className = 'btn-secondary';
     btn.type = 'button';
     btn.addEventListener('click', onClick);
+    if (tip) attachTooltip(btn, tip);
     toolbar.appendChild(btn);
     return btn;
   }
-  toolbarBtn('Select all', () => selectAll());
-  toolbarBtn('Select none', () => selectNone());
-  toolbarBtn('Invert', () => invertSelection());
+  toolbarBtn('Select all', () => selectAll(), 'Tick every row shown');
+  toolbarBtn('Select none', () => selectNone(), 'Untick every row shown');
+  toolbarBtn('Invert', () => invertSelection(), 'Tick the unticked rows shown and untick the ticked ones');
   // Page-wide reset — every per-column filter (checkbox popups) plus the
   // free-text search box, in one click, rather than having to clear each
   // column filter individually.
@@ -315,7 +316,7 @@ export function buildFilterTable(options: FilterTableOptions): FilterTableHandle
     searchInput.value = '';
     render();
     filtersChanged();
-  });
+  }, 'Remove the search text and every column filter');
 
   // Columns ▾ — the column set is a union of every metadata key across the
   // scanned files, so 20-30 columns is normal and most are irrelevant to any

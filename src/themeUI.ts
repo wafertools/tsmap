@@ -61,6 +61,7 @@ export function showThemeDialog(): void {
       }
 
       const footer = clearCancelApplyRow({
+        clearHint: 'Go back to following the system theme and close',
         onClear: () => { kept = true; setTheme('auto'); handle.close(); },
         onCancel: () => handle.close(),
         onApply: () => { kept = true; handle.close(); },

@@ -3,6 +3,7 @@
 // loaded file against; a load applies at once, as each setting's own dialog does, and the log lists what it set.
 // The format is `setupFile.ts`.
 
+import { attachTooltip } from './tooltip';
 import { openModal } from './modal';
 import { makeLoadDefinitionsButton, type RecentLoadRow } from './recentDefinitionsUI';
 import { parseSetupFile, formatSetupFile, describeSetup, type SetupSettings } from './setupFile';
@@ -44,6 +45,7 @@ export function showSetupFileDialog(opts: SetupFileOptions): void {
       const save = document.createElement('button');
       save.className = 'btn-secondary';
       save.textContent = 'Save…';
+      attachTooltip(save, 'Save these settings as a setup file');
       save.addEventListener('click', async () => {
         try {
           await opts.save(formatSetupFile(opts.current()));
@@ -55,6 +57,7 @@ export function showSetupFileDialog(opts: SetupFileOptions): void {
 
       const load = makeLoadDefinitionsButton({
         label: 'Load…',
+        hint: 'Load settings from a setup file',
         pick: opts.pick,
         recents: opts.recents,
         note: opts.recentNote,

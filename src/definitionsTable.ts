@@ -160,6 +160,8 @@ export interface ColumnSpec {
 
 export interface BulkAction {
   label: string;
+  /** What the action does to the ticked rows, for its tooltip. */
+  hint: string;
   /** Applied to the ticked, visible rows. */
   apply: (ids: string[], model: TableModel) => void;
 }
@@ -212,6 +214,8 @@ export function mountDefinitionsTable(model: TableModel, opts: DefinitionsTableO
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn-secondary';
+    b.textContent = action.label; // its name, before the tooltip is attached
+    attachTooltip(b, action.hint);
     b.addEventListener('click', () => { action.apply([...selected].filter(id => model.row(id)), model); });
     bulkButtons.push(b);
     toolbar.append(b);
@@ -294,6 +298,7 @@ export function mountDefinitionsTable(model: TableModel, opts: DefinitionsTableO
         if (!dead) {
           if (!isMixed) b.setAttribute('aria-pressed', String(cell === true));
           b.addEventListener('click', () => model.set(id, c.id, isMixed ? true : !(cell === true)));
+          attachTooltip(b, `Switch between ${off} and ${on}`);
         }
         td.append(b);
       } else {

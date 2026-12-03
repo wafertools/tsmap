@@ -5,7 +5,7 @@ import { keepTests } from './columns';
 import { buildWaferMap, isYieldEligibleDie } from '@wafertools/wafermap';
 import type { WaferMapResult, BinDef, BinColors } from '@wafertools/wafermap';
 import type { WaferViewOptions } from '@wafertools/wafermap/render';
-import { renderWaferMap, renderWaferGallery, collectWarnings, severityOf, openWaferMapGuide, WMAP_VERSION, WMAP_BUILD_TIME, chartSection } from '@wafertools/wafermap/render';
+import { renderWaferMap, renderWaferGallery, wireTooltip, collectWarnings, severityOf, openWaferMapGuide, WMAP_VERSION, WMAP_BUILD_TIME, chartSection } from '@wafertools/wafermap/render';
 import { analyzeWaferMap, analyzeWaferLotAsync, setReportOpener } from '@wafertools/wafermap/stats';
 import type { StatsSummary } from '@wafertools/wafermap/stats';
 import { createPlatform, isTauri, canPickWebFilesByPurpose, pickWebFilesByPurpose, lastParseDecodeMs, SAMPLE_LOTS } from './platform';
@@ -3469,7 +3469,7 @@ attachTooltip(logToggle, logToggleTip);
 // file-label is CSS-truncated with ellipsis (long paths/filenames would
 // otherwise wrap and double the toolbar's height) — a getter-backed tooltip
 // shows the untruncated text, since its content changes on every load/idle.
-attachTooltip(fileLabel, () => fileLabel.textContent ?? '');
+wireTooltip(fileLabel, () => fileLabel.textContent ?? '');
 
 // ── Theme picker ──────────────────────────────────────────────────────────
 // Apply the persisted theme, add the toolbar dropdown, and re-render the

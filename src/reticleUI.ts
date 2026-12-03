@@ -119,6 +119,7 @@ export function showReticleDialog(
       }
 
       const buttonRow = clearCancelApplyRow({
+        clearHint: 'Remove the reticle and close',
         onClear: () => { onApply(undefined); modalHandle.close(); },
         onCancel: () => modalHandle.close(),
         onApply: doApply,

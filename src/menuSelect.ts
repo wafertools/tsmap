@@ -122,6 +122,7 @@ export function makeMenuSelect(
 
     popup = document.createElement('div');
     popup.setAttribute('role', 'listbox');
+    popup.setAttribute('data-wmap-overlay-root', '');
     if (opts.ariaLabel) popup.setAttribute('aria-label', opts.ariaLabel);
     popup.style.cssText = [
       'position:fixed', 'z-index:var(--z-tooltip)',

@@ -3,6 +3,7 @@
 // flag moves every yield figure in the session, so it is shown, confirmed and logged. The model is
 // `binEditor.ts`; the table is `definitionsTable.ts`.
 
+import { attachTooltip } from './tooltip';
 import { openModal } from './modal';
 import { makeLoadDefinitionsButton, type RecentLoadRow } from './recentDefinitionsUI';
 import { mountDefinitionsTable, TableModel, type ColumnSpec, type TableRow } from './definitionsTable';
@@ -87,10 +88,10 @@ export function showBinEditor(opts: BinEditorOptions): void {
         columns, label: 'bin definitions', searchColumns: ['name', 'bin', 'type'], onNote: setNote,
         initialFilter: opts.focusBin ? binRowId(opts.focusBin.type, opts.focusBin.bin) : undefined,
         bulk: [
-          { label: 'Mark pass', apply: (ids, m) => { for (const id of ids) if (m.get(id, 'type') === 'hard') m.set(id, 'pass', true); } },
-          { label: 'Mark fail', apply: (ids, m) => { for (const id of ids) if (m.get(id, 'type') === 'hard') m.set(id, 'pass', false); } },
+          { label: 'Mark pass', hint: 'Mark the ticked hard bins as pass', apply: (ids, m) => { for (const id of ids) if (m.get(id, 'type') === 'hard') m.set(id, 'pass', true); } },
+          { label: 'Mark fail', hint: 'Mark the ticked hard bins as fail', apply: (ids, m) => { for (const id of ids) if (m.get(id, 'type') === 'hard') m.set(id, 'pass', false); } },
           // Takes the colour off every ticked bin that has one: each is drawn in its data colour again.
-          { label: 'Clear colours', apply: (ids, m) => { for (const id of ids) if (m.get(id, 'color')) m.set(id, 'color', undefined); } },
+          { label: 'Clear colours', hint: 'Draw the ticked bins in their data colours again', apply: (ids, m) => { for (const id of ids) if (m.get(id, 'color')) m.set(id, 'color', undefined); } },
         ],
       });
 
@@ -185,6 +186,7 @@ export function showBinEditor(opts: BinEditorOptions): void {
       const revertAll = document.createElement('button');
       revertAll.className = 'btn-secondary';
       revertAll.textContent = 'Revert all';
+      attachTooltip(revertAll, 'Undo every edit not yet applied');
       revertAll.addEventListener('click', () => { model.revertAll(); setNote(''); });
 
       const cancel = document.createElement('button');
@@ -195,6 +197,7 @@ export function showBinEditor(opts: BinEditorOptions): void {
       const save = document.createElement('button');
       save.className = 'btn-secondary';
       save.textContent = 'Save…';
+      attachTooltip(save, 'Save these bin definitions to a file');
       save.addEventListener('click', async () => {
         try {
           await opts.save(formatBinDefsCsv(rowsToEntries(model.rows())));
@@ -206,6 +209,7 @@ export function showBinEditor(opts: BinEditorOptions): void {
 
       const load = makeLoadDefinitionsButton({
         label: 'Load…',
+        hint: 'Load definitions from a file. They arrive as edits for you to check',
         pick: opts.pick,
         recents: opts.recents,
         note: opts.recentNote,

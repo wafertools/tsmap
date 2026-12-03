@@ -758,6 +758,7 @@ export function showTestSelectorOverlay(
   const applyRangeBtn = document.createElement('button');
   applyRangeBtn.textContent = 'Select range';
   applyRangeBtn.className = 'btn-secondary';
+  attachTooltip(applyRangeBtn, 'Tick the shown tests in the range typed');
   applyRangeBtn.addEventListener('click', () => {
     const rawInput = rangeInput.value.trim();
     if (!rawInput) { setRangeMsg(''); return; }
@@ -796,6 +797,7 @@ export function showTestSelectorOverlay(
   const selectAllBtn = document.createElement('button');
   selectAllBtn.textContent = 'Select all';
   selectAllBtn.className = 'btn-secondary';
+  attachTooltip(selectAllBtn, 'Tick every test shown');
   selectAllBtn.addEventListener('click', () => {
     for (const e of getVisible()) selected.add(e.num);
     renderList();
@@ -805,6 +807,7 @@ export function showTestSelectorOverlay(
   const selectNoneBtn = document.createElement('button');
   selectNoneBtn.textContent = 'Select none';
   selectNoneBtn.className = 'btn-secondary';
+  attachTooltip(selectNoneBtn, 'Untick every test shown');
   selectNoneBtn.addEventListener('click', () => {
     for (const e of getVisible()) selected.delete(e.num);
     renderList();

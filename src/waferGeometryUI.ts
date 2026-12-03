@@ -184,6 +184,7 @@ export function showWaferGeometryDialog(
       // Clears both together — leaving a pinned exclusion behind after diameter reverts to
       // auto-inferred would leave an exclusion with no confirmed diameter to measure it against.
       const buttonRow = clearCancelApplyRow({
+        clearHint: 'Remove the diameter and edge exclusion set here, and close',
         onClear: () => { onApply({ diameterMm: undefined, edgeExclusionMm: undefined }); modalHandle.close(); },
         onCancel: () => modalHandle.close(),
         onApply: doApply,

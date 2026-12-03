@@ -12,6 +12,7 @@
 // may need to re-read from disk and report that the file changed — platform work
 // that belongs in main.ts, not in a button.
 
+import { attachTooltip } from './tooltip';
 import { openAnchoredMenu, makeMenuRow, appendMenuHeading } from './anchoredMenu';
 import { errMsg } from './lib';
 
@@ -25,6 +26,8 @@ export interface RecentLoadRow {
 export interface LoadDefinitionsButtonOptions {
   /** Button text. Default 'Load definitions'. */
   label?: string;
+  /** The button's tooltip, when its text does not say enough. */
+  hint?: string;
   /**
    * Shown once, above the rows, as a disabled header — for stating a caveat that
    * applies to every entry rather than repeating it on each. The browser build
@@ -97,6 +100,7 @@ export function makeLoadDefinitionsButton(opts: LoadDefinitionsButtonOptions): H
   main.className = 'btn-secondary';
   main.textContent = label;
   main.addEventListener('click', () => { void run(opts.pick); });
+  if (opts.hint) attachTooltip(main, opts.hint);
   group.appendChild(main);
 
   if (!opts.recents) return group;
@@ -108,6 +112,7 @@ export function makeLoadDefinitionsButton(opts: LoadDefinitionsButtonOptions): H
   caret.setAttribute('aria-expanded', 'false');
   caret.setAttribute('aria-label', 'Load a recently used definitions file');
   caret.innerHTML = '<span class="tb-caret">▾</span>';
+  attachTooltip(caret, 'Load a recently used definitions file');
 
   let close: (() => void) | null = null;
   caret.addEventListener('click', () => {
@@ -154,6 +159,7 @@ export function makeDefinitionsFileMenu(opts: DefinitionsFileMenuOptions): HTMLB
   btn.setAttribute('aria-haspopup', 'menu');
   btn.setAttribute('aria-expanded', 'false');
   btn.innerHTML = 'Definitions file <span class="tb-caret">▾</span>';
+  attachTooltip(btn, 'Load or save a definitions file');
 
   let close: (() => void) | null = null;
   btn.addEventListener('click', () => {

@@ -3,6 +3,7 @@
 // the fields that differ from the data become overrides (the model is `testEditor.ts`). Like every change
 // in the selector, they take effect when the tests are imported.
 
+import { attachTooltip } from './tooltip';
 import { openModal } from './modal';
 import { mountDefinitionsTable, TableModel, type ColumnSpec } from './definitionsTable';
 import {
@@ -73,7 +74,7 @@ export function showTestEditor(opts: TestEditorOptions): void {
 
       const table = mountDefinitionsTable(model, {
         columns, label: 'tests', searchColumns: ['name', 'num'], onNote: setNote,
-        bulk: [{ label: 'Use the data’s values', apply: (ids, m) => useDataValues(m, ids) }],
+        bulk: [{ label: 'Use the data’s values', hint: 'Replace the ticked tests’ edits with what the data file says', apply: (ids, m) => useDataValues(m, ids) }],
       });
 
       const apply = document.createElement('button');
@@ -107,6 +108,7 @@ export function showTestEditor(opts: TestEditorOptions): void {
 
       revertAll.className = 'btn-secondary';
       revertAll.textContent = 'Revert all';
+      attachTooltip(revertAll, 'Undo every edit not yet applied');
       revertAll.addEventListener('click', () => { model.revertAll(); setNote(''); });
 
       const cancel = document.createElement('button');

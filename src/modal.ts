@@ -146,6 +146,7 @@ export function openModal(options: OpenModalOptions): ModalHandle {
 
   const box = document.createElement('div');
   box.setAttribute('role', 'dialog');
+  box.setAttribute('data-wmap-overlay-root', ''); // tips for its controls are drawn inside it
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-labelledby', titleId);
   box.tabIndex = -1;
@@ -425,7 +426,7 @@ export function confirmDialog(opts: { title: string; message: string; confirmLab
  * The footer the single-purpose setting dialogs (Diameter & edge exclusion, Reticle) share: **Clear** on the left,
  * which turns red on hover as the one destructive choice, **Cancel** and **Apply** on the right.
  */
-export function clearCancelApplyRow(handlers: { onClear: () => void; onCancel: () => void; onApply: () => void }): HTMLElement {
+export function clearCancelApplyRow(handlers: { onClear: () => void; onCancel: () => void; onApply: () => void; clearHint: string }): HTMLElement {
   const row = document.createElement('div');
   row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px';
 
@@ -435,6 +436,7 @@ export function clearCancelApplyRow(handlers: { onClear: () => void; onCancel: (
   clearBtn.addEventListener('mouseenter', () => { clearBtn.style.borderColor = 'var(--error-text)'; clearBtn.style.color = 'var(--error-text)'; });
   clearBtn.addEventListener('mouseleave', () => { clearBtn.style.borderColor = 'var(--border-mid)'; clearBtn.style.color = 'var(--text-secondary)'; });
   clearBtn.addEventListener('click', handlers.onClear);
+  attachTooltip(clearBtn, handlers.clearHint);
 
   const cancelBtn = document.createElement('button');
   cancelBtn.textContent = 'Cancel';
@@ -514,6 +516,7 @@ export function showChoiceDialog<T extends string>(opts: {
       selectedNow = selected;
 
       const buttonRow = clearCancelApplyRow({
+        clearHint: `Go back to “${choices.find(c => c.value === fallback)?.label ?? fallback}” and close`,
         onClear: () => { onApply(fallback); modalHandle.close(); },
         onCancel: () => modalHandle.close(),
         onApply: () => { onApply(selected()); modalHandle.close(); },

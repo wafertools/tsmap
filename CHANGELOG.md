@@ -6,6 +6,27 @@ technical record, including internal changes.
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-03
+
+Built on wafermap 0.41.2.
+
+### Changed
+
+- Tooltips on tsmap's own controls behave as the map's do: they show on keyboard focus as well as hover, can be moved onto when beside their control, and close with Escape. A control with a name keeps it, with a longer hint as its description.
+- Dialog buttons whose effect their text does not say have tooltips, such as **Clear**, **Select all**, **Mark pass**, **Revert all**, **Load…** and the recent definitions menu.
+- Toolbar, window and chart buttons on the maps and Insights have tooltips that say what they do (wafermap).
+- A bin's row in the Summary panel works as its legend entry does: a click filters to the bin, and **Ctrl / Cmd + click** adds or removes further bins (wafermap).
+- Dies outside a filter are faded towards the theme's text colour (wafermap).
+- The gallery's header and the Insights tabs take the colour of the page behind them (wafermap).
+
+### Fixed
+
+- Tooltips show their text exactly as written, including any `<` and `>` in file, split and bin names.
+- Tooltips in dialogs and menus are drawn above them.
+- A bar chart or goal plot with a log axis is drawn (wafermap).
+- In the chart editor, a low window draws the chart shorter so that its axis title shows, and a chart that cannot be drawn shows the reason (wafermap).
+- A sweep takes its legend, units and axis names from the series it draws (wafermap).
+
 ## [0.3.0] — 2026-11-30
 
 ### Added

@@ -74,6 +74,7 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
       statusBannerText.style.cssText = 'flex:1;min-width:200px';
       const statusBannerLoadBtn = document.createElement('button');
       statusBannerLoadBtn.textContent = 'Load splits…';
+      attachTooltip(statusBannerLoadBtn, 'Read splits from a file. Apply keeps them');
       statusBannerLoadBtn.className = 'btn-secondary';
       statusBannerLoadBtn.addEventListener('click', () => { void loadSplits(); });
       statusBanner.append(statusBannerText, statusBannerLoadBtn);
@@ -101,10 +102,12 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
       bulkRow.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap';
       const selectAllBtn = document.createElement('button');
       selectAllBtn.textContent = 'Select all';
+      attachTooltip(selectAllBtn, 'Tick every wafer shown');
       selectAllBtn.className = 'btn-secondary';
       selectAllBtn.addEventListener('click', () => { for (const [i] of getVisible()) selected.add(i); renderList(); });
       const selectNoneBtn = document.createElement('button');
       selectNoneBtn.textContent = 'Select none';
+      attachTooltip(selectNoneBtn, 'Untick every wafer shown');
       selectNoneBtn.className = 'btn-secondary';
       selectNoneBtn.addEventListener('click', () => { for (const [i] of getVisible()) selected.delete(i); renderList(); });
       bulkRow.append(selectAllBtn, selectNoneBtn);
@@ -263,6 +266,7 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
 
       const clearBtn = document.createElement('button');
       clearBtn.textContent = 'Clear split';
+      attachTooltip(clearBtn, 'Remove the split from the ticked wafers');
       clearBtn.className = 'btn-secondary';
       clearBtn.addEventListener('click', () => {
         if (selected.size === 0) return;
@@ -279,6 +283,7 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
       // main toolbar's Clear/reset button) rather than living in the bulk row.
       const clearAllBtn = document.createElement('button');
       clearAllBtn.textContent = 'Clear all';
+      attachTooltip(clearAllBtn, 'Remove the split from every wafer. You are asked first');
       clearAllBtn.className = 'btn-secondary';
       clearAllBtn.addEventListener('mouseenter', () => { clearAllBtn.style.borderColor = 'var(--error-text)'; clearAllBtn.style.color = 'var(--error-text)'; });
       clearAllBtn.addEventListener('mouseleave', () => { clearAllBtn.style.borderColor = 'var(--border-mid)'; clearAllBtn.style.color = 'var(--text-secondary)'; });
@@ -327,6 +332,7 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
 
       const saveBtn = document.createElement('button');
       saveBtn.textContent = 'Save splits…';
+      attachTooltip(saveBtn, 'Save the wafers’ splits to a file');
       saveBtn.className = 'btn-secondary';
       saveBtn.addEventListener('click', async () => {
         try {
@@ -364,6 +370,7 @@ export function showSplitsModal(wafers: WaferData[], options: SplitsUIOptions): 
 
       const loadBtn = document.createElement('button');
       loadBtn.textContent = 'Load splits…';
+      attachTooltip(loadBtn, 'Read splits from a file. Apply keeps them');
       loadBtn.className = 'btn-secondary';
       loadBtn.addEventListener('click', () => { void loadSplits(); });
 
