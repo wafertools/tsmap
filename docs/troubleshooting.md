@@ -98,6 +98,34 @@ unassigned treats the whole file as coordinate-less.
 count is reported. Assigning only one of X/Y is refused outright, so a half-mapped file cannot
 be the cause.
 
+### The log says parts are incomplete, counts differ, or bytes were skipped (STDF and ATDF)
+
+**Cause:** the file does not agree with itself. tsmap reads what is there and tells you where the
+file is inconsistent, so you can judge whether to trust the numbers. The log line starts with the
+message's code in square brackets:
+
+- `[parts-incomplete]`: a part start (PIR) with no part result (PRR), a part result with no part
+  start, or a test result outside any part. A part with no part result is not shown. A part with no
+  part start is shown without test results, so it never carries the previous part's values.
+- `[part-count-mismatch]`: the part count the tester wrote (in a wafer's WRR, or in the lot summary
+  PCR) differs from the number of part results in the file. The map shows the parts that are in the
+  file.
+- `[bytes-skipped]`: some bytes in the middle of the file were not valid STDF records. tsmap skipped
+  them and carried on from the next valid record. Any records inside the skipped bytes are lost.
+- `[far-repeated]` and `[wafer-repeated]`: the file is several STDF files joined end to end, or a
+  file joined to a copy of itself. Dies are counted once for each time they appear.
+- `[positions-repeated]`: dies share a position on one wafer and are not marked as retests.
+- `[part-ended-abnormally]`: the tester marked parts as having ended testing abnormally. Their bins
+  are shown as recorded.
+- `[time-invalid]`: an ATDF time is not in the form `H:MM:SS D-MMM-YYYY`. It is shown as written.
+
+**Fix:** if the file came from a tester, ask whoever wrote it whether it was cut, joined or edited.
+The free [stdf-repair](https://wafertools.github.io/stdf-repair/) page can list each defect and write
+a repaired copy. Nothing is changed in your original file.
+
+**How to confirm:** the same message appears each time the file is loaded, and a clean file shows
+none of them.
+
 ### A test I need is missing from the test selector
 
 **Cause:** for a multi-file batch, test definitions are scanned from the **largest file only**

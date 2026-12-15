@@ -18,7 +18,7 @@
 // It imports that list from sync-parser-pkg.mjs rather than restating it —
 // two copies of the list would be the same class of bug one level up.
 //
-// Run:  npm run parser:publish -- --otp=123456
+// Run:  npm run parser:publish   (npm asks for a browser sign-in; any extra arguments go to `npm publish`)
 import { readFileSync, existsSync } from 'fs';
 import { execFileSync } from 'child_process';
 import { resolve } from 'path';

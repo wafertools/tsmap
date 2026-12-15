@@ -111,8 +111,10 @@ npm run parser:unlink  # restore the published package — required before any r
 To actually publish, bump `packages/parsers/Cargo.toml` and then, from the repo root:
 
 ```bash
-npm run parser:publish -- --otp=YOUR_6_DIGIT_CODE
+npm run parser:publish
 ```
+
+npm asks you to sign in through a link it opens in the browser; there is no one-time code to type.
 
 **Never publish by hand from `pkg/`, and never build it with a bare `wasm-pack build`.**
 `pkg/` is wasm-pack output: every build regenerates its `package.json`, which carries an

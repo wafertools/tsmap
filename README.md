@@ -129,8 +129,10 @@ Prerequisites: `wasm-pack` (`cargo install wasm-pack`) and the `wasm32-unknown-u
 Bump the version in `packages/parsers/Cargo.toml`, then, from the repo root:
 
 ```bash
-npm run parser:publish -- --otp=YOUR_6_DIGIT_CODE
+npm run parser:publish
 ```
+
+npm asks you to sign in through a link it opens in the browser; there is no one-time code to type.
 
 **Do not build it with a bare `wasm-pack build`, and do not publish by hand from `pkg/`.**
 `pkg/` is generated output whose `package.json` lists the files npm will ship; a bare build
