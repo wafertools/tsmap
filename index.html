@@ -30,6 +30,16 @@
          ignores the manifest's icons for that. -->
     <meta name="theme-color" content="#262628" />
     <link rel="apple-touch-icon" href="/pwa-192.png" />
+    <script>
+      // Apply the saved theme before the first paint. src/theme.ts does this too, but only after the whole app has
+      // loaded, so a reader who chose a theme other than their system's saw the system's colours for a moment first.
+      // This only sets the attribute (setTheme still validates, persists and tints the window chrome), and it reads the
+      // key the storage registry names, 'tsmap:theme', or the older 'tsmap-theme' that the registry migrates on start.
+      try {
+        var saved = localStorage.getItem('tsmap:theme') || localStorage.getItem('tsmap-theme');
+        if (saved && saved !== 'auto' && /^[a-z-]+$/.test(saved)) document.documentElement.setAttribute('data-theme', saved);
+      } catch (e) { /* storage unavailable: the system's colours apply */ }
+    </script>
     <script type="module" src="/src/main.ts" defer></script>
     <script>
       // Last-resort visibility for a module that fails to load/parse — at that
