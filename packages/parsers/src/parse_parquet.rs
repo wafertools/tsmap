@@ -1249,7 +1249,7 @@ mod tests {
             hbin: Some("hbin".into()), sbin: Some("sbin".into()),
             wafer: Some("wafer".into()), lot: Some("lot".into()), site: None,
             tests: (1..=50).map(|i| crate::parse_csv::CsvTestCol {
-                col: format!("T{i}"), test_number: 1000 + i, name: format!("T{i}"),
+                col: format!("T{i}"), test_number: 1000 + i, name: format!("T{i}"), functional: false,
             }).collect(),
             meta: vec![], split_by: vec![],
             testname_col: None, testnumber_col: None, testvalue_col: None,

@@ -102,6 +102,7 @@ const PRR_HEAD_NUM: usize = 0;
 const PRR_SITE_NUM: usize = 1;
 const PRR_PART_ID: usize = 2;
 const PRR_RETEST_CODE: usize = 9;
+const PRR_ABORT_CODE: usize = 10;
 const PRR_HARD_BIN: usize = 5;
 const PRR_SOFT_BIN: usize = 6;
 const PRR_X_COORD: usize = 7;
@@ -326,7 +327,18 @@ fn atdf_time_to_iso(raw: &str) -> String {
 /// through it keeps that decision keyed off `TIME_KEYS` rather than duplicated
 /// at each `push_field` call.
 fn meta_value(key: &str, value: String) -> String {
-    if TIME_KEYS.contains(&key) { atdf_time_to_iso(&value) } else { value }
+    if !TIME_KEYS.contains(&key) { return value; }
+    let iso = atdf_time_to_iso(&value);
+    // Kept as written (see `atdf_time_to_iso`), but counted: a bare `0` is the
+    // usual "not set", anything else that did not convert is worth a warning.
+    let converted = iso.len() == 19 && iso.as_bytes()[10] == b'T';
+    if !converted && iso != "0" { TIMES_INVALID.with(|c| c.set(c.get() + 1)); }
+    iso
+}
+
+thread_local! {
+    /// Time values `meta_value` could not convert during the current parse.
+    static TIMES_INVALID: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 fn fields_from(m: &HashMap<&str, &str>, keys: &[(&str, &str)]) -> Vec<MetaField> {
@@ -390,6 +402,11 @@ fn parse_atdf_str(raw: &str, selected: Option<&std::collections::HashSet<u32>>) 
     let mut pending_pass: HashMap<u32, TestMap<bool>> = HashMap::new();
     let mut pending_site: HashMap<u32, u32> = HashMap::new();
     let mut spec = SpecCheck::default();
+    TIMES_INVALID.with(|c| c.set(0));
+    let mut far_seen = false;
+    let mut summary_parts: Option<u64> = None;
+    // Parts open on a head/site: set by PIR, taken by PRR.
+    let mut open_parts: std::collections::HashSet<u32> = std::collections::HashSet::new();
 
     let mut raw_fields: Vec<&str> = Vec::new();
     for rec in &records {
@@ -480,6 +497,7 @@ fn parse_atdf_str(raw: &str, selected: Option<&std::collections::HashSet<u32>>) 
             "PIR" => {
                 let key = site_key(at(&raw_fields, PIR_HEAD_NUM), at(&raw_fields, PIR_SITE_NUM));
                 let site: u32 = at(&raw_fields, PIR_SITE_NUM).parse().unwrap_or(1);
+                if !open_parts.insert(key) { spec.part_unfinished(); }
                 pending_site.insert(key, site);
                 pending_values.insert(key, TestMap::new());
                 pending_pass.insert(key, TestMap::new());
@@ -494,8 +512,13 @@ fn parse_atdf_str(raw: &str, selected: Option<&std::collections::HashSet<u32>>) 
                         if let Some(v) = spec.result(flags, result) {
                             if let Some(vals) = pending_values.get_mut(&key) {
                                 vals.insert(test_num, v);
+                            } else {
+                                spec.result_outside_part();
                             }
                         }
+                    } else if !at(&raw_fields, PTR_RESULT).trim().is_empty() {
+                        // Text where a number belongs: counted with the unusable results.
+                        spec.result_unreadable();
                     }
                     if let Some(p) = flags.verdict(atdf_verdict(at(&raw_fields, PTR_PASS_FAIL))) {
                         if let Some(passes) = pending_pass.get_mut(&key) {
@@ -521,6 +544,16 @@ fn parse_atdf_str(raw: &str, selected: Option<&std::collections::HashSet<u32>>) 
             }
             "TSR" => define_tsr(&mut test_defs, &raw_fields),
             "MPR" => spec.mpr_not_read(),
+            "FAR" => { if far_seen { spec.far_repeated(); } far_seen = true; }
+            "PCR" => {
+                // HEAD_NUM blank or 255 covers every head; PART_CNT is the third field.
+                let head = at(&raw_fields, 0).trim();
+                if head.is_empty() || head == "255" {
+                    if let Ok(n) = at(&raw_fields, 2).trim().parse::<u32>() {
+                        summary_parts = Some(summary_parts.unwrap_or(0) + n as u64);
+                    }
+                }
+            }
             "PRR" => {
                 // A blank or -32768 X/Y is a die with no recorded position —
                 // kept unpositioned rather than dropped. One missing or
@@ -532,6 +565,9 @@ fn parse_atdf_str(raw: &str, selected: Option<&std::collections::HashSet<u32>>) 
                 );
                 let (x, y) = (pos.map(|p| p.0), pos.map(|p| p.1));
                 let key = site_key(at(&raw_fields, PRR_HEAD_NUM), at(&raw_fields, PRR_SITE_NUM));
+                if !open_parts.remove(&key) { spec.part_without_pir(); }
+                // PRR PART_FLG's abort code: `Y` = testing ended abnormally.
+                if at(&raw_fields, PRR_ABORT_CODE).trim().eq_ignore_ascii_case("Y") { spec.part_aborted(); }
                 let site_num = pending_site.remove(&key);
                 let test_values = pending_values.remove(&key).unwrap_or_default();
                 let test_pass = pending_pass.remove(&key).unwrap_or_default();
@@ -551,12 +587,15 @@ fn parse_atdf_str(raw: &str, selected: Option<&std::collections::HashSet<u32>>) 
         }
     }
 
+    for _ in &open_parts { spec.part_unfinished(); }
+    for _ in 0..TIMES_INVALID.with(|c| c.get()) { spec.time_invalid(); }
     let wafer_end = open.finish(&mut lots, &mut wafers);
 
     let mut warnings = spec.warnings();
     warnings.extend(wafer_end);
     warnings.extend(position_warnings(&wafers));
     let meta = lots.finish(&mut wafers, &mut warnings);
+    warnings.extend(consistency_warnings(&wafers, summary_parts));
     let hbin_defs = finish_bin_defs(hbin_names);
     let sbin_defs = finish_bin_defs(sbin_names);
     let mut pass_hbins: Vec<u32> = pass_hbins.into_iter().collect();
@@ -1571,5 +1610,61 @@ mod tests {
             result.wafers.len(), result.test_defs.len(),
             file_mb / (ms as f64 / 1000.0).max(0.001),
         );
+    }
+
+    /// Part tracking and record-count checks, as for STDF.
+    mod part_integrity {
+        use super::super::*;
+
+        const HEAD: &str = "FAR:A|4|2|S\nMIR:L1|CHIP|prog|node|TST|8:00:00 1-JAN-2020|8:05:00 1-JAN-2020|op|P|1\nWIR:1|8:05:00 1-JAN-2020|1|W1\n";
+        fn doc(body: &str, wrr_parts: u32) -> String {
+            format!("{HEAD}{body}WRR:1|8:09:00 1-JAN-2020|{wrr_parts}|W1|1\nMRR:8:10:00 1-JAN-2020\n")
+        }
+        fn has(r: &ParsedStdf, code: &str) -> bool { r.warnings.iter().any(|w| w.code == code) }
+        const DIE1: &str = "PIR:1|1\nPTR:1001|1|1|1.5|P||t\nPTR:2002|1|1|7|P||t2\nPRR:1|1|1|1|P|1|1|3|4\n";
+
+        #[test]
+        fn a_clean_lot_raises_nothing() {
+            let r = parse_atdf_from_bytes(doc(&format!("{DIE1}PIR:1|1\nPTR:1001|1|1|2|P||t\nPRR:1|1|2|1|P|1|1|4|4\n"), 2).as_bytes()).unwrap();
+            assert!(r.warnings.is_empty(), "{:?}", r.warnings.iter().map(|w| w.code).collect::<Vec<_>>());
+        }
+
+        #[test]
+        fn a_prr_with_no_pir_and_a_pir_with_no_prr_are_reported() {
+            let no_pir = doc(&format!("{DIE1}PTR:1001|1|1|2|P||t\nPRR:1|1|2|1|P|1|1|4|4\n"), 2);
+            let r = parse_atdf_from_bytes(no_pir.as_bytes()).unwrap();
+            assert_eq!(r.wafers[0].results[1].test_values.len(), 0);
+            assert!(has(&r, "parts-incomplete"));
+            let no_prr = doc(&format!("{DIE1}PIR:1|1\nPTR:1001|1|1|2|P||t\n"), 2);
+            let r = parse_atdf_from_bytes(no_prr.as_bytes()).unwrap();
+            assert_eq!(r.wafers[0].results.len(), 1);
+            assert!(has(&r, "parts-incomplete") && has(&r, "part-count-mismatch"));
+        }
+
+        #[test]
+        fn a_summary_pcr_a_second_far_and_an_abnormal_end_are_reported() {
+            let r = parse_atdf_from_bytes(doc(&format!("{DIE1}PCR:||5|0|0|1\n"), 1).as_bytes()).unwrap();
+            assert!(has(&r, "part-count-mismatch"));
+            let r = parse_atdf_from_bytes(doc(&format!("{DIE1}PCR:||1|0|0|1\n"), 1).as_bytes()).unwrap();
+            assert!(!has(&r, "part-count-mismatch"));
+            let twice = format!("{}{}", doc(DIE1, 1), doc(DIE1, 1));
+            let r = parse_atdf_from_bytes(twice.as_bytes()).unwrap();
+            assert!(has(&r, "far-repeated") && has(&r, "wafer-repeated"));
+            let aborted = "PIR:1|1\nPRR:1|1|1|1|P|1|1|3|4||Y\n";
+            let r = parse_atdf_from_bytes(doc(aborted, 1).as_bytes()).unwrap();
+            assert!(has(&r, "part-ended-abnormally"));
+        }
+
+        #[test]
+        fn a_time_that_does_not_convert_is_reported_and_a_text_result_is_counted() {
+            let bad = doc(DIE1, 1).replace("8:00:00 1-JAN-2020", "8:00:00 1-FOO-2020");
+            let r = parse_atdf_from_bytes(bad.as_bytes()).unwrap();
+            assert!(has(&r, "time-invalid"));
+            let ok = parse_atdf_from_bytes(doc(DIE1, 1).as_bytes()).unwrap();
+            assert!(!has(&ok, "time-invalid"));
+            let text = doc(&DIE1.replace("|1.5|", "|abc|"), 1);
+            let r = parse_atdf_from_bytes(text.as_bytes()).unwrap();
+            assert!(has(&r, "result-unusable"));
+        }
     }
 }

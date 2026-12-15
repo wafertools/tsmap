@@ -6,6 +6,13 @@ technical record, including internal changes.
 
 ## [Unreleased]
 
+### Changed
+
+- **The STDF and ATDF parsers keep each die's results apart and report what does not add up.** Test results are taken only between a part's PIR and PRR, so a die with no PIR has no results rather than the previous die's. A PIR with no PRR, a PRR with no PIR and a result outside any part are counted in the new `parts-incomplete` warning. A wafer's PART_CNT in the WRR, and the summary PCR's PART_CNT, are compared with the dies read (`part-count-mismatch`).
+- **Bytes in an STDF file that are not records are passed over.** The reader looks for the next run of defined record codes, continues from there, and reports the number of bytes passed over (`bytes-skipped`). The records after the bytes are read, in memory and when streamed from a file.
+- **A file made of several files joined, and other repeats, are reported.** More than one FAR gives `far-repeated`. A wafer that appears again with the same ID and details gives `wafer-repeated`. Dies that share a position and are not marked as retests give `positions-repeated`.
+- **Further advisories.** A part whose PART_FLG bit 2 says testing ended abnormally gives `part-ended-abnormally`. An ATDF time that is not `H:MM:SS D-MMM-YYYY` gives `time-invalid` and is shown as written. An ATDF result that is text rather than a number is counted in `result-unusable`.
+
 ## [0.3.1] — 2026-12-03
 
 Built on wafermap 0.41.2.

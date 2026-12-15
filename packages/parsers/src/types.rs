@@ -275,6 +275,59 @@ pub fn position_warnings(wafers: &[WaferData]) -> Vec<ParserWarning> {
     }).collect()
 }
 
+/// Checks that need the finished wafers (after lot fields are placed): the
+/// tester's own part counts against the dies read, a wafer that appears twice
+/// unchanged, and dies sharing a position with no retest flag. `summary_parts`
+/// is the sum of PART_CNT over the PCRs that cover all heads, if the file has any.
+pub fn consistency_warnings(wafers: &[WaferData], summary_parts: Option<u64>) -> Vec<ParserWarning> {
+    let mut out = vec![];
+    for w in wafers {
+        if let Some(p) = w.part_count {
+            if p as usize != w.results.len() {
+                out.push(ParserWarning::warning("part-count-mismatch", format!(
+                    "Wafer {}: the tester recorded {p} part(s) but the file holds {} part result(s). One of the two is wrong; the dies shown are the ones in the file.",
+                    w.wafer_id, w.results.len()
+                )));
+            }
+        }
+    }
+    if let Some(p) = summary_parts {
+        let dies: u64 = wafers.iter().map(|w| w.results.len() as u64).sum();
+        if p != dies {
+            out.push(ParserWarning::warning("part-count-mismatch", format!(
+                "The lot summary (PCR) recorded {p} part(s) but the file holds {dies} part result(s). One of the two is wrong; the dies shown are the ones in the file."
+            )));
+        }
+    }
+    let mut repeated = 0;
+    for (i, w) in wafers.iter().enumerate() {
+        if !w.wafer_id_placeholder && wafers[..i].iter().any(|v| {
+            v.wafer_id == w.wafer_id && !v.wafer_id_placeholder && v.fields == w.fields
+                && v.results.len() == w.results.len() && v.part_count == w.part_count
+        }) { repeated += 1; }
+    }
+    if repeated > 0 {
+        out.push(ParserWarning::error("wafer-repeated", format!(
+            "{repeated} wafer(s) appear more than once with the same ID and the same details, as if a file were joined to a copy of itself. Their dies are counted each time.",
+        )));
+    }
+    let mut shared = 0usize;
+    for w in wafers {
+        let mut seen = std::collections::HashSet::new();
+        for d in &w.results {
+            if let (Some(x), Some(y)) = (d.x, d.y) {
+                if !seen.insert((x, y)) && d.supersedes.is_none() { shared += 1; }
+            }
+        }
+    }
+    if shared > 0 {
+        out.push(ParserWarning::warning("positions-repeated", format!(
+            "{shared} die(s) share a position with an earlier die on the same wafer and are not marked as retests.",
+        )));
+    }
+    out
+}
+
 // ── STDF V4 legal values and missing-value flags ────────────────────────────
 //
 // The one copy of these rules, used by the STDF and ATDF parsers alike (ATDF is
@@ -443,6 +496,13 @@ pub struct SpecCheck {
     mpr_not_read: usize,
     test_number_invalid: usize,
     truncated: bool,
+    parts_unfinished: usize,
+    parts_without_pir: usize,
+    results_outside_part: usize,
+    parts_aborted: usize,
+    far_extra: usize,
+    bytes_skipped: u64,
+    time_invalid: usize,
 }
 
 impl SpecCheck {
@@ -497,6 +557,23 @@ impl SpecCheck {
 
     /// A PRR too short to hold its required fields; the die is dropped.
     pub fn prr_malformed(&mut self) { self.prr_malformed += 1; }
+
+    /// A PIR whose PRR never came: the die has no result record and is left out.
+    pub fn part_unfinished(&mut self) { self.parts_unfinished += 1; }
+    /// A PRR with no open PIR: the die is kept, but it has no test results.
+    pub fn part_without_pir(&mut self) { self.parts_without_pir += 1; }
+    /// A PTR or FTR outside any PIR..PRR pair, so it belongs to no die.
+    pub fn result_outside_part(&mut self) { self.results_outside_part += 1; }
+    /// A PRR whose PART_FLG bit 2 says testing ended abnormally.
+    pub fn part_aborted(&mut self) { self.parts_aborted += 1; }
+    /// A FAR after the first: STDF files joined end to end.
+    pub fn far_repeated(&mut self) { self.far_extra += 1; }
+    /// Bytes that were not records, passed over to find the next one.
+    pub fn bytes_skipped(&mut self, n: u64) { self.bytes_skipped += n; }
+    /// An ATDF time that is not `H:MM:SS D-MMM-YYYY`; the field is left out.
+    pub fn time_invalid(&mut self) { self.time_invalid += 1; }
+    /// A result that is text but not a number (ATDF); counted with the non-finite ones.
+    pub fn result_unreadable(&mut self) { self.result_not_finite += 1; }
 
     /// The file ends part-way through a record.
     pub fn file_truncated(&mut self) { self.truncated = true; }
@@ -596,6 +673,43 @@ impl SpecCheck {
                 self.prr_malformed
             )));
         }
+        let mut parts = vec![];
+        if self.parts_unfinished > 0 {
+            parts.push(format!("{} part(s) had a part-start record (PIR) but no part result (PRR) and are not shown", self.parts_unfinished));
+        }
+        if self.parts_without_pir > 0 {
+            parts.push(format!("{} part result(s) (PRR) had no part-start record (PIR), so those dies have no test results", self.parts_without_pir));
+        }
+        if self.results_outside_part > 0 {
+            parts.push(format!("{} test result(s) came outside a part (PIR to PRR) and were left out", self.results_outside_part));
+        }
+        if !parts.is_empty() {
+            out.push(ParserWarning::error("parts-incomplete", format!("{}.", parts.join("; "))));
+        }
+        if self.bytes_skipped > 0 {
+            out.push(ParserWarning::error("bytes-skipped", format!(
+                "{} byte(s) in the middle of the file were not valid records and were skipped to reach the next record. Any records inside them are lost.",
+                self.bytes_skipped
+            )));
+        }
+        if self.far_extra > 0 {
+            out.push(ParserWarning::warning("far-repeated", format!(
+                "The file holds {} file-start records (FAR), so it is several STDF files joined end to end. Each lot and wafer is read as written; counts add up across all of them.",
+                self.far_extra + 1
+            )));
+        }
+        if self.parts_aborted > 0 {
+            out.push(ParserWarning::warning("part-ended-abnormally", format!(
+                "{} part(s) are marked as ending testing abnormally (PART_FLG bit 2). Their bins are shown as recorded.",
+                self.parts_aborted
+            )));
+        }
+        if self.time_invalid > 0 {
+            out.push(ParserWarning::warning("time-invalid", format!(
+                "{} time(s) were not in the form H:MM:SS D-MMM-YYYY and are shown as written, so they will not sort or compare as times.",
+                self.time_invalid
+            )));
+        }
         out
     }
 }
@@ -656,7 +770,7 @@ pub fn multiple_lot_records_warning(count: usize) -> ParserWarning {
 /// (e.g. STDF `lotId`, `tstTemp`, `startT`); the host (tsmap) owns friendly
 /// labels and which fields to surface — so adding/relabelling a facet never
 /// requires republishing this crate. Timestamps are emitted as ISO 8601 strings.
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct MetaField {
     pub key: String,
@@ -1079,6 +1193,11 @@ mod tests {
         invalid.result(ResultFlags { not_executed: false, unusable: true }, 1.0);
         invalid.mpr_not_read();
         invalid.file_truncated();
+        invalid.part_unfinished();
+        invalid.bytes_skipped(9);
+        invalid.far_repeated();
+        invalid.part_aborted();
+        invalid.time_invalid();
 
         let all: Vec<ParserWarning> = vec![
             position_warnings(&[wafer("W01", false)]).remove(0),
@@ -1102,6 +1221,21 @@ mod tests {
                 open.die(1, wafer("x", true).results.remove(0));
                 open.finish(&mut lots, &mut wafers).unwrap()
             },
+            invalid.warnings()[7].clone(),
+            invalid.warnings()[8].clone(),
+            invalid.warnings()[9].clone(),
+            invalid.warnings()[10].clone(),
+            invalid.warnings()[11].clone(),
+            consistency_warnings(&[wafer("W01", true)], Some(5)).remove(0),
+            {
+                let twice = vec![wafer("W01", false), wafer("W01", false)];
+                consistency_warnings(&twice, None).into_iter().find(|w| w.code == "wafer-repeated").unwrap()
+            },
+            {
+                let mut dup = wafer("W01", true);
+                dup.results.push(dup.results[0].clone());
+                consistency_warnings(&[dup], None).into_iter().find(|w| w.code == "positions-repeated").unwrap()
+            },
         ];
 
         // `error` is reserved for "a number or a plot built from this can
@@ -1122,6 +1256,14 @@ mod tests {
             ("subdivide-ignored",           "warning"),
             ("multiple-lot-records",        "warning"),
             ("wafer-end-missing",           "warning"),
+            ("parts-incomplete",            "error"),
+            ("bytes-skipped",               "error"),
+            ("far-repeated",                "warning"),
+            ("part-ended-abnormally",       "warning"),
+            ("time-invalid",                "warning"),
+            ("part-count-mismatch",         "warning"),
+            ("wafer-repeated",              "error"),
+            ("positions-repeated",          "warning"),
         ];
         assert_eq!(all.len(), expected.len(), "a warning kind was added without extending this test");
         for (w, (code, severity)) in all.iter().zip(expected) {

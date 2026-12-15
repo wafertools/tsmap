@@ -265,7 +265,15 @@ type ParserWarningCode =
   | 'wafer-split-by-column'     // one wafer per value of a mapped column
   | 'column-varies-within-wafer'// a metadata column describes dies, not wafers
   | 'subdivide-ignored'         // "Subdivide file by" would give one wafer per die, so it was not applied
-  | 'multiple-lot-records';     // the file holds more than one MIR
+  | 'multiple-lot-records'      // the file holds more than one MIR
+  | 'parts-incomplete'          // a PIR with no PRR, a PRR with no PIR, or a result outside a part
+  | 'bytes-skipped'             // bytes that were not records were passed over to find the next record
+  | 'far-repeated'              // more than one FAR: STDF files joined end to end
+  | 'part-ended-abnormally'     // PRR PART_FLG bit 2: testing ended abnormally
+  | 'time-invalid'              // an ATDF time not in H:MM:SS D-MMM-YYYY form (field left out)
+  | 'part-count-mismatch'       // WRR or PCR part count differs from the dies read
+  | 'wafer-repeated'            // the same wafer appears again with identical details
+  | 'positions-repeated';       // dies share a position and are not marked as retests
 ```
 
 **`x`/`y` are optional, and a die is either fully positioned or fully unpositioned — never

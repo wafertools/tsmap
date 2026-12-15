@@ -144,7 +144,15 @@ export type ParserWarningCode =
   | "wafer-split-by-column"
   | "column-varies-within-wafer"
   | "subdivide-ignored"
-  | "multiple-lot-records";
+  | "multiple-lot-records"
+  | "parts-incomplete"
+  | "bytes-skipped"
+  | "far-repeated"
+  | "part-ended-abnormally"
+  | "time-invalid"
+  | "part-count-mismatch"
+  | "wafer-repeated"
+  | "positions-repeated";
 
 /** A non-fatal advisory. The parse succeeded; something about it is worth
  *  knowing. `"error"` means a number or plot built from this result can mislead,

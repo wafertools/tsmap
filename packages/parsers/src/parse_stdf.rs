@@ -304,23 +304,100 @@ struct RecordIter<'a> {
     bytes: &'a [u8],
     pos: usize,
     order: ByteOrder,
+    /// Bytes passed over because they were not records (see `find_record_start`).
+    skipped: u64,
 }
 
 impl<'a> RecordIter<'a> {
     fn next_record(&mut self) -> Option<RawRecord<'a>> {
-        // Need at least a 4-byte header.
-        if self.pos + 4 > self.bytes.len() { return None; }
-        let len = read_u2(self.bytes, self.pos, self.order)? as usize;
-        let typ = self.bytes[self.pos + 2];
-        let sub = self.bytes[self.pos + 3];
-        let body_start = self.pos + 4;
-        let body_end = body_start + len;
-        if body_end > self.bytes.len() { return None; } // truncated final record
-        let body = &self.bytes[body_start..body_end];
-        self.pos = body_end;
-        Some(RawRecord { typ, sub, body })
+        loop {
+            // Need at least a 4-byte header.
+            if self.pos + 4 > self.bytes.len() { return None; }
+            let len = read_u2(self.bytes, self.pos, self.order)? as usize;
+            let typ = self.bytes[self.pos + 2];
+            let sub = self.bytes[self.pos + 3];
+            let body_start = self.pos + 4;
+            let body_end = body_start + len;
+            if !defined_record(typ, sub) {
+                // A code the spec does not define: a user record (fine, skipped by its
+                // length) or bytes that are not a record at all. It is a record only
+                // if it fits and a plausible record follows.
+                let fits = body_end <= self.bytes.len();
+                let follows = fits && (body_end == self.bytes.len()
+                    || plausible_header(&self.bytes[body_end..], self.order));
+                if !follows {
+                    match find_record_start(self.bytes, self.pos + 1, self.order, true) {
+                        Some(q) => { self.skipped += (q - self.pos) as u64; self.pos = q; continue; }
+                        None => {
+                            self.skipped += (self.bytes.len() - self.pos) as u64;
+                            self.pos = self.bytes.len();
+                            return None;
+                        }
+                    }
+                }
+            }
+            if body_end > self.bytes.len() { return None; } // truncated final record
+            let body = &self.bytes[body_start..body_end];
+            self.pos = body_end;
+            return Some(RawRecord { typ, sub, body });
+        }
     }
 }
+
+/// REC_TYP/REC_SUB pairs the STDF V4 and V4-2007 specs define, plus the codes
+/// they reserve for image software (types 180 and 181, any subtype).
+fn defined_record(typ: u8, sub: u8) -> bool {
+    matches!((typ, sub),
+        (0, 10) | (0, 20) | (0, 30)
+        | (1, 10) | (1, 20) | (1, 30) | (1, 40) | (1, 50) | (1, 60) | (1, 62) | (1, 63)
+        | (1, 70) | (1, 80) | (1, 90) | (1, 91) | (1, 92) | (1, 93) | (1, 94)
+        | (2, 10) | (2, 20) | (2, 30) | (5, 10) | (5, 20) | (10, 30)
+        | (15, 10) | (15, 15) | (15, 20) | (15, 30) | (20, 10) | (20, 20)
+        | (50, 10) | (50, 30))
+        || typ == 180 || typ == 181
+}
+
+/// A header at the start of `d` that could begin the next record: a defined code,
+/// or one in the custom range the spec leaves to users (200 and above, V4 p.6).
+fn plausible_header(d: &[u8], order: ByteOrder) -> bool {
+    if d.len() < 4 { return d.is_empty(); }
+    let _ = order;
+    defined_record(d[2], d[3]) || d[2] >= 200
+}
+
+/// Whether `d[q..]` starts a run of records: up to three in a row, each with a
+/// defined code and a body that fits. A run of two or more, or one that ends
+/// exactly at the end of the data, counts. Chance bytes pass a defined code about
+/// once in two thousand, so two in a row do not happen by accident.
+/// `complete` says `d` ends where the data does, not where the window did.
+fn record_run_at(d: &[u8], q: usize, order: ByteOrder, complete: bool) -> bool {
+    let mut pos = q;
+    let mut seen = 0;
+    while seen < 3 {
+        if pos == d.len() { return complete && seen >= 1; }
+        if pos + 4 > d.len() { return seen >= 2; }
+        let Some(len) = read_u2(d, pos, order) else { return false };
+        if !defined_record(d[pos + 2], d[pos + 3]) { return false; }
+        let end = pos + 4 + len as usize;
+        if end > d.len() { return seen >= 2; }
+        pos = end;
+        seen += 1;
+    }
+    true
+}
+
+/// The first position at or after `from` where a run of records begins, within the
+/// part of `d` that can be judged (all of it when `complete`).
+fn find_record_start(d: &[u8], from: usize, order: ByteOrder, complete: bool) -> Option<usize> {
+    let limit = if complete { d.len() } else { d.len().saturating_sub(RESYNC_MARGIN) };
+    (from..limit).find(|&q| record_run_at(d, q, order, complete))
+}
+
+/// Three records of the largest size (4-byte header and a 65,535-byte body).
+const RESYNC_MARGIN: usize = 3 * (4 + 65_535);
+/// How much of a stream is held while looking for the next record.
+#[cfg(feature = "native")]
+const RESYNC_WINDOW: usize = 2 * RESYNC_MARGIN + 4096;
 
 /// Where the parsers read records from, front to back, once: a byte slice
 /// (`RecordIter` — WASM and every `*_from_bytes` caller) or a stream
@@ -331,18 +408,24 @@ trait RecordSource {
     /// The source ended part-way through a record.
     fn truncated(&self) -> bool;
     fn order(&self) -> ByteOrder;
+    /// Bytes passed over because they were not records.
+    fn skipped(&self) -> u64;
 }
 
 impl RecordSource for RecordIter<'_> {
     fn next_record(&mut self) -> Option<RawRecord<'_>> { RecordIter::next_record(self) }
     fn truncated(&self) -> bool { self.pos < self.bytes.len() }
     fn order(&self) -> ByteOrder { self.order }
+    fn skipped(&self) -> u64 { self.skipped }
 }
 
 impl<'a> RecordIter<'a> {
     /// Records of `bytes`, after checking its FAR for the byte order.
     fn over(bytes: &'a [u8]) -> ParseResult<Self> {
-        Ok(RecordIter { bytes, pos: 0, order: detect_byte_order(bytes)? })
+        let order = detect_byte_order(bytes)?;
+        // The FAR is read for the byte order and not handed on, as for a stream.
+        let far_len = read_u2(bytes, 0, order).unwrap_or(2) as usize;
+        Ok(RecordIter { bytes, pos: (4 + far_len.max(2)).min(bytes.len()), order, skipped: 0 })
     }
 }
 
@@ -357,6 +440,11 @@ struct ReaderRecords<R: std::io::Read> {
     order: ByteOrder,
     truncated: bool,
     error: Option<std::io::Error>,
+    /// Bytes already read from `r` but not yet used, ahead of what `r` will give
+    /// next. Only the search for the next record after bad bytes fills it.
+    look: Vec<u8>,
+    /// Bytes passed over because they were not records.
+    skipped: u64,
 }
 
 #[cfg(feature = "native")]
@@ -387,7 +475,7 @@ impl<R: std::io::Read> ReaderRecords<R> {
                 Err(e) => return Err(ParseError::file_read(e)),
             }
         }
-        Ok(Self { r, buf: Vec::with_capacity(1 << 16), order, truncated: false, error: None })
+        Ok(Self { r, buf: Vec::with_capacity(1 << 16), order, truncated: false, error: None, look: Vec::new(), skipped: 0 })
     }
 
     /// The read error that ended the records early, if one did.
@@ -398,6 +486,11 @@ impl<R: std::io::Read> ReaderRecords<R> {
     fn fill(&mut self, n: usize) -> Option<bool> {
         self.buf.resize(n, 0);
         let mut got = 0;
+        if !self.look.is_empty() {
+            got = self.look.len().min(n);
+            self.buf[..got].copy_from_slice(&self.look[..got]);
+            self.look.drain(..got);
+        }
         while got < n {
             match self.r.read(&mut self.buf[got..n]) {
                 Ok(0) if got == 0 => return Some(false),
@@ -412,23 +505,93 @@ impl<R: std::io::Read> ReaderRecords<R> {
 }
 
 #[cfg(feature = "native")]
+impl<R: std::io::Read> ReaderRecords<R> {
+    /// Extends `win` to `target` bytes, from `look` and then the stream. True when
+    /// the data ended first, so `win` holds the rest of it.
+    fn read_ahead(&mut self, win: &mut Vec<u8>, target: usize) -> bool {
+        if win.len() < target && !self.look.is_empty() {
+            let k = self.look.len().min(target - win.len());
+            win.extend(self.look.drain(..k));
+        }
+        let mut got = win.len();
+        win.resize(target.max(got), 0);
+        while got < target {
+            match self.r.read(&mut win[got..target]) {
+                Ok(0) => { win.truncate(got); return true; }
+                Ok(k) => got += k,
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(e) => { self.error = Some(e); win.truncate(got); return true; }
+            }
+        }
+        false
+    }
+
+    /// The header just read (`hdr`) is not a defined record code. Decides whether it
+    /// is a user record, to be skipped by its length as ever, or bytes that are not a
+    /// record, in which case the next run of records is searched for. `Some(true)`:
+    /// a record, now in `buf`. `Some(false)`: bytes were skipped; read on. `None`: the
+    /// data ended in the bad bytes.
+    fn unknown_header(&mut self, hdr: [u8; 4], len: usize) -> Option<bool> {
+        let mut win = hdr.to_vec();
+        let mut complete = self.read_ahead(&mut win, RESYNC_WINDOW);
+        let end = 4 + len;
+        if end <= win.len() && (end == win.len() && complete
+            || end < win.len() && plausible_header(&win[end..], self.order)) {
+            self.buf.clear();
+            self.buf.extend_from_slice(&win[4..end]);
+            self.look = win.split_off(end);
+            return Some(true);
+        }
+        let mut start = 1;
+        loop {
+            match find_record_start(&win, start, self.order, complete) {
+                Some(q) => {
+                    self.skipped += q as u64;
+                    self.look = win.split_off(q);
+                    return Some(false);
+                }
+                None if complete => { self.skipped += win.len() as u64; return None; }
+                None => {
+                    let drop = win.len() - RESYNC_MARGIN;
+                    self.skipped += drop as u64;
+                    win.drain(..drop);
+                    start = 0;
+                    complete = self.read_ahead(&mut win, RESYNC_WINDOW);
+                }
+            }
+        }
+    }
+}
+
+#[cfg(feature = "native")]
 impl<R: std::io::Read> RecordSource for ReaderRecords<R> {
     fn next_record(&mut self) -> Option<RawRecord<'_>> {
-        if self.truncated || self.error.is_some() { return None; }
-        if !self.fill(4)? { return None; }
-        let len = read_u2(&self.buf, 0, self.order)? as usize;
-        let (typ, sub) = (self.buf[2], self.buf[3]);
-        if len == 0 {
-            self.buf.clear();
-        } else if !self.fill(len)? {
-            // The header was there and its body is not: the file ends mid-record.
-            self.truncated = true;
-            return None;
+        loop {
+            if self.truncated || self.error.is_some() { return None; }
+            if !self.fill(4)? { return None; }
+            let len = read_u2(&self.buf, 0, self.order)? as usize;
+            let (typ, sub) = (self.buf[2], self.buf[3]);
+            if !defined_record(typ, sub) {
+                let hdr = [self.buf[0], self.buf[1], typ, sub];
+                match self.unknown_header(hdr, len) {
+                    Some(true) => return Some(RawRecord { typ, sub, body: &self.buf[..len] }),
+                    Some(false) => continue,
+                    None => return None,
+                }
+            }
+            if len == 0 {
+                self.buf.clear();
+            } else if !self.fill(len)? {
+                // The header was there and its body is not: the file ends mid-record.
+                self.truncated = true;
+                return None;
+            }
+            return Some(RawRecord { typ, sub, body: &self.buf[..len] });
         }
-        Some(RawRecord { typ, sub, body: &self.buf[..len] })
     }
     fn truncated(&self) -> bool { self.truncated }
     fn order(&self) -> ByteOrder { self.order }
+    fn skipped(&self) -> u64 { self.skipped }
 }
 
 /// Parse the STDF file at `path` with `parse` over its records, streamed: through
@@ -501,6 +664,8 @@ struct PrrFields {
 /// be left off the end of the record, which makes it missing.
 fn parse_prr(b: &[u8], o: ByteOrder, spec: &mut SpecCheck) -> Option<PrrFields> {
     if b.len() < 7 { spec.prr_malformed(); return None; }
+    // PART_FLG bit 2: abnormal end of testing (STDF V4 p.41).
+    if b[2] & 0x04 != 0 { spec.part_aborted(); }
     let head     = b[0];
     let site     = b[1];
     let supersedes = supersedes_from_part_flg(b[2]);
@@ -511,6 +676,16 @@ fn parse_prr(b: &[u8], o: ByteOrder, spec: &mut SpecCheck) -> Option<PrrFields> 
     // test_t is 4 bytes at 13..17, then part_id as Cn at 17
     let part_id = part_id_text(&read_cn_str(b, 17).0);
     Some(PrrFields { head, site, hbin, sbin, pos, part_id, supersedes })
+}
+
+/// PCR (1·30): HEAD_NUM(U1) SITE_NUM(U1) PART_CNT(U4) ... A head number of 255
+/// makes it the summary for every head, so those are added up for comparison
+/// with the dies read.
+fn add_summary_pcr(b: &[u8], o: ByteOrder, total: &mut Option<u64>) {
+    if b.first() != Some(&255) { return; }
+    if let Some(n) = read_u4(b, 2, o).filter(|&n| n != SENTINEL_U4) {
+        *total = Some(total.unwrap_or(0) + n as u64);
+    }
 }
 
 // ── PTR/FTR fast path ─────────────────────────────────────────────────────────
@@ -791,11 +966,15 @@ const PASS_PASS:   u8 = 2;
 struct SiteAccum {
     values: Vec<f32>,   // NaN = not present / failed with result==0
     pass: Vec<u8>,      // PASS_ABSENT / PASS_FAIL / PASS_PASS, parallel to `values`
+    /// A PIR has opened a part on this head/site and no PRR has closed it yet.
+    /// Results are taken only while it is set, so a die never inherits the
+    /// previous die's values.
+    open: bool,
 }
 
 impl SiteAccum {
     fn new(capacity: usize) -> Self {
-        SiteAccum { values: vec![f32::NAN; capacity], pass: vec![PASS_ABSENT; capacity] }
+        SiteAccum { values: vec![f32::NAN; capacity], pass: vec![PASS_ABSENT; capacity], open: false }
     }
     fn ensure_slot(&mut self, idx: usize) {
         if idx >= self.values.len() {
@@ -861,6 +1040,7 @@ fn parse_stdf_records(iter: &mut dyn RecordSource) -> ParseResult<ParsedStdf> {
     let mut defs = TestDefs::default();
     let mut wafers: Vec<WaferData> = Vec::new();
     let mut spec = SpecCheck::default();
+    let mut summary_parts: Option<u64> = None;
     // One open wafer per test head; an unpositioned die's die_index is its
     // ordinal within its wafer — see OpenWafers.
     let mut open = OpenWafers::default();
@@ -886,9 +1066,11 @@ fn parse_stdf_records(iter: &mut dyn RecordSource) -> ParseResult<ParsedStdf> {
                     index_test(&mut test_index, &mut index_keys, ptr.test_num, &key_str);
                 }
 
-                if let Some(accum) = site_accums.get_mut(&key) {
+                if let Some(accum) = site_accums.get_mut(&key).filter(|a| a.open) {
                     let idx = test_index.get_or_insert(ptr.test_num);
                     record_ptr(accum, idx, &ptr, &mut spec);
+                } else {
+                    spec.result_outside_part();
                 }
             }
 
@@ -904,9 +1086,11 @@ fn parse_stdf_records(iter: &mut dyn RecordSource) -> ParseResult<ParsedStdf> {
                 // Functional outcomes are verdicts, not values — recorded on the
                 // pass channel only (nothing when TEST_FLG marks no indication).
                 if let Some(p) = pass {
-                    if let Some(accum) = site_accums.get_mut(&key) {
+                    if let Some(accum) = site_accums.get_mut(&key).filter(|a| a.open) {
                         let idx = test_index.get_or_insert(test_num);
                         accum.set_pass(idx, p);
+                    } else {
+                        spec.result_outside_part();
                     }
                 }
             }
@@ -916,25 +1100,26 @@ fn parse_stdf_records(iter: &mut dyn RecordSource) -> ParseResult<ParsedStdf> {
                 let Some((head, site)) = pir_head_site(b) else { continue };
                 let key = (head, site);
                 let cap = test_index.len().max(64);
-                site_accums.entry(key).or_insert_with(|| SiteAccum::new(cap)).reset();
+                let accum = site_accums.entry(key).or_insert_with(|| SiteAccum::new(cap));
+                if accum.open { spec.part_unfinished(); }
+                accum.reset();
+                accum.open = true;
             }
 
             // ── PRR ──────────────────────────────────────────────────────────
             (5, 20) => {
                 let Some(prr) = parse_prr(b, order, &mut spec) else { continue };
                 let key = (prr.head, prr.site);
-                // A missing X/Y (-32768) is real data, not a parse failure, so
-                // the die is kept unpositioned rather than dropped.
-                let unpositioned = prr.pos.is_none();
-                let (test_values, test_pass) = if let Some(accum) = site_accums.get(&key) {
+                // Only a part a PIR opened has results; the accumulator is then closed,
+                // so the next die never inherits this one's values.
+                let (test_values, test_pass) = if let Some(accum) = site_accums.get_mut(&key).filter(|a| a.open) {
+                    accum.open = false;
                     (accum.to_test_values(&test_index, &index_keys),
                      accum.to_test_pass(&test_index, &index_keys))
                 } else {
+                    spec.part_without_pir();
                     (TestMap::new(), TestMap::new())
                 };
-                if unpositioned {
-                    site_accums.remove(&key);
-                }
                 open.die(prr.head, DieResult {
                     x: prr.pos.map(|p| p.0),
                     y: prr.pos.map(|p| p.1),
@@ -971,6 +1156,8 @@ fn parse_stdf_records(iter: &mut dyn RecordSource) -> ParseResult<ParsedStdf> {
                     lots.push_wafer(&mut wafers, wafer);
                 }
             }
+            (0, 10) => spec.far_repeated(), // a second FAR: STDF files joined end to end
+            (1, 30) => add_summary_pcr(b, order, &mut summary_parts), // PCR
             (1, 40) => { // HBR
                 let hbr = decode_bin_record(b, order);
                 if let Some(bin) = spec.bin_record(hbr.bin) {
@@ -990,6 +1177,10 @@ fn parse_stdf_records(iter: &mut dyn RecordSource) -> ParseResult<ParsedStdf> {
         }
     }
 
+    for accum in site_accums.values() {
+        if accum.open { spec.part_unfinished(); }
+    }
+    spec.bytes_skipped(iter.skipped());
     if iter.truncated() { spec.file_truncated(); }
     let wafer_end = open.finish(&mut lots, &mut wafers);
 
@@ -997,6 +1188,7 @@ fn parse_stdf_records(iter: &mut dyn RecordSource) -> ParseResult<ParsedStdf> {
     warnings.extend(wafer_end);
     warnings.extend(position_warnings(&wafers));
     let meta = lots.finish(&mut wafers, &mut warnings);
+    warnings.extend(consistency_warnings(&wafers, summary_parts));
     let hbin_defs = finish_bin_defs(hbin_names);
     let sbin_defs = finish_bin_defs(sbin_names);
     let mut pass_hbins: Vec<u32> = pass_hbins.into_iter().collect();
@@ -1162,6 +1354,7 @@ fn filtered_records(iter: &mut dyn RecordSource, selected: &std::collections::Ha
     let mut defs = TestDefs::default();
     let mut wafers: Vec<WaferData> = Vec::new();
     let mut spec = SpecCheck::default();
+    let mut summary_parts: Option<u64> = None;
     let mut open = OpenWafers::default();
     let mut test_index = TestIndex::new();
     let mut site_accums: HashMap<(u8, u8), SiteAccum> = HashMap::new();
@@ -1186,9 +1379,11 @@ fn filtered_records(iter: &mut dyn RecordSource, selected: &std::collections::Ha
                 // Skip accumulation for unselected tests
                 if !selected.contains(&ptr.test_num) { continue; }
 
-                if let Some(accum) = site_accums.get_mut(&key) {
+                if let Some(accum) = site_accums.get_mut(&key).filter(|a| a.open) {
                     let idx = test_index.get_or_insert(ptr.test_num);
                     record_ptr(accum, idx, &ptr, &mut spec);
+                } else {
+                    spec.result_outside_part();
                 }
             }
 
@@ -1207,9 +1402,11 @@ fn filtered_records(iter: &mut dyn RecordSource, selected: &std::collections::Ha
 
                 // Functional outcomes are verdicts, not values — pass channel only.
                 if let Some(p) = pass {
-                    if let Some(accum) = site_accums.get_mut(&key) {
+                    if let Some(accum) = site_accums.get_mut(&key).filter(|a| a.open) {
                         let idx = test_index.get_or_insert(test_num);
                         accum.set_pass(idx, p);
+                    } else {
+                        spec.result_outside_part();
                     }
                 }
             }
@@ -1218,24 +1415,25 @@ fn filtered_records(iter: &mut dyn RecordSource, selected: &std::collections::Ha
                 let Some((head, site)) = pir_head_site(b) else { continue };
                 let key = (head, site);
                 let cap = test_index.len().max(64);
-                site_accums.entry(key).or_insert_with(|| SiteAccum::new(cap)).reset();
+                let accum = site_accums.entry(key).or_insert_with(|| SiteAccum::new(cap));
+                if accum.open { spec.part_unfinished(); }
+                accum.reset();
+                accum.open = true;
             }
 
             (5, 20) => {
                 let Some(prr) = parse_prr(b, order, &mut spec) else { continue };
                 let key = (prr.head, prr.site);
-                // A missing X/Y (-32768) is real data, not a parse failure, so
-                // the die is kept unpositioned rather than dropped.
-                let unpositioned = prr.pos.is_none();
-                let (test_values, test_pass) = if let Some(accum) = site_accums.get(&key) {
+                // Only a part a PIR opened has results; the accumulator is then closed,
+                // so the next die never inherits this one's values.
+                let (test_values, test_pass) = if let Some(accum) = site_accums.get_mut(&key).filter(|a| a.open) {
+                    accum.open = false;
                     (accum.to_test_values(&test_index, &index_keys),
                      accum.to_test_pass(&test_index, &index_keys))
                 } else {
+                    spec.part_without_pir();
                     (TestMap::new(), TestMap::new())
                 };
-                if unpositioned {
-                    site_accums.remove(&key);
-                }
                 open.die(prr.head, DieResult {
                     x: prr.pos.map(|p| p.0),
                     y: prr.pos.map(|p| p.1),
@@ -1267,6 +1465,8 @@ fn filtered_records(iter: &mut dyn RecordSource, selected: &std::collections::Ha
                     lots.push_wafer(&mut wafers, wafer);
                 }
             }
+            (0, 10) => spec.far_repeated(), // a second FAR: STDF files joined end to end
+            (1, 30) => add_summary_pcr(b, order, &mut summary_parts), // PCR
             (1, 40) => { // HBR
                 let hbr = decode_bin_record(b, order);
                 if let Some(bin) = spec.bin_record(hbr.bin) {
@@ -1286,6 +1486,10 @@ fn filtered_records(iter: &mut dyn RecordSource, selected: &std::collections::Ha
         }
     }
 
+    for accum in site_accums.values() {
+        if accum.open { spec.part_unfinished(); }
+    }
+    spec.bytes_skipped(iter.skipped());
     if iter.truncated() { spec.file_truncated(); }
     let wafer_end = open.finish(&mut lots, &mut wafers);
 
@@ -1293,6 +1497,7 @@ fn filtered_records(iter: &mut dyn RecordSource, selected: &std::collections::Ha
     warnings.extend(wafer_end);
     warnings.extend(position_warnings(&wafers));
     let meta = lots.finish(&mut wafers, &mut warnings);
+    warnings.extend(consistency_warnings(&wafers, summary_parts));
     let hbin_defs = finish_bin_defs(hbin_names);
     let sbin_defs = finish_bin_defs(sbin_names);
     let mut pass_hbins: Vec<u32> = pass_hbins.into_iter().collect();
@@ -1323,7 +1528,7 @@ pub fn parse_stdf_from_bytes_timed(bytes: &[u8]) -> ParseResult<(ParsedStdf, Par
     let bytes = crate::read_file::maybe_decompress(bytes)?;
     let bytes: &[u8] = &bytes;
     let order = detect_byte_order(bytes)?;
-    let mut iter = RecordIter { bytes, pos: 0, order };
+    let mut iter = RecordIter { bytes, pos: 0, order, skipped: 0 };
 
     let mut lots = LotRecords::default();
     let mut sites: Vec<SiteInfo> = Vec::new();
@@ -1351,9 +1556,11 @@ pub fn parse_stdf_from_bytes_timed(bytes: &[u8]) -> ParseResult<(ParsedStdf, Par
                 if let Some(key_str) = defs.ptr(ptr.test_num, b, order) {
                     index_test(&mut test_index, &mut index_keys, ptr.test_num, &key_str);
                 }
-                if let Some(accum) = site_accums.get_mut(&key) {
+                if let Some(accum) = site_accums.get_mut(&key).filter(|a| a.open) {
                     let idx = test_index.get_or_insert(ptr.test_num);
                     record_ptr(accum, idx, &ptr, &mut spec);
+                } else {
+                    spec.result_outside_part();
                 }
             }
             (15, 20) => {
@@ -1364,9 +1571,11 @@ pub fn parse_stdf_from_bytes_timed(bytes: &[u8]) -> ParseResult<(ParsedStdf, Par
                 }
                 // Functional outcomes are verdicts, not values — pass channel only.
                 if let Some(p) = pass {
-                    if let Some(accum) = site_accums.get_mut(&key) {
+                    if let Some(accum) = site_accums.get_mut(&key).filter(|a| a.open) {
                         let idx = test_index.get_or_insert(test_num);
                         accum.set_pass(idx, p);
+                    } else {
+                        spec.result_outside_part();
                     }
                 }
             }
@@ -1374,22 +1583,25 @@ pub fn parse_stdf_from_bytes_timed(bytes: &[u8]) -> ParseResult<(ParsedStdf, Par
                 let Some((head, site)) = pir_head_site(b) else { continue };
                 let key = (head, site);
                 let cap = test_index.len().max(64);
-                site_accums.entry(key).or_insert_with(|| SiteAccum::new(cap)).reset();
+                let accum = site_accums.entry(key).or_insert_with(|| SiteAccum::new(cap));
+                if accum.open { spec.part_unfinished(); }
+                accum.reset();
+                accum.open = true;
             }
             (5, 20) => {
                 let Some(prr) = parse_prr(b, order, &mut spec) else { continue };
                 let key = (prr.head, prr.site);
-                let unpositioned = prr.pos.is_none();
                 let t_hmap = Instant::now();
-                let (test_values, test_pass) = if let Some(accum) = site_accums.get(&key) {
+                // Only a part a PIR opened has results; the accumulator is then closed,
+                // so the next die never inherits this one's values.
+                let (test_values, test_pass) = if let Some(accum) = site_accums.get_mut(&key).filter(|a| a.open) {
+                    accum.open = false;
                     (accum.to_test_values(&test_index, &index_keys),
                      accum.to_test_pass(&test_index, &index_keys))
                 } else {
+                    spec.part_without_pir();
                     (TestMap::new(), TestMap::new())
                 };
-                if unpositioned {
-                    site_accums.remove(&key);
-                }
                 p2_hashmap_ns += t_hmap.elapsed().as_nanos();
                 die_count += 1;
                 open.die(prr.head, DieResult {
@@ -2998,6 +3210,193 @@ mod tests {
             let mut bytes = build(ByteOrder::Little);
             bytes[2] = 1; // change first record type away from FAR (0)
             assert!(parse_stdf_from_bytes(&bytes).is_err());
+        }
+    }
+
+    /// Part tracking, record-count checks and finding the next record after bytes
+    /// that are not records. Every case is read both from memory and as a stream, and
+    /// the two must agree.
+    mod part_integrity {
+        use super::super::*;
+
+        fn rec(typ: u8, sub: u8, body: &[u8]) -> Vec<u8> {
+            let mut v = (body.len() as u16).to_le_bytes().to_vec();
+            v.push(typ);
+            v.push(sub);
+            v.extend_from_slice(body);
+            v
+        }
+        fn cn(s: &str) -> Vec<u8> { let mut v = vec![s.len() as u8]; v.extend_from_slice(s.as_bytes()); v }
+        fn far() -> Vec<u8> { rec(0, 10, &[2, 4]) }
+        fn mir(lot: &str) -> Vec<u8> {
+            let mut b = vec![0u8; 8];
+            b.push(1);
+            b.extend_from_slice(b" \0\0");
+            b.extend_from_slice(&0u16.to_le_bytes());
+            b.push(b' ');
+            b.extend_from_slice(&cn(lot));
+            b.extend_from_slice(&cn("PART"));
+            rec(1, 10, &b)
+        }
+        fn wir(id: &str) -> Vec<u8> {
+            let mut b = vec![1, 0, 0, 0, 0, 0];
+            b.extend_from_slice(&cn(id));
+            rec(2, 10, &b)
+        }
+        fn wrr(id: &str, parts: u32) -> Vec<u8> {
+            let mut b = vec![1, 0, 0, 0, 0, 0];
+            b.extend_from_slice(&parts.to_le_bytes());
+            b.extend_from_slice(&[0; 8]);
+            b.extend_from_slice(&parts.to_le_bytes());
+            b.extend_from_slice(&[0; 4]);
+            b.extend_from_slice(&cn(id));
+            rec(2, 20, &b)
+        }
+        fn pcr(head: u8, parts: u32) -> Vec<u8> {
+            let mut b = vec![head, 255];
+            b.extend_from_slice(&parts.to_le_bytes());
+            b.extend_from_slice(&[0xff; 16]);
+            rec(1, 30, &b)
+        }
+        fn pir() -> Vec<u8> { rec(5, 10, &[1, 1]) }
+        fn ptr(test: u32, v: f32) -> Vec<u8> {
+            let mut b = test.to_le_bytes().to_vec();
+            b.extend_from_slice(&[1, 1, 0, 0]);
+            b.extend_from_slice(&v.to_le_bytes());
+            b.extend_from_slice(&cn("t"));
+            rec(15, 10, &b)
+        }
+        fn prr_flag(x: i16, flg: u8) -> Vec<u8> {
+            let mut b = vec![1, 1, flg];
+            b.extend_from_slice(&1u16.to_le_bytes());
+            b.extend_from_slice(&1u16.to_le_bytes());
+            b.extend_from_slice(&1u16.to_le_bytes());
+            b.extend_from_slice(&x.to_le_bytes());
+            b.extend_from_slice(&0i16.to_le_bytes());
+            b.extend_from_slice(&0u32.to_le_bytes());
+            b.extend_from_slice(&cn(""));
+            rec(5, 20, &b)
+        }
+        fn prr(x: i16) -> Vec<u8> { prr_flag(x, 0) }
+        fn join(parts: &[Vec<u8>]) -> Vec<u8> { parts.concat() }
+
+        /// Both readers, which must give the same dies and warnings.
+        fn both(bytes: &[u8]) -> ParsedStdf {
+            let a = parse_stdf_from_bytes(bytes).unwrap();
+            static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+            let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let path = std::env::temp_dir().join(format!("part_integrity_{}_{}.stdf", std::process::id(), n));
+            std::fs::write(&path, bytes).unwrap();
+            let b = parse_stdf_sync(path.to_string_lossy().to_string()).unwrap();
+            let _ = std::fs::remove_file(&path);
+            let dies = |r: &ParsedStdf| r.wafers.iter().map(|w| w.results.iter()
+                .map(|d| (d.x, d.test_values.len())).collect::<Vec<_>>()).collect::<Vec<_>>();
+            assert_eq!(dies(&a), dies(&b), "slice and stream read different dies");
+            let codes = |r: &ParsedStdf| r.warnings.iter().map(|w| w.code).collect::<Vec<_>>();
+            assert_eq!(codes(&a), codes(&b), "slice and stream raise different warnings");
+            a
+        }
+        fn has(r: &ParsedStdf, code: &str) -> bool { r.warnings.iter().any(|w| w.code == code) }
+        fn lot(parts: &[Vec<u8>]) -> Vec<u8> {
+            let mut v = vec![far(), mir("L1"), wir("W1")];
+            v.extend_from_slice(parts);
+            v.push(wrr("W1", 2));
+            join(&v)
+        }
+
+        #[test]
+        fn a_clean_lot_raises_nothing() {
+            let r = both(&lot(&[pir(), ptr(1, 1.0), prr(1), pir(), ptr(1, 2.0), prr(2)]));
+            assert!(r.warnings.is_empty(), "{:?}", r.warnings.iter().map(|w| w.code).collect::<Vec<_>>());
+            assert_eq!(r.wafers[0].results.len(), 2);
+        }
+
+        #[test]
+        fn a_die_with_no_pir_does_not_inherit_the_previous_dies_values() {
+            let r = both(&lot(&[pir(), ptr(1, 1.0), ptr(2, 7.0), prr(1), ptr(1, 2.0), prr(2)]));
+            let dies = &r.wafers[0].results;
+            assert_eq!(dies[0].test_values.len(), 2);
+            assert_eq!(dies[1].test_values.len(), 0, "the second die has no PIR, so no results");
+            assert!(has(&r, "parts-incomplete"));
+        }
+
+        #[test]
+        fn a_pir_with_no_prr_is_reported_and_the_part_count_disagrees() {
+            let r = both(&lot(&[pir(), ptr(1, 1.0), prr(1), pir(), ptr(1, 2.0)]));
+            assert_eq!(r.wafers[0].results.len(), 1);
+            assert!(has(&r, "parts-incomplete"));
+            assert!(has(&r, "part-count-mismatch"));
+        }
+
+        #[test]
+        fn a_summary_pcr_that_disagrees_with_the_dies_is_reported() {
+            let ok = join(&[far(), mir("L1"), wir("W1"), pir(), prr(1), wrr("W1", 1), pcr(255, 1)]);
+            assert!(!has(&both(&ok), "part-count-mismatch"));
+            let bad = join(&[far(), mir("L1"), wir("W1"), pir(), prr(1), wrr("W1", 1), pcr(255, 5)]);
+            assert!(has(&both(&bad), "part-count-mismatch"));
+            // A PCR for one head is not the summary.
+            let one_head = join(&[far(), mir("L1"), wir("W1"), pir(), prr(1), wrr("W1", 1), pcr(1, 5)]);
+            assert!(!has(&both(&one_head), "part-count-mismatch"));
+        }
+
+        #[test]
+        fn bytes_that_are_not_records_are_skipped_and_reported() {
+            let good = lot(&[pir(), ptr(1, 1.0), prr(1), pir(), ptr(1, 2.0), prr(2)]);
+            let at = far().len() + mir("L1").len();
+            // Short junk, and junk longer than the stream's search window.
+            for n in [7usize, 5_000, 300_000, 700_000] {
+                let mut v = good[..at].to_vec();
+                v.extend(std::iter::repeat(0x5a).take(n));
+                v.extend_from_slice(&good[at..]);
+                let r = both(&v);
+                assert_eq!(r.wafers[0].results.len(), 2, "{n} junk bytes lost dies");
+                let w = r.warnings.iter().find(|w| w.code == "bytes-skipped").expect("reported");
+                assert!(w.message.starts_with(&format!("{n} byte")), "{}", w.message);
+            }
+        }
+
+        #[test]
+        fn junk_after_the_last_record_is_reported() {
+            let mut v = lot(&[pir(), prr(1), pir(), prr(2)]);
+            v.extend_from_slice(&[0x13, 0x37, 0xff, 0xfe, 0, 1, 2]);
+            let r = both(&v);
+            assert_eq!(r.wafers[0].results.len(), 2);
+            assert!(has(&r, "bytes-skipped"));
+        }
+
+        #[test]
+        fn a_user_record_is_passed_over_without_a_warning() {
+            let custom = rec(201, 5, &[1, 2, 3]);
+            let mut v = vec![far(), mir("L1"), wir("W1"), pir(), prr(1), custom.clone(), custom, pir(), prr(2)];
+            v.push(wrr("W1", 2));
+            let r = both(&join(&v));
+            assert_eq!(r.wafers[0].results.len(), 2);
+            assert!(!has(&r, "bytes-skipped"));
+        }
+
+        #[test]
+        fn a_second_far_and_a_repeated_wafer_are_reported() {
+            let one = lot(&[pir(), prr(1), pir(), prr(2)]);
+            let r = both(&[one.clone(), one].concat());
+            assert!(has(&r, "far-repeated"));
+            assert!(has(&r, "wafer-repeated"));
+            let single = both(&lot(&[pir(), prr(1), pir(), prr(2)]));
+            assert!(!has(&single, "far-repeated") && !has(&single, "wafer-repeated"));
+        }
+
+        #[test]
+        fn a_part_that_ended_abnormally_is_reported() {
+            let r = both(&lot(&[pir(), prr_flag(1, 0x04), pir(), prr(2)]));
+            let w = r.warnings.iter().find(|w| w.code == "part-ended-abnormally").expect("reported");
+            assert!(w.message.starts_with("1 part"));
+        }
+
+        #[test]
+        fn dies_sharing_a_position_are_reported_unless_marked_as_retests() {
+            let r = both(&lot(&[pir(), prr(1), pir(), prr(1)]));
+            assert!(has(&r, "positions-repeated"));
+            let marked = both(&lot(&[pir(), prr(1), pir(), prr_flag(1, 0x02)]));
+            assert!(!has(&marked, "positions-repeated"));
         }
     }
 }
