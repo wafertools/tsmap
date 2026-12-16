@@ -324,7 +324,7 @@ impl<'a> RecordIter<'a> {
                 // if it fits and a plausible record follows.
                 let fits = body_end <= self.bytes.len();
                 let follows = fits && (body_end == self.bytes.len()
-                    || plausible_header(&self.bytes[body_end..], self.order));
+                    || plausible_header(&self.bytes[body_end..]));
                 if !follows {
                     match find_record_start(self.bytes, self.pos + 1, self.order, true) {
                         Some(q) => { self.skipped += (q - self.pos) as u64; self.pos = q; continue; }
@@ -357,18 +357,24 @@ fn defined_record(typ: u8, sub: u8) -> bool {
         || typ == 180 || typ == 181
 }
 
-/// A header at the start of `d` that could begin the next record: a defined code,
-/// or one in the custom range the spec leaves to users (200 and above, V4 p.6).
-fn plausible_header(d: &[u8], order: ByteOrder) -> bool {
-    if d.len() < 4 { return d.is_empty(); }
-    let _ = order;
-    defined_record(d[2], d[3]) || d[2] >= 200
+/// A code a record may carry: one the spec defines, or one in the range it leaves to
+/// users (REC_TYP 200 and above, V4 p.6). The one "looks like a record" rule.
+fn record_code(typ: u8, sub: u8) -> bool {
+    defined_record(typ, sub) || typ >= 200
 }
 
-/// Whether `d[q..]` starts a run of records: up to three in a row, each with a
-/// defined code and a body that fits. A run of two or more, or one that ends
-/// exactly at the end of the data, counts. Chance bytes pass a defined code about
-/// once in two thousand, so two in a row do not happen by accident.
+/// A header at the start of `d` that could begin the next record.
+fn plausible_header(d: &[u8]) -> bool {
+    if d.len() < 4 { return d.is_empty(); }
+    record_code(d[2], d[3])
+}
+
+/// Whether `d[q..]` starts a run of records with bodies that fit. The run starts at
+/// a defined code and needs three defined codes, or fewer where the data ends.
+/// User records inside it are passed over and not counted: their range is wide
+/// enough for chance bytes to match it often. Chance bytes match a defined code
+/// about once in 120 (types 180 and 181 take any subtype), so three in a row do
+/// not happen by accident.
 /// `complete` says `d` ends where the data does, not where the window did.
 fn record_run_at(d: &[u8], q: usize, order: ByteOrder, complete: bool) -> bool {
     let mut pos = q;
@@ -377,11 +383,13 @@ fn record_run_at(d: &[u8], q: usize, order: ByteOrder, complete: bool) -> bool {
         if pos == d.len() { return complete && seen >= 1; }
         if pos + 4 > d.len() { return seen >= 2; }
         let Some(len) = read_u2(d, pos, order) else { return false };
-        if !defined_record(d[pos + 2], d[pos + 3]) { return false; }
+        let (typ, sub) = (d[pos + 2], d[pos + 3]);
+        let defined = defined_record(typ, sub);
+        if !defined && (seen == 0 || !record_code(typ, sub)) { return false; }
         let end = pos + 4 + len as usize;
         if end > d.len() { return seen >= 2; }
         pos = end;
-        seen += 1;
+        if defined { seen += 1; }
     }
     true
 }
@@ -443,6 +451,9 @@ struct ReaderRecords<R: std::io::Read> {
     /// Bytes already read from `r` but not yet used, ahead of what `r` will give
     /// next. Only the search for the next record after bad bytes fills it.
     look: Vec<u8>,
+    /// How much of `look` has been used. A cursor, so that taking a few bytes does
+    /// not move the rest.
+    used: usize,
     /// Bytes passed over because they were not records.
     skipped: u64,
 }
@@ -475,7 +486,7 @@ impl<R: std::io::Read> ReaderRecords<R> {
                 Err(e) => return Err(ParseError::file_read(e)),
             }
         }
-        Ok(Self { r, buf: Vec::with_capacity(1 << 16), order, truncated: false, error: None, look: Vec::new(), skipped: 0 })
+        Ok(Self { r, buf: Vec::with_capacity(1 << 16), order, truncated: false, error: None, look: Vec::new(), used: 0, skipped: 0 })
     }
 
     /// The read error that ended the records early, if one did.
@@ -486,10 +497,10 @@ impl<R: std::io::Read> ReaderRecords<R> {
     fn fill(&mut self, n: usize) -> Option<bool> {
         self.buf.resize(n, 0);
         let mut got = 0;
-        if !self.look.is_empty() {
-            got = self.look.len().min(n);
-            self.buf[..got].copy_from_slice(&self.look[..got]);
-            self.look.drain(..got);
+        if self.used < self.look.len() {
+            got = (self.look.len() - self.used).min(n);
+            self.buf[..got].copy_from_slice(&self.look[self.used..self.used + got]);
+            self.used += got;
         }
         while got < n {
             match self.r.read(&mut self.buf[got..n]) {
@@ -506,21 +517,23 @@ impl<R: std::io::Read> ReaderRecords<R> {
 
 #[cfg(feature = "native")]
 impl<R: std::io::Read> ReaderRecords<R> {
-    /// Extends `win` to `target` bytes, from `look` and then the stream. True when
-    /// the data ended first, so `win` holds the rest of it.
-    fn read_ahead(&mut self, win: &mut Vec<u8>, target: usize) -> bool {
-        if win.len() < target && !self.look.is_empty() {
-            let k = self.look.len().min(target - win.len());
-            win.extend(self.look.drain(..k));
-        }
-        let mut got = win.len();
-        win.resize(target.max(got), 0);
+    /// The bytes read ahead and not yet used.
+    fn ahead(&self) -> &[u8] { &self.look[self.used..] }
+
+    /// Reads until `ahead` holds `target` bytes. True when the data ended first, so
+    /// it holds the rest of it.
+    fn read_ahead(&mut self, target: usize) -> bool {
+        if self.ahead().len() >= target { return false; }
+        self.look.drain(..self.used);
+        self.used = 0;
+        let mut got = self.look.len();
+        self.look.resize(target, 0);
         while got < target {
-            match self.r.read(&mut win[got..target]) {
-                Ok(0) => { win.truncate(got); return true; }
+            match self.r.read(&mut self.look[got..target]) {
+                Ok(0) => { self.look.truncate(got); return true; }
                 Ok(k) => got += k,
                 Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
-                Err(e) => { self.error = Some(e); win.truncate(got); return true; }
+                Err(e) => { self.error = Some(e); self.look.truncate(got); return true; }
             }
         }
         false
@@ -532,31 +545,38 @@ impl<R: std::io::Read> ReaderRecords<R> {
     /// a record, now in `buf`. `Some(false)`: bytes were skipped; read on. `None`: the
     /// data ended in the bad bytes.
     fn unknown_header(&mut self, hdr: [u8; 4], len: usize) -> Option<bool> {
-        let mut win = hdr.to_vec();
-        let mut complete = self.read_ahead(&mut win, RESYNC_WINDOW);
-        let end = 4 + len;
-        if end <= win.len() && (end == win.len() && complete
-            || end < win.len() && plausible_header(&win[end..], self.order)) {
+        // The body and the next header are all it takes to accept a user record.
+        let mut complete = self.read_ahead(len + 4);
+        let ahead = self.ahead();
+        if ahead.len() == len && complete || ahead.len() > len && plausible_header(&ahead[len..]) {
             self.buf.clear();
-            self.buf.extend_from_slice(&win[4..end]);
-            self.look = win.split_off(end);
+            self.buf.extend_from_slice(&self.look[self.used..self.used + len]);
+            self.used += len;
             return Some(true);
         }
+        // The search starts inside the header, so it goes back in front.
+        self.look.splice(..self.used, hdr);
+        self.used = 0;
         let mut start = 1;
         loop {
-            match find_record_start(&win, start, self.order, complete) {
+            complete = self.read_ahead(RESYNC_WINDOW);
+            let ahead = self.ahead();
+            match find_record_start(ahead, start, self.order, complete) {
                 Some(q) => {
                     self.skipped += q as u64;
-                    self.look = win.split_off(q);
+                    self.used += q;
                     return Some(false);
                 }
-                None if complete => { self.skipped += win.len() as u64; return None; }
+                None if complete => {
+                    self.skipped += ahead.len() as u64;
+                    self.used = self.look.len();
+                    return None;
+                }
                 None => {
-                    let drop = win.len() - RESYNC_MARGIN;
+                    let drop = ahead.len() - RESYNC_MARGIN;
                     self.skipped += drop as u64;
-                    win.drain(..drop);
+                    self.used += drop;
                     start = 0;
-                    complete = self.read_ahead(&mut win, RESYNC_WINDOW);
                 }
             }
         }
@@ -676,6 +696,14 @@ fn parse_prr(b: &[u8], o: ByteOrder, spec: &mut SpecCheck) -> Option<PrrFields> 
     // test_t is 4 bytes at 13..17, then part_id as Cn at 17
     let part_id = part_id_text(&read_cn_str(b, 17).0);
     Some(PrrFields { head, site, hbin, sbin, pos, part_id, supersedes })
+}
+
+/// Closes the part an unreadable PRR ends, where the record still names it, so that
+/// part is reported once, as a malformed PRR.
+fn drop_part(site_accums: &mut HashMap<(u8, u8), SiteAccum>, b: &[u8]) {
+    if let [head, site, ..] = *b {
+        if let Some(accum) = site_accums.get_mut(&(head, site)) { accum.open = false; }
+    }
 }
 
 /// PCR (1·30): HEAD_NUM(U1) SITE_NUM(U1) PART_CNT(U4) ... A head number of 255
@@ -1108,7 +1136,7 @@ fn parse_stdf_records(iter: &mut dyn RecordSource) -> ParseResult<ParsedStdf> {
 
             // ── PRR ──────────────────────────────────────────────────────────
             (5, 20) => {
-                let Some(prr) = parse_prr(b, order, &mut spec) else { continue };
+                let Some(prr) = parse_prr(b, order, &mut spec) else { drop_part(&mut site_accums, b); continue };
                 let key = (prr.head, prr.site);
                 // Only a part a PIR opened has results; the accumulator is then closed,
                 // so the next die never inherits this one's values.
@@ -1422,7 +1450,7 @@ fn filtered_records(iter: &mut dyn RecordSource, selected: &std::collections::Ha
             }
 
             (5, 20) => {
-                let Some(prr) = parse_prr(b, order, &mut spec) else { continue };
+                let Some(prr) = parse_prr(b, order, &mut spec) else { drop_part(&mut site_accums, b); continue };
                 let key = (prr.head, prr.site);
                 // Only a part a PIR opened has results; the accumulator is then closed,
                 // so the next die never inherits this one's values.
@@ -1589,7 +1617,7 @@ pub fn parse_stdf_from_bytes_timed(bytes: &[u8]) -> ParseResult<(ParsedStdf, Par
                 accum.open = true;
             }
             (5, 20) => {
-                let Some(prr) = parse_prr(b, order, &mut spec) else { continue };
+                let Some(prr) = parse_prr(b, order, &mut spec) else { drop_part(&mut site_accums, b); continue };
                 let key = (prr.head, prr.site);
                 let t_hmap = Instant::now();
                 // Only a part a PIR opened has results; the accumulator is then closed,
@@ -3372,6 +3400,29 @@ mod tests {
             let r = both(&join(&v));
             assert_eq!(r.wafers[0].results.len(), 2);
             assert!(!has(&r, "bytes-skipped"));
+        }
+
+        #[test]
+        fn bad_bytes_among_user_records_lose_no_dies() {
+            let mut v = vec![far(), mir("L1"), wir("W1")];
+            let junk_at = join(&v).len();
+            for x in 0..1000 {
+                v.extend([pir(), prr(x), rec(200, 1, &[1, 2, 3])]);
+            }
+            v.push(wrr("W1", 1000));
+            let mut bytes = join(&v);
+            bytes.splice(junk_at..junk_at, [0x5a; 7]);
+            let r = both(&bytes);
+            assert_eq!(r.wafers[0].results.len(), 1000);
+            let w = r.warnings.iter().find(|w| w.code == "bytes-skipped").expect("reported");
+            assert!(w.message.starts_with("7 byte"), "{}", w.message);
+        }
+
+        #[test]
+        fn a_prr_too_short_to_read_is_reported_once() {
+            let r = both(&lot(&[pir(), rec(5, 20, &[1, 1, 0]), pir(), prr(1), pir(), prr(2)]));
+            assert!(has(&r, "record-malformed"));
+            assert!(!has(&r, "parts-incomplete"));
         }
 
         #[test]

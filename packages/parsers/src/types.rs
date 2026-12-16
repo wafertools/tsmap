@@ -570,7 +570,7 @@ impl SpecCheck {
     pub fn far_repeated(&mut self) { self.far_extra += 1; }
     /// Bytes that were not records, passed over to find the next one.
     pub fn bytes_skipped(&mut self, n: u64) { self.bytes_skipped += n; }
-    /// An ATDF time that is not `H:MM:SS D-MMM-YYYY`; the field is left out.
+    /// An ATDF time that is not `H:MM:SS D-MMM-YYYY`; the field is kept as written.
     pub fn time_invalid(&mut self) { self.time_invalid += 1; }
     /// A result that is text but not a number (ATDF); counted with the non-finite ones.
     pub fn result_unreadable(&mut self) { self.result_not_finite += 1; }

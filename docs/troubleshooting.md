@@ -120,7 +120,7 @@ message's code in square brackets:
 - `[time-invalid]`: an ATDF time is not in the form `H:MM:SS D-MMM-YYYY`. It is shown as written.
 
 **Fix:** if the file came from a tester, ask whoever wrote it whether it was cut, joined or edited.
-The free [stdf-repair](https://wafertools.github.io/stdf-repair/) page can list each defect and write
+The free [stdf-tools](https://wafertools.github.io/stdf-tools/) page can list each defect and write
 a repaired copy. Nothing is changed in your original file.
 
 **How to confirm:** the same message appears each time the file is loaded, and a clean file shows

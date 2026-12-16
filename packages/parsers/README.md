@@ -270,7 +270,7 @@ type ParserWarningCode =
   | 'bytes-skipped'             // bytes that were not records were passed over to find the next record
   | 'far-repeated'              // more than one FAR: STDF files joined end to end
   | 'part-ended-abnormally'     // PRR PART_FLG bit 2: testing ended abnormally
-  | 'time-invalid'              // an ATDF time not in H:MM:SS D-MMM-YYYY form (field left out)
+  | 'time-invalid'              // an ATDF time not in H:MM:SS D-MMM-YYYY form (shown as written)
   | 'part-count-mismatch'       // WRR or PCR part count differs from the dies read
   | 'wafer-repeated'            // the same wafer appears again with identical details
   | 'positions-repeated';       // dies share a position and are not marked as retests
@@ -306,7 +306,7 @@ an empty array, which asserts that nothing passes.
 **`warnings` carries a stable `code`, prose, and a severity** — branch on the code, display
 the message, and never match on the prose. `severity: 'error'` means a number or a plot
 built from this result can mislead, because data was dropped or a value was substituted
-(`unpositioned-dies`, `bin-invalid`, `coordinate-invalid`, `site-invalid`, `record-malformed`, `records-not-read`, `test-number-invalid`, `values-not-numeric`); `'warning'` means the
+(`unpositioned-dies`, `bin-invalid`, `coordinate-invalid`, `site-invalid`, `record-malformed`, `records-not-read`, `test-number-invalid`, `values-not-numeric`, `parts-incomplete`, `bytes-skipped`, `wafer-repeated`); `'warning'` means the
 parse applied a documented rule or interpretation — one you may want to change, or, like
 `result-unusable`, the spec's own rule for leaving out values the tester flagged — and the
 result means what the file says. Nothing here is fatal — the parse succeeded. Surface them: a silently discarded

@@ -507,13 +507,13 @@ fn parse_atdf_str(raw: &str, selected: Option<&std::collections::HashSet<u32>>) 
                 let key = site_key(at(&raw_fields, PTR_HEAD_NUM), at(&raw_fields, PTR_SITE_NUM));
                 define_ptr(&mut test_defs, &raw_fields);
                 if want(test_num) {
+                    // A result outside any PIR..PRR belongs to no die, as in the STDF reader.
+                    if !open_parts.contains(&key) { spec.result_outside_part(); continue; }
                     let flags = ResultFlags::from_atdf(at(&raw_fields, PTR_ALARM_FLAGS));
                     if let Ok(result) = at(&raw_fields, PTR_RESULT).parse::<f64>() {
                         if let Some(v) = spec.result(flags, result) {
                             if let Some(vals) = pending_values.get_mut(&key) {
                                 vals.insert(test_num, v);
-                            } else {
-                                spec.result_outside_part();
                             }
                         }
                     } else if !at(&raw_fields, PTR_RESULT).trim().is_empty() {
@@ -538,6 +538,8 @@ fn parse_atdf_str(raw: &str, selected: Option<&std::collections::HashSet<u32>>) 
                     if let Some(p) = flags.verdict(atdf_verdict(at(&raw_fields, FTR_PASS_FAIL))) {
                         if let Some(passes) = pending_pass.get_mut(&key) {
                             passes.insert(test_num, p);
+                        } else {
+                            spec.result_outside_part();
                         }
                     }
                 }
@@ -1639,6 +1641,14 @@ mod tests {
             let r = parse_atdf_from_bytes(no_prr.as_bytes()).unwrap();
             assert_eq!(r.wafers[0].results.len(), 1);
             assert!(has(&r, "parts-incomplete") && has(&r, "part-count-mismatch"));
+        }
+
+        #[test]
+        fn every_kind_of_result_outside_a_part_is_reported() {
+            for stray in ["PTR:1001|1|1|2|P||t", "PTR:1001|1|1||F||t", "FTR:3003|1|1|F"] {
+                let r = parse_atdf_from_bytes(doc(&format!("{DIE1}{stray}\n"), 1).as_bytes()).unwrap();
+                assert!(has(&r, "parts-incomplete"), "{stray}");
+            }
         }
 
         #[test]
