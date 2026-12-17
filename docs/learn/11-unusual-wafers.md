@@ -114,7 +114,7 @@ With no positions there is no map to draw, so the card shows a summary instead: 
 
 # The die list
 
-The die list has a row for every die, with its position (blank here), site, bins and every test value. **Export CSV** saves it, and **View chart** switches back.
+The die list has a row for every die, with its part ID where the file gives one, then site, bins and every test value. These dies have no position, so there are no X and Y columns on screen. **Export CSV** saves it, and **View chart** switches back.
 
 ![W03's die list](images/11/die-list.png)
 

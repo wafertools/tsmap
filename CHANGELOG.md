@@ -6,14 +6,28 @@ technical record, including internal changes.
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-12-17
+
+Built on wafermap 0.41.3.
+
 ### Changed
 
+- The die list, the Dies table and their CSV exports show each die’s **Part ID** when the file has one. A list with no die positions leaves the empty X and Y columns off the screen (wafermap).
 - **A clearer app icon.** The icon is a flat drawing at every size, without grid lines or die outlines, with the die grid centred on the wafer.
 - **The saved colour theme is applied before the first paint.** A short script in the page head sets it as soon as the page starts, so a reader whose theme differs from their system's no longer sees the system's colours for a moment first.
 - **The STDF and ATDF parsers keep each die's results apart and report what does not add up.** Test results are taken only between a part's PIR and PRR, so a die with no PIR has no results rather than the previous die's. A PIR with no PRR, a PRR with no PIR and a result outside any part are counted in the new `parts-incomplete` warning. A wafer's PART_CNT in the WRR, and the summary PCR's PART_CNT, are compared with the dies read (`part-count-mismatch`).
 - **Bytes in an STDF file that are not records are passed over.** The reader looks for the next run of defined record codes, continues from there, and reports the number of bytes passed over (`bytes-skipped`). The records after the bytes are read, in memory and when streamed from a file.
 - **A file made of several files joined, and other repeats, are reported.** More than one FAR gives `far-repeated`. A wafer that appears again with the same ID and details gives `wafer-repeated`. Dies that share a position and are not marked as retests give `positions-repeated`.
 - **Further advisories.** A part whose PART_FLG bit 2 says testing ended abnormally gives `part-ended-abnormally`. An ATDF time that is not `H:MM:SS D-MMM-YYYY` gives `time-invalid` and is shown as written. An ATDF result that is text rather than a number is counted in `result-unusable`.
+- A view chosen while a Summary panel row is filtering is kept when the row is cleared (wafermap).
+- Values written flat on bars keep a gap between neighbours, and turn to read upward when they would be closer than that (wafermap).
+
+### Fixed
+
+- An open menu, list or pop-up card closes when the control that opened it leaves the page, such as the test list when new files are loaded (wafermap).
+- The test, wafer and field lists close on a click outside them and when the window loses focus (wafermap).
+- A menu opened with the mouse no longer shows its first item’s tooltip over the others (wafermap).
+- A button’s tooltip stays away after a click until the pointer leaves it, so it does not cover what the click opened (wafermap).
 
 ## [0.3.1] — 2026-12-03
 

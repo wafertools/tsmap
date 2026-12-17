@@ -117,6 +117,8 @@ message's code in square brackets:
 - `[positions-repeated]`: dies share a position on one wafer and are not marked as retests.
 - `[part-ended-abnormally]`: the tester marked parts as having ended testing abnormally. Their bins
   are shown as recorded.
+- `[result-unusable]`: some test results were marked unusable by the tester, or are text rather than
+  a number. The value is left out; a recorded pass or fail is kept.
 - `[time-invalid]`: an ATDF time is not in the form `H:MM:SS D-MMM-YYYY`. It is shown as written.
 
 **Fix:** if the file came from a tester, ask whoever wrote it whether it was cut, joined or edited.
