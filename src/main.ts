@@ -1528,6 +1528,9 @@ function showEmptyState() {
   }
 }
 
+/** How long the recent-files list waits for a file's look-up before leaving it as shown (a network drive can be slow). */
+const RECENT_CHECK_MS = 2000;
+
 /**
  * Builds the recent-files row list (open + remove per entry), shared by the
  * empty-state panel and the toolbar's Recent dropdown (openRecentMenu). Each
@@ -1589,8 +1592,10 @@ function buildRecentRows(onOpen: () => void, onRemove: () => void): HTMLElement 
 
   // Checked each time the list is drawn, not once at startup: a file can be moved or deleted while tsmap runs. An
   // entry whose files are gone stays (a drive may come back) but is greyed and cannot be opened; the load would stop on
-  // it anyway (runLoad checks first), and greying says so before the click.
-  void platform.missingPaths(entries.flatMap(e => e.paths)).then(missing => {
+  // it anyway (runLoad checks first), and greying says so before the click. The look-up runs beside the window, not in
+  // front of it, and a file on a slow network drive that has not answered within RECENT_CHECK_MS is left as it was
+  // shown: the list is drawn at once either way.
+  void platform.missingPaths(entries.flatMap(e => e.paths), RECENT_CHECK_MS).then(missing => {
     if (missing.length === 0) return;
     const gone = new Set(missing);
     entries.forEach((entry, i) => {

@@ -291,8 +291,11 @@ export interface Platform {
    *  CLI-supplied `--tests`/`--splits` file. Tauri only; never called on web. */
   readTextFile(path: string): Promise<string>;
   /** Which of `paths` no longer name a file (moved, renamed, deleted, a drive not mounted). Desktop asks the
-   *  `missing_paths` command; on web it is always empty, since a web file is held in memory, not reopened by path. */
-  missingPaths(paths: string[]): Promise<string[]>;
+   *  `missing_paths` command; on web it is always empty, since a web file is held in memory, not reopened by path.
+   *  The paths are looked up side by side, off the window's thread, so a slow network drive does not hold the app up.
+   *  `withinMs` is for a caller that only advises: a path that has not answered by then is not reported, so it counts
+   *  as present. Without it every path is waited for, as a load needs. */
+  missingPaths(paths: string[], withinMs?: number): Promise<string[]>;
   /** Current file-type association status for each of ASSOCIABLE_EXTENSIONS
    *  (see file_associations.rs) — reflects the real OS state (registry on
    *  Windows, mimeapps.list on Linux), not just what the user last clicked.
@@ -641,10 +644,10 @@ function makeTauriPlatform(): Platform {
       await invoke('respawn_new_instance', { args });
     },
 
-    async missingPaths(paths) {
+    async missingPaths(paths, withinMs) {
       if (paths.length === 0) return [];
       const invoke = await getInvoke();
-      return invoke<string[]>('missing_paths', { paths });
+      return invoke<string[]>('missing_paths', { paths, timeoutMs: withinMs ?? null });
     },
 
     async readTextFile(path) {

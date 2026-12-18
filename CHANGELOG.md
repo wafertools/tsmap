@@ -6,6 +6,10 @@ technical record, including internal changes.
 
 ## [Unreleased]
 
+### Changed
+
+- **The recent files list no longer holds up the window.** Whether each file is still there is looked up beside the window, several files at a time, and the list is drawn at once. A file on a slow network drive that has not answered within two seconds is shown as it was, and opening files still checks every file before reading any of them.
+
 ## [0.3.2] — 2026-12-17
 
 Built on wafermap 0.41.3.
