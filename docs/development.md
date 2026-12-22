@@ -51,7 +51,7 @@ node scripts/heap-probe.mjs large.stdf   # exact backing-store bytes + V8 elemen
 ```
 
 Use it rather than `performance.memory` for any "why is this object expensive" question — a
-whole-heap delta supports confident wrong answers, and did three times on 2026-09-20.
+whole-heap figure includes much more than the object you are asking about.
 
 **Test numbers come from `scripts/fixture_testnums.py`, not from each generator.** A die's readings are a JS object keyed by test number, and V8 stores integer-like keys as array indices rather than hash keys, so the *values* of the test numbers change per-die heap cost by up to 3x — small sequential numbers around 1,000 are the worst case. No production path reaches it (CSV/JSON numbers are hashed above 1,000,000 by `test_identity.rs`; STDF/ATDF carry the program's own numbers, which are large), but benchmark harnesses that hand-write a mapping did, which made them unrepresentative. Read that module's docstring before changing the numbering.
 
@@ -77,7 +77,7 @@ packages/parsers/  — shared Rust crate, compiles for native Tauri and WASM
   src/parse_csv.rs  — CSV/TSV parser with column mapping
   src/parse_json.rs — JSON array parser with column mapping
   src/parse_parquet.rs — Parquet parser (row-oriented, no arrow dep) with the same column mapping
-  src/read_file.rs  — read_bytes / read_text with transparent .gz decompression
+  src/read_file.rs  — read_bytes / read_text with transparent .gz and .bz2 decompression
 
 src-tauri/src/commands/  — thin Tauri async wrappers over packages/parsers
   parse_stdf.rs      — parse_stdf(path)

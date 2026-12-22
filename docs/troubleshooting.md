@@ -24,8 +24,9 @@ certificate, not anything detected in the app.
 **Fix:**
 
 - **Windows** — click **More info**, then **Run anyway**.
-- **macOS** — after dragging tsmap to Applications, **right-click** the app and choose
-  **Open**, then **Open** in the dialog. Once only.
+- **macOS** — after dragging tsmap to Applications, open tsmap once and close the message. Then open **System Settings → Privacy & Security**, scroll down to
+  **Security** and click **Open Anyway**.
+  Once only. On macOS 14 and earlier you can also **right-click** the app and choose **Open**.
 - **Linux** — `.deb`/`.rpm`/`.AppImage` run normally; mark an AppImage executable first with
   `chmod +x tsmap-*-linux-x86_64.AppImage`.
 

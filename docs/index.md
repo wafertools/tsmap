@@ -29,7 +29,7 @@ on [wafermap](https://wafertools.github.io/wafermap/), our own purpose-built waf
   see in one, you see in the other.
 - **Nothing leaves your machine.** Parsing happens entirely locally, on both desktop and
   browser. There is no upload step.
-- **Lean.** Seven runtime dependencies, total. No bundled UI framework, no third-party
+- **Lean.** Eight runtime dependencies, total. No bundled UI framework, no third-party
   charting library.
 
 ## Try it in the browser
@@ -98,7 +98,7 @@ build or the desktop app with a single URL.
 | CSV (`.csv`, `.txt`, `.dat`) | Column mapping step; wide and long (pivot) formats |
 | JSON (`.json`) | Flat array or nested `[{ wafer, results: [{die}] }]` |
 | Parquet (`.parquet`) | Columnar, typed; same column mapping step as CSV/JSON, with a type-mismatch hint. `snappy`/`gzip`/`lz4`/`brotli` on both platforms; `zstd` on desktop only |
-| Gzip (`.gz`) | Transparent decompression — e.g. `lot.stdf.gz` |
+| Gzip (`.gz`), Bzip2 (`.bz2`) | Transparent decompression — e.g. `lot.stdf.gz` |
 | Zip (`.zip`) | All contained files extracted and loaded as a batch |
 
 ## Community

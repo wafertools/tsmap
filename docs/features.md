@@ -10,15 +10,14 @@ A tour of what tsmap does. For step-by-step instructions on any of this, see the
 ## Open any format
 
 STDF, ATDF, CSV, JSON, and Parquet — all multi-wafer by default, and all mergeable into one
-gallery from several files at once. Gzip (`.gz`) and Zip (`.zip`) archives are handled
+gallery from several files at once. Gzip (`.gz`), Bzip2 (`.bz2`) and Zip (`.zip`) archives are handled
 transparently.
 
 ![Multi-wafer gallery](images/gallery.png)
 
 STDF and ATDF are parsed natively in Rust on both platforms (compiled to WebAssembly for the
 browser), which is where tsmap's speed comes from: a 341 MB / 266,000-die STDF lot parses in
-about 1.4 seconds (~250 MB/s) on a Lenovo ThinkPad T14s laptop. CSV and ATDF parsing saw similar
-jumps in a 2026 rewrite — CSV about 3.4× faster, ATDF about 2.8× faster.
+about 1.4 seconds (~250 MB/s) on a Lenovo ThinkPad T14s laptop.
 
 See [Supported file formats](user-guide.md#supported-file-formats) and
 [Opening files](user-guide.md#getting-started) in the user guide.
@@ -51,8 +50,11 @@ marked **†** wherever it appears so it is never mistaken for a measurement. Se
 ## Interactive wafer maps
 
 Yield, soft-bin, and per-test parametric heat-map views, with zoom, pan, and hover. Spatial
-findings (edge effects, clustering) are always computed; an optional value-findings mode adds
-statistical outlier detection on top.
+findings (edge effects, clustering) are always computed. Regions where a test reads high or low are
+included too; on a very large load the app offers to analyse them instead of making you wait.
+
+**Arrange** sorts the wafers by yield or name, groups them by split or any other wafer field, and
+shows a whole lot as small maps on one screen.
 
 Give tsmap the **reticle** (stepper field) size in dies and it draws the field grid and looks for
 failures that repeat at the same place in every field, which points at the stepper rather than the

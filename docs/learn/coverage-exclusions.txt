@@ -61,8 +61,7 @@ User guide | only on the wafermap demo page; tsmap opens the guide from Help ›
 # These appear only on wafermap's own demo pages (../wafermap/docs/ui-surface.txt). tsmap has no such control.
 
 Plot mode › (a test) | wafermap demo page only; tsmap has no such control
-Single wafer | wafermap demo page only; tsmap has no such control
-Lot gallery | wafermap demo page only; tsmap has no such control
+Gallery | wafermap demo page only; tsmap has no such control
 Lot stack | wafermap demo page only; tsmap has no such control
 Open | wafermap demo page only; tsmap has no such control
 Closed | wafermap demo page only; tsmap has no such control

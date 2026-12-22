@@ -110,7 +110,7 @@ Close the expanded view when you are done.
 
 ## 7. Compare the corners
 
-Click **Insights** (the switch at the far right of the toolbar row, beside **Maps**). You get five tabs:
+Click **Insights** (beside **Maps** in the toolbar row). You get five tabs:
 **Overview**, **Distributions**, **Correlation**, **Data** and **My charts**.
 
 On **Overview**, find the **Group by:** picker and choose **Split**.
@@ -128,9 +128,9 @@ to return.
 
 Any of these work from the lot view:
 
-- **Summary report** (under the yield in the Summary panel) — a self-contained HTML report of the
+- **Reports → Summary report** — a self-contained HTML report of the
   whole lot.
-- **Data tables** (beside the report button) — the underlying numbers as tables of statistics, dies and wafers, each
+- **Reports → Data tables** — the underlying numbers as tables of statistics, dies and wafers, each
   with **Export CSV** and **Copy**. A filter button on each column heading narrows a table first, and **Rows: Filtered | All**
   chooses which rows a file holds.
 - **Reports → Gallery image** — the wafer grid as one image.

@@ -111,7 +111,7 @@ Data often sits behind a login, and a link should not carry a password.
 
 - Use a presigned URL, which builds the access into the address
 - `--url-headers auth.txt` sends a token from a file (desktop)
-- See the [integration guide](../integrating-data-selection.md) and a [live demo](../demos/open-from-link.html)
+- See the [integration guide](../integrating-data-selection.md) and a [live demo](https://wafertools.github.io/tsmap/demos/open-from-link.html)
 
 ---
 

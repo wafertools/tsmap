@@ -237,7 +237,7 @@ A lot with little to report is a result too. When nothing costs about a yield po
 
 # Bigger lots
 
-Checks on test values, such as a region reading high, take longer, so they run on their own only for small loads. On a larger one the panel says so under the report buttons, and **Analyse** adds them for every wafer.
+Checks on test values, such as a region reading high, take longer, so they run on their own only for small loads. On a larger one the panel says so in **Worth a look**, and **Analyse** adds them for every wafer.
 
 More in the [user guide](../user-guide.md#test-value-findings)
 

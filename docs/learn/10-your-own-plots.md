@@ -431,7 +431,7 @@ A sweep is saved with the names of its tests. If a later lot uses the same test 
 
 Next, the wafers that do not look like the usual ones.
 
-More in the [wafer map guide](https://wafertools.github.io/wafermap/user-guide/#plots)
+More in the [wafer map guide](https://wafertools.github.io/wafermap/user-guide/#charts)
 
 ---
 

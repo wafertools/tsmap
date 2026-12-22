@@ -74,8 +74,9 @@ below let you install anyway. If you would rather not install at all, the
 **macOS** — Gatekeeper blocks the app with "tsmap can't be opened because it is from an
 unidentified developer." After mounting the `.dmg`
 (`tsmap-<version>-macos-apple-silicon.dmg` for M-series Macs, `-macos-intel.dmg` for Intel)
-and dragging tsmap to Applications, **right-click** the app in Applications and choose
-**Open**, then click **Open** in the dialog. You only need to do this once. If macOS instead
+and dragging tsmap to Applications, open it once and close the message. Then open
+**System Settings → Privacy & Security**, scroll down to **Security** and click **Open Anyway**.
+You only need to do this once. On macOS 14 and earlier you can also **right-click** the app and choose **Open**. If macOS instead
 says the app is "damaged and can't be opened" — common on Apple Silicon for downloaded
 unsigned apps — clear the quarantine flag in Terminal:
 
@@ -616,15 +617,15 @@ CSV export covering the whole lot.
 
 ### Test-value findings
 
-The wafer map's summary panel has a **Findings** list — statistically significant spatial
-patterns: regions of the wafer (edge ring, quadrants, clusters, test sites) with unusually
+**Worth a look**, in the wafer map's Summary panel, lists the findings: statistically significant spatial
+patterns, regions of the wafer (edge ring, quadrants, clusters, test sites) with unusually
 low yield or distinctive bin patterns. These yield and bin findings are fast to compute and
 **always on**.
 
 One category of finding takes longer to compute: regions that read unusually high or low on a
 specific *test value* ("the edge ring reads 8% high on VDD_CORE"). That comparison scales with the
 number of dies × tests, so it runs automatically only when the load is small enough to take about a
-second. A larger load shows a note under the Summary panel's report buttons instead, saying the test-value
+second. A larger load shows a note in **Worth a look** instead, saying the test-value
 findings are not included, how many tests and dies they would cover and roughly how long they would
 take, with an **Analyse** button. Analysing recomputes in place with no reload, for every wafer of the
 lot at once, and the findings stay for as long as the load is open.
@@ -754,7 +755,7 @@ reachable with nothing loaded.
 
 The [Chart reference](https://wafertools.github.io/wafermap/charts/) describes each chart and table: what it shows, how to read it and where to find it.
 
-The **Insights** side of the **Maps | Insights** switch at the far right of the toolbar row (both the single-wafer view and the gallery have
+The **Insights** side of the **Maps | Insights** switch in the toolbar row (both the single-wafer view and the gallery have
 their own) switches to a grid of charts and tables — the Overview's Yield, Bins, Tests, Where and Why
 sections, the Distributions charts of one test and of all tests, the correlation matrix and scatter,
 and the Data tables — sharing
@@ -817,7 +818,7 @@ wafer and your charts are in the menu, drawn over just those dies.
 copies where one already exists, never replacing). That is how a set of charts moves to another machine or to a
 colleague. To load a file when tsmap starts, name it with [`--plots`](#command-line). **Preferences → Reset saved settings…** lists your saved charts like any other remembered setting.
 
-The **filter** (**Filter…**, the last button in the toolbar row of the map, the gallery and Insights alike) is kept the same
+The **filter** (**Filter…**, beside **Maps | Insights** in the toolbar row of the map, the gallery and Insights alike) is kept the same
 way: tsmap remembers its conditions, and whether it was on or off, and applies it to the next lot and after a restart. It
 keeps only the wafers and dies that meet the conditions, in the gallery, on a single map and in every Insights tab at once, and
 the Summary panel and its findings are analysed again over what is kept. The line above the view always states it, so a
@@ -1502,7 +1503,7 @@ The saved format is one test per line, with a header naming the columns:
   working unchanged.
 - **Extended format**: comma-separated, optionally starting with a header row that names each
   column. Column names are matched ignoring case, spaces, `_` and `-`, and common synonyms
-  are recognized — `type` for test type, and for the limits the names below. A header lets
+  are recognised — `type` for test type, and for the limits the names below. A header lets
   you list columns in any order, and omit ones you don't need — for example a pure limits
   file with no name column at all, `num,lo_limit,hi_limit`, is valid. Without a header,
   comma-separated rows are read positionally as
@@ -1523,7 +1524,7 @@ The saved format is one test per line, with a header naming the columns:
     <!-- END LIMIT-NAMES -->
 
   Names are matched ignoring case, spaces, `_` and `-`, so `Lo Limit` and `LoLimit` are
-  `lo_limit`. The same names are recognized by the column mapping for long-format data
+  `lo_limit`. The same names are recognised by the column mapping for long-format data
   files, except the bare `lo`/`hi`/`low`/`high`, which are too loose to claim in a data file.
   `lsl`/`usl` are spec limits (lower/upper *spec* limit), and the log says so when a file
   uses them. A column that doesn't say which kind is ignored with a warning. Two columns naming the same limit (`lsl`

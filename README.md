@@ -34,11 +34,11 @@ Discussions](https://github.com/wafertools/.github/discussions).
 
 - **Open** STDF, ATDF, CSV, JSON, and Parquet wafer map files, including `.gz`, `.bz2` and `.zip` containers
 - **Scan a folder** — point tsmap at a directory of hundreds of files (or drop the folder on the window) and it scans only their header metadata (lot ID, part type, tester, wafer count, dates) into a sortable, filterable table, so you load just the handful you actually want. Subfolders are opt-in; mixed formats scan together; a filter can be saved and reloaded
-- **Multi-wafer** — all formats support multiple wafers; renders as a gallery automatically
+- **Multi-wafer** — all formats support multiple wafers; renders as a gallery automatically; **Arrange** sorts and groups the wafers, or shows a whole lot as small maps
 - **Stats & findings** — yield, bin breakdown, ring/quadrant analysis, and spatial findings
 - **Coordinate-less dies** — X/Y position is optional; a wafer with no reported position shows a CSV-exportable die list instead of a fabricated map, and a partly-positioned wafer shows both
 - **Charts & Insights** — yield by wafer, bin pareto, per-test box plots and histograms, and a cross-test correlation matrix
-- **Your own charts** — Insights has a **Chart** tab, a chart builder (scatter, histogram, box, bar, line and response-curve sweeps over any test, die field or wafer attribute); the charts are kept between sessions and move between machines with **Export charts… / Import charts…**
+- **Your own charts** — Insights has a **My charts** tab, a chart builder (scatter, histogram, box, bar, line and response-curve sweeps over any test, die field or wafer attribute); the charts are kept between sessions and move between machines with **Export charts… / Import charts…**
 - **Data tables** — the lot as sortable tables (statistics, every die, one row per wafer) with CSV export, from Insights' **Data** tab or **Data tables** in the **Reports** menu; right-click a selection, a card or a chart mark to chart or tabulate just those dies
 - **Reticle and multi-project wafers** — **Setup ▾ → Reticle…** draws the stepper field grid and finds failures that repeat in every field; a multi-project wafer can be drawn on a **Compact layout**
 - **Validity limits** — a long-format file or a test-definitions file can carry the range a real measurement lies in; **Setup ▾ → Exclude values outside limits…** keeps tester clamps and open-circuit readings out of the map, statistics and charts, and counts them
@@ -76,9 +76,11 @@ The warning appears because the installer has no signature and no download reput
 
 macOS Gatekeeper blocks unsigned apps by default with **"tsmap can't be opened because it is from an unidentified developer."** To open it:
 
-1. In Finder, locate **tsmap** in Applications.
-2. **Right-click** (or Control-click) the app and choose **Open**.
-3. Click **Open** in the dialog that appears.
+1. Open **tsmap** from Applications once, and close the message.
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+3. Click **Open Anyway**, then confirm.
+
+On macOS 14 and earlier you can also right-click the app and choose **Open**.
 
 You only need to do this once — macOS remembers the choice.
 
@@ -271,7 +273,7 @@ scripts/
 
 ## Dependencies
 
-Seven npm runtime dependencies, and no bundled UI framework or third-party charting library.
+Eight npm runtime dependencies, and no bundled UI framework or third-party charting library.
 
 **Frontend (npm)**
 
@@ -279,6 +281,7 @@ Seven npm runtime dependencies, and no bundled UI framework or third-party chart
 - [`@wafertools/testdata-parser`](https://www.npmjs.com/package/@wafertools/testdata-parser) — the WASM build of `packages/parsers`, used by the browser build
 - [`@tauri-apps/api`](https://www.npmjs.com/package/@tauri-apps/api) — Tauri IPC
 - [`@tauri-apps/plugin-dialog`](https://www.npmjs.com/package/@tauri-apps/plugin-dialog) · [`plugin-fs`](https://www.npmjs.com/package/@tauri-apps/plugin-fs) · [`plugin-opener`](https://www.npmjs.com/package/@tauri-apps/plugin-opener) — JS bindings for the plugins below
+- [`pptxgenjs`](https://www.npmjs.com/package/pptxgenjs) — writes a presentation as a PowerPoint file
 - [`fflate`](https://www.npmjs.com/package/fflate) — zip extraction in the browser build
 
 **Rust — shared parser crate** (`packages/parsers`, published to npm as `@wafertools/testdata-parser`; builds for both native and `wasm32`)
@@ -290,7 +293,7 @@ Seven npm runtime dependencies, and no bundled UI framework or third-party chart
 - [`serde`](https://crates.io/crates/serde) · [`serde_json`](https://crates.io/crates/serde_json) · [`indexmap`](https://crates.io/crates/indexmap) — data model and JSON parsing
 - [`wasm-bindgen`](https://crates.io/crates/wasm-bindgen) · [`serde-wasm-bindgen`](https://crates.io/crates/serde-wasm-bindgen) — the browser build's bridge
 
-The STDF and ATDF parsers are written in this crate, not taken from a library — `rust-stdf` was the original STDF dependency but its ATDF support proved unusable, so both formats are now parsed here.
+The STDF and ATDF parsers are written in this crate, not taken from a library.
 
 **Rust — desktop shell** (`src-tauri`)
 

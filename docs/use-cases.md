@@ -35,7 +35,7 @@ configuring for them to appear.
 
 - **The lot's yield counts dies, not wafers.** It is the passing dies over the tested dies of every wafer, so a
   5,000-die wafer weighs more than a 50-die one. Wafers are compared with the lot's median wafer yield.
-- A finding is a *statistical* statement, not a diagnosis. "Edge-local, medium confidence"
+- A finding is a *statistical* statement, not a diagnosis. "Edge-local" with strength **Medium**
   means the edge dies fail more than the rest — not that the cause is the process. Probe-card
   contact, handling and chuck effects all produce edge signatures too.
 - One bad wafer in 25 may simply be one bad wafer. Look for whether the pattern repeats

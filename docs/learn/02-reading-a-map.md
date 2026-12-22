@@ -225,7 +225,7 @@ Nothing changes in the lot until you press **Apply to N tests →** in the selec
 
 # Data colours
 
-**Colours ▾**, beside Maps | Insights, chooses the colours that stand for data. One choice sets the bin colours, the colours of test values and every other data colour, on every map, chart and table.
+**Colours ▾**, beside the plot mode, chooses the colours that stand for data. One choice sets the bin colours, the colours of test values and every other data colour, on every map, chart and table.
 
 ![The Colours menu](images/02/data-colours-menu.png)
 
