@@ -36,13 +36,13 @@ When you have found something in a lot, you often need to show it to other peopl
 
 ---
 
-<!-- covers: Presentation…; tsmap guide › Presentations -->
+<!-- covers: Reports › Presentation…; tsmap guide › Presentations -->
 
-# The Presentation… button
+# Reports ▾ → Presentation…
 
-**Presentation…** is in the toolbar. It appears when a lot or a wafer is open. Click it to open the dialog where you choose what the presentation holds.
+**Reports ▾** is in the row above the maps. It holds everything tsmap can make from what it shows. Choose **Presentation…** to open the dialog where you choose what the presentation holds.
 
-![The toolbar, with Presentation… outlined](images/13/report-button.png)
+![The Reports menu, with Presentation… outlined](images/13/report-button.png)
 
 ---
 
@@ -163,7 +163,7 @@ You can also add a chart while you read it. In Insights, open the **⋯** menu o
 
 # Try it yourself
 
-1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data ▾ → Process corner lot**, then click **Presentation…**
+1. In the [web app](https://wafertools.github.io/tsmap/app/), **Load sample data ▾ → Process corner lot**, then choose **Reports ▾ → Presentation…**
 2. Read the **Title** field: what does it say?
 3. Click **Presentation** and tick **Yield**: how does the title change?
 4. Click **Select none**: what does the dialog say under the list?

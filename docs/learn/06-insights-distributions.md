@@ -105,7 +105,7 @@ Each test is a box showing where its values sit between the limits.
 
 # Tests with no limits
 
-A test without both limits still appears, drawn muted and dashed on its own range, with no Ppk. These tests come last, in test number order, because with no limit to be near, no test ranks above another.
+A test with no limits still appears, drawn muted and dashed on its own range, with no Ppk. A test with only one limit has a Ppk, measured to that limit. Tests with no limits come last, in test number order, because with no limit to be near, no test ranks above another.
 
 ![SWEEP-LOT-06 capability chart: tests without limits drawn muted and dashed](images/06/no-limits.png)
 

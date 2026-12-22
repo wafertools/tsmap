@@ -1069,6 +1069,13 @@ import { WEB_VALUE_BUDGET } from './webLimits';
  */
 export const GALLERY_PROGRESSIVE_DIE_THRESHOLD = 10_000;
 
+/** From this many dies a lot is analysed in the worker (lotWorker.ts): below it the page does it before a wait is noticed. */
+export const LOT_WORKER_DIE_THRESHOLD = 10_000;
+
+export function shouldAnalyseInWorker(dieCounts: readonly number[]): boolean {
+  return dieCounts.reduce((sum, n) => sum + n, 0) >= LOT_WORKER_DIE_THRESHOLD;
+}
+
 /**
  * Should this lot be mounted progressively? See
  * {@link GALLERY_PROGRESSIVE_DIE_THRESHOLD}.

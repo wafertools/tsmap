@@ -286,11 +286,9 @@ const SCENES = [
 
 // Dialogs worth recording, opened from the Setup ▾ / Help menus once a lot is
 // loaded. Named by the menu row that opens them, so a renamed row shows up here
-// as a failure to open rather than as a silently missing section. A dialog a
-// toolbar button opens itself (Report…) is named by the button's text, with no
-// menu: `[button, text, { direct: true }]`.
+// as a failure to open rather than as a silently missing section.
 const DIALOGS = [
-  ['#report-btn', 'Presentation…', { direct: true }],
+  ['[data-wmap-export-button]', 'Presentation…'],
   ['#lot-btn', 'Splits…'],
   ['#lot-btn', 'Bin definitions…'],
   ['#lot-btn', 'Diameter & edge exclusion…'],
@@ -448,22 +446,17 @@ async function captureView(page, lines, seenMenus, opts) {
   // that reaches them, so a renamed row surfaces here as a failure to open
   // rather than as a section quietly vanishing from the snapshot.
   if (opts.dialogs) {
-    for (const [trigger, row, how] of DIALOGS) {
-      const opened = await page.evaluate(({ trigger, row, direct }) => {
+    for (const [trigger, row] of DIALOGS) {
+      const opened = await page.evaluate(({ trigger, row }) => {
         const button = document.querySelector(trigger);
-        if (direct) {
-          if (!button || button.offsetParent === null || !(button.textContent || '').trim().startsWith(row)) return false;
-          button.click();
-          return true;
-        }
         button?.click();
-        const found = [...document.querySelectorAll('button')]
+        const found = [...document.querySelectorAll('button, [role="menuitem"]')]
           .filter(e => e.offsetParent !== null)
           .find(e => (e.textContent || '').trim().startsWith(row));
         if (!found) return false;
         found.click();
         return true;
-      }, { trigger, row, direct: !!how?.direct });
+      }, { trigger, row });
 
       lines.push(`Dialog — ${row}`);
       if (!opened) {

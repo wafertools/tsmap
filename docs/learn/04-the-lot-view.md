@@ -23,6 +23,7 @@ Learn tsmap
 
 One wafer can mislead you: a pattern may be chance. A lot can show what repeats. This lesson shows how to look across all the wafers at once, and how to label wafers so you can compare them.
 
+- Sort and group the maps, and show the whole lot as small maps
 - Combine every wafer of a lot into one stacked map
 - Select the same dies on every wafer
 - Name wafer splits and show them on the maps
@@ -41,6 +42,20 @@ One wafer can mislead you: a pattern may be chance. A lot can show what repeats.
 A gallery shows each wafer on its own card. This is [`EDGE-LOT-01`](https://wafertools.github.io/tsmap/app/?dataUrl=https%3A%2F%2Fwafertools.github.io%2Ftsmap%2Fsamples%2Ftsmap-edge-ring-lot.zip&dataFormat=zip), eight wafers with an edge-ring defect. The buttons above act on all the cards at once (lesson 02).
 
 ![EDGE-LOT-01 as a gallery, one card per wafer](images/04/gallery.png)
+
+---
+
+<!-- covers: Arrange; Arrange › *; wmap guide › Arranging the maps -->
+
+# Arrange the maps
+
+**Arrange ▾**, in the row above the maps, changes the order and the size of the cards. The wafers and their results stay the same.
+
+- **Sort by** puts the lowest or the highest yield first, or sorts by name.
+- **Group by** puts wafers with the same value together, such as the same split. Each group has a heading with its yield. Insights uses the same **Group by**.
+- **Small maps** makes the cards small, so a lot of 25 wafers fits on one screen. Click a wafer's name to open it in a larger window.
+
+Try it: sort by **Yield, lowest first** and turn on **Small maps**. The wafers to look at come first.
 
 ---
 

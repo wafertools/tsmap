@@ -168,7 +168,7 @@ One row per file type. A tick means double-clicking that type opens it in tsmap,
 ---
 
 <!-- _class: split -->
-<!-- covers: Preferences; Preferences › Export or import settings…; Preferences › Reset saved settings…; Preferences › ☐Record load timings; tsmap guide › Taking settings to another machine; Export or import settings… › Export…; Export or import settings… › Import…; Export or import settings… › Close -->
+<!-- covers: Preferences; Preferences › Export or import settings…; Preferences › Reset saved settings…; Preferences › ☐Record load timings; tsmap guide › Taking settings to another machine; Export or import settings… › Export…; Export or import settings… › Import… -->
 
 # The Preferences menu
 
@@ -231,7 +231,7 @@ Where each is covered:
 
 ---
 
-<!-- covers: tsmap guide › Saving the setup; tsmap guide › Setup file; Setup ▾ › Setup file…; Setup file… › Save…; Setup file… › Load…; Setup file… › Load a recently used definitions file; Setup file… › Close -->
+<!-- covers: tsmap guide › Saving the setup; tsmap guide › Setup file; Setup ▾ › Setup file…; Setup file… › Save…; Setup file… › Load…; Setup file… › Load a recently used definitions file -->
 
 # Setup file…
 

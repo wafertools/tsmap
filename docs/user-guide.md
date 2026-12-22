@@ -880,10 +880,10 @@ toolbar, one selection covers those positions on every wafer.
 
 ### Presentations
 
-**Presentation…** in the toolbar makes a presentation of what is shown: a slide deck with a title page, a contents
+**Reports ▾ → Presentation…**, in the row above the maps, makes a presentation of what is shown: a slide deck with a title page, a contents
 slide, the maps, the tables and the Insights charts you choose, and a last slide with the data details (the
-source files, the pass bins, and the program and versions that made it). It is shown once a lot or a wafer is
-open.
+source files, the pass bins, and the program and versions that made it). The same menu opens the **Summary report**
+and the data tables.
 
 The dialog's three buttons make the same presentation in three ways. All three leave the dialog open, so you
 can present and save without choosing again:

@@ -10,11 +10,13 @@
 import { isVisible, hasText } from '../lib/checks.mjs';
 
 const DIALOG = '[role="dialog"]';
-const PARK = ['hover', '#toolbar-title'];
 const MENU = '[role="menu"], [role="listbox"]';
 const full = { rect: { x: 0, y: 0, width: 1280, height: 820 } };
 const sections = '[role="group"][aria-label="Sections and their charts"]';
 const dialogBtn = (t) => `${DIALOG} button:has-text("${t}")`;
+
+const REPORTS_BTN = '[data-wmap-export-button]';
+const PRESENTATION = '[role="menuitem"]:has-text("Presentation…")';
 
 export const scenario = {
   session: '13',
@@ -25,18 +27,18 @@ export const scenario = {
   beats: [
     {
       id: '01-report-button',
-      title: 'Presentation… in the toolbar opens the presentation dialog',
+      title: 'Presentation… in the Reports menu opens the presentation dialog',
       steps: [
         ['click', 'button:has-text("Load sample data")'], ['click', '[role="menuitem"]:has-text("Process corner lot"):visible'], ['waitForWafers'],
-        PARK,
+        ['click', REPORTS_BTN], ['wait', 300],
       ],
-      checks: [isVisible('button:has-text("Presentation…")', 'the Presentation… button is in the toolbar')],
-      shots: [{ name: 'report-button', clip: { rect: { x: 0, y: 0, width: 1280, height: 70 } }, callouts: [['button:has-text("Presentation…")', { pad: 3 }]] }],
+      checks: [isVisible(PRESENTATION, 'Presentation… is in the Reports menu')],
+      shots: [{ name: 'report-button', clip: { rect: { x: 0, y: 0, width: 1280, height: 270 } }, callouts: [[PRESENTATION, { pad: 2 }]] }],
     },
     {
       id: '02-dialog',
       title: 'The dialog: a ready-made presentation, its title, and the list of sections',
-      steps: [['click', 'button:has-text("Presentation…")'], ['wait', 900]],
+      steps: [['click', PRESENTATION], ['wait', 900]],
       checks: [isVisible(DIALOG, 'the Presentation… dialog is open'), hasText(DIALOG, 'What stands out')],
       shots: [{ name: 'report-dialog', clip: full }],
     },

@@ -26,8 +26,8 @@ re:^(FF|FS|SF|SS|TT)$ | one button per split value in the loaded lot; the lot's 
 fold More fields = * more field* | the count depends on the lot's metadata
 fold Dies without position = * dies without position data. Click to view. | the count depends on the lot
 fold Log (with new-warning count) = re:new warnings?.*Log$ | the count depends on what the load logged
-fold Dialog › Maximize (F) = * › Maximize (F) | the same frame control on every dialog
-fold Dialog › Close (Esc) = * › Close (Esc) | the same frame control on every dialog
+fold Dialog › Maximize (F) = re:(^|› )Maximize( \(F\))?$ | the same frame control on every dialog
+fold Dialog › Close (Esc) = re:^(?!Presentation… ›).* › Close( \(Esc\))?$ | the same frame control on every dialog
 fold Splits… › wafer row = re:^Splits… › W\d\d.*\.stdf | one per wafer in the lot
 fold Splits… › split name suggestion = re:^Splits… › (TT|FF|SS|FS|SF)$ | one per split name already in use
 fold Reset saved settings… › stored item = re:^Reset saved settings… › (Colour theme|Wafer split assignments) | one per setting currently stored
@@ -35,7 +35,6 @@ fold Group by › Split = re:^Group by › .*Split \(\d+\)$ | the label carries 
 Group by › Probe Card (3) | a field of wafermap's own demo lot, not of the sample lot the lessons use
 fold Test menu › (one per test) = Test › * | one per test in the lot
 fold Wafer menu › (one per wafer) = Wafer › * | one per wafer in the lot
-fold Chart editor wafer row = re:^W\d\d( · \w+)?$ | one per wafer in the lot
 fold X axis menu entry = X axis › * | one per test or die field
 fold Y axis menu entry = Y axis › * | one per test or die field
 fold Colour menu entry = Colour › * | one per test or die field

@@ -4,13 +4,13 @@ declare const __BUILD_DATE__: string;
 import { keepTests } from './columns';
 import { buildWaferMap, isYieldEligibleDie } from '@wafertools/wafermap';
 import type { WaferMapResult, BinDef, BinColors } from '@wafertools/wafermap';
-import type { WaferViewOptions } from '@wafertools/wafermap/render';
+import type { WaferViewOptions, WaferMapController, GalleryController } from '@wafertools/wafermap/render';
 import { renderWaferMap, renderWaferGallery, wireTooltip, collectWarnings, severityOf, openWaferMapGuide, WMAP_VERSION, WMAP_BUILD_TIME, chartSection } from '@wafertools/wafermap/render';
 import { analyzeWaferMap, analyzeWaferLotAsync, setReportOpener } from '@wafertools/wafermap/stats';
 import type { StatsSummary } from '@wafertools/wafermap/stats';
 import { createPlatform, isTauri, canPickWebFilesByPurpose, pickWebFilesByPurpose, lastParseDecodeMs, SAMPLE_LOTS } from './platform';
 import type { FileHandle, StdfTestNames, ScanResult, CliStartupArgs, FolderScan, SampleLot } from './platform';
-import { basename, rustToLocal, derivedNoneBuilt, definitionsAnchorOf, definitionsAnchorMismatch, toWmapTestDefs, toWmapDerivedTests, unionTestDefs, unionBinInfo, autoPlotMode, applyTestSelection, applyTestOverrides, diffTestOverride, makeWaferSource, toWmapWaferMeta, wcrGeometryFrom, wmapAttributes, errMsg, deriveFileName, isUrlImportFormat, effectiveFileExtension, isAtdfExt, shouldMountProgressively, DATA_PICKER_EXTENSIONS } from './lib';
+import { basename, rustToLocal, derivedNoneBuilt, definitionsAnchorOf, definitionsAnchorMismatch, toWmapTestDefs, toWmapDerivedTests, unionTestDefs, unionBinInfo, autoPlotMode, applyTestSelection, applyTestOverrides, diffTestOverride, makeWaferSource, toWmapWaferMeta, wcrGeometryFrom, wmapAttributes, errMsg, deriveFileName, isUrlImportFormat, effectiveFileExtension, isAtdfExt, shouldMountProgressively, shouldAnalyseInWorker, DATA_PICKER_EXTENSIONS } from './lib';
 import { showMappingOverlay } from './mappingUI';
 import { showRenameOverlay, showAppendConfirm } from './multiFileUI';
 import { showTestSelectorOverlay, formatTestListCsv, parseTestListFile } from './testSelectorUI';
@@ -58,6 +58,7 @@ import { showResetSettingsDialog } from './resetSettingsUI';
 import { isShortcutsKey, showShortcutsDialog } from './shortcutsUI';
 import { adoptSavedPinnedTests, restoreAndWatchPinnedTests } from './pinnedTestsPrefs';
 import { rememberSelection } from './testSelectionMemory';
+import { analyseLotInWorker, type LotProgress } from './lotWorker';
 import { initPwa } from './pwa';
 import { checkForUpdate, startupCheckEnabled, setStartupCheckEnabled, type UpdateCheckOptions } from './updateCheck';
 import { TSMAP_GUIDE_HTML } from './guideExtension';
@@ -90,7 +91,6 @@ const openBtn         = document.getElementById('open-btn')!;
 const addBtn          = document.getElementById('add-btn') as HTMLButtonElement;
 const lotBtn          = document.getElementById('lot-btn') as HTMLButtonElement;
 const resetBtn        = document.getElementById('reset-btn') as HTMLButtonElement;
-const reportBtn       = document.getElementById('report-btn') as HTMLButtonElement;
 const helpBtn         = document.getElementById('help-btn') as HTMLButtonElement;
 const preferencesBtn  = document.getElementById('preferences-btn') as HTMLButtonElement;
 const fileLabel       = document.getElementById('file-label')!;
@@ -108,7 +108,6 @@ const logPanel        = document.getElementById('log-panel')!;
 function setToolbarGroupVisible(visible: boolean): void {
   const display = visible ? '' : 'none';
   lotBtn.style.display = display;
-  reportBtn.style.display = display;
   resetBtn.style.display = display;
   for (const sep of document.querySelectorAll<HTMLElement>('#toolbar .tb-sep')) {
     sep.style.display = display;
@@ -290,6 +289,7 @@ const insightsOpts = () => ({
     },
   },
 });
+const reportActions = [{ label: 'Presentation…', run: () => openPresentation() }];
 /** The report the view in front makes: a wafer report of one map, a lot report of a gallery. */
 const reportScope = (): 'wafer' | 'lot' => (reportSource?.scope ?? (session.wafers.length === 1 ? 'wafer' : 'lot'));
 
@@ -346,6 +346,10 @@ let reportSource: { scope: 'wafer' | 'lot'; maps: Array<ReturnType<typeof buildW
 // (full-window map/gallery view). Destroyed before the container is cleared so
 // wmap's observers/listeners are disconnected deterministically. The modal drilldown owns its own controller separately.
 let mainViewController: { destroy(): void; openUserGuide(): void; getBinColors(): BinColors } | null = null;
+// The same controller by its kind, for a change of setting: the wafers in the view are replaced and the view (its colouring,
+// open tab, order, columns, panel) stays as the reader left it.
+let waferView: WaferMapController | null = null;
+let galleryView: GalleryController | null = null;
 /**
  * Resolver for the in-flight "gallery has settled" wait, or null when nothing is
  * waiting — see the progressive mount in `renderWaferView`.
@@ -370,6 +374,8 @@ function destroyMainView() {
   settleGallery(); // whoever is awaiting this view will never hear from it now
   mainViewController?.destroy();
   mainViewController = null;
+  waferView = null;
+  galleryView = null;
   reportSource = null;
 }
 /** Invalidate the memoised lot-stats cache. Call whenever the loaded wafer set changes. */
@@ -935,6 +941,52 @@ function yieldToPaint(): Promise<void> {
   return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 }
 
+/** Every wafer's map, pausing so the browser can paint; `null` when the lot is no longer wanted. */
+async function buildMapsOnPage(
+  inputs: ReadonlyArray<ReturnType<typeof buildWmapConfig>>, onProgress: LotProgress | undefined, isCurrent: () => boolean,
+): Promise<Array<ReturnType<typeof buildWaferMap>> | null> {
+  const maps: Array<ReturnType<typeof buildWaferMap>> = [];
+
+  // Time-sliced rather than once per wafer: a paint costs ~32 ms, and yielding
+  // per wafer would add a third to the total. Yielding whenever 100 ms has passed
+  // keeps every chunk short enough that the browser never judges the page hung.
+  let lastYield = performance.now();
+  for (let i = 0; i < inputs.length; i++) {
+    maps.push(buildWaferMap(inputs[i]));
+    if (i + 1 < inputs.length && performance.now() - lastYield > 100) {
+      onProgress?.(i + 1, inputs.length, 'building');
+      await yieldToPaint();
+      lastYield = performance.now();
+      if (!isCurrent()) return null;
+    }
+  }
+  return maps;
+}
+
+/** The lot analysed on the page: `analyseLotInWorker`'s fallback, and what a small lot uses. */
+async function analyseLotOnPage(
+  maps: Array<ReturnType<typeof buildWaferMap>>, onProgress: LotProgress | undefined, isCurrent: () => boolean,
+): Promise<Awaited<ReturnType<typeof analyzeWaferLotAsync>> | null> {
+  // wmap analyses the lot, yielding between wafers itself, and decides once for
+  // the whole lot whether the test-value analysis fits its budget; when it does
+  // not, its Findings section offers it to the reader.
+  const superseded = new AbortController();
+  try {
+    const lotStatsSummary = await analyzeWaferLotAsync(maps, {
+      ...analysisOptions(),
+      signal: superseded.signal,
+      onProgress: (done, total) => {
+        if (!isCurrent()) superseded.abort();
+        else onProgress?.(done, total, 'analysing');
+      },
+    });
+    return isCurrent() ? lotStatsSummary : null;
+  } catch (err) {
+    if (superseded.signal.aborted) return null;
+    throw err;
+  }
+}
+
 /**
  * Builds every wafer's map and analysis, **yielding between wafers**.
  *
@@ -967,49 +1019,34 @@ async function buildLotStatsSummary(
   // Unique across the whole set — two lots' W01 (or a retest of one wafer in
   // the same file) must not produce two cards with the same heading.
   const labels = waferLabels(wafers, showSplitSuffix);
-  const maps: Array<ReturnType<typeof buildWaferMap>> = [];
-
   // Show something before the first wafer, so the wait is explained from the off.
   onProgress?.(0, wafers.length, 'building');
   await yieldToPaint();
   if (!isCurrent()) return null;
 
-  // Time-sliced rather than once per wafer: a paint costs ~32 ms, and yielding
-  // per wafer would add a third to the total. Yielding whenever 100 ms has passed
-  // keeps every chunk short enough that the browser never judges the page hung.
-  let lastYield = performance.now();
-  for (let i = 0; i < wafers.length; i++) {
-    const w = wafers[i];
-    maps.push(buildWaferMap(buildWmapConfig(w, wmapTestDefsForWafer(w), wcrFor(w.source))));
-    if (i + 1 < wafers.length && performance.now() - lastYield > 100) {
-      onProgress?.(i + 1, wafers.length, 'building');
-      await yieldToPaint();
-      lastYield = performance.now();
-      if (!isCurrent()) return null;
-    }
+  const inputs = wafers.map(w => buildWmapConfig(w, wmapTestDefsForWafer(w), wcrFor(w.source)));
+  // The analysis runs in the worker while the maps are built here, so the page stays usable. A small lot is ready sooner
+  // on the page than the worker takes to start; a worker that cannot be used falls back to the page.
+  let building = true;
+  const inWorker = shouldAnalyseInWorker(wafers.map(w => w.results.count))
+    ? analyseLotInWorker(inputs, analysisOptions(), (done, total, phase) => { if (!building) onProgress?.(done, total, phase); }, isCurrent)
+      .then(summary => ({ summary }), (error: unknown) => ({ error }))
+    : null;
+  const maps = await buildMapsOnPage(inputs, onProgress, isCurrent);
+  building = false;
+  if (!maps) return null;
+  let lotStatsSummary: Awaited<ReturnType<typeof analyseLotOnPage>>;
+  const fromWorker = await inWorker;
+  if (fromWorker && 'summary' in fromWorker) {
+    lotStatsSummary = fromWorker.summary;
+  } else {
+    if (fromWorker) log('info', `Analysing the lot on the page instead of in the background: ${errMsg(fromWorker.error)}`);
+    lotStatsSummary = await analyseLotOnPage(maps, onProgress, isCurrent);
   }
-
-  // wmap analyses the lot, yielding between wafers itself, and decides once for
-  // the whole lot whether the test-value analysis fits its budget; when it does
-  // not, its Findings section offers it to the reader.
-  const superseded = new AbortController();
-  let lotStatsSummary: Awaited<ReturnType<typeof analyzeWaferLotAsync>>;
-  try {
-    lotStatsSummary = await analyzeWaferLotAsync(maps, {
-      ...analysisOptions(),
-      signal: superseded.signal,
-      onProgress: (done, total) => {
-        if (!isCurrent()) superseded.abort();
-        else onProgress?.(done, total, 'analysing');
-      },
-    });
-  } catch (err) {
-    if (superseded.signal.aborted) return null;
-    throw err;
-  }
-  if (!isCurrent()) return null;
+  if (!lotStatsSummary) return null;
+  const { perWafer } = lotStatsSummary;
   const items = maps.map((waferMap, i) => {
-    const statsSummary = lotStatsSummary.perWafer[i].summary;
+    const statsSummary = perWafer[i].summary;
     logWmapWarnings(labels[i], waferMap, statsSummary);
     return { ...waferMap, label: labels[i], statsSummary };
   });
@@ -1239,13 +1276,23 @@ const onSaveText = isTauri
  */
 let renderSeq = 0;
 
-async function renderWaferView(wafers: WaferData[]) {
+/** The render whose wafers the view in front shows: what the gallery's callbacks check, since one gallery can outlive a render. */
+let shownSeq = 0;
+
+/** `keepView`: the wafers are the same under a changed setting, so the view in front takes them and is not built again. */
+async function renderWaferView(wafers: WaferData[], keepView = false) {
   const seq = ++renderSeq;
   const isCurrent = () => seq === renderSeq;
-  destroyMainView();
-  // Clears any previous progress overlay with it — a superseded render's overlay
-  // must not outlive the container it was mounted in.
-  container.innerHTML = '';
+  const keptWafer = keepView && wafers.length === 1 ? waferView : null;
+  const keptGallery = keepView && wafers.length > 1 ? galleryView : null;
+  if (keptWafer || keptGallery) {
+    settleGallery(); // a render this one replaces is no longer waited for
+  } else {
+    destroyMainView();
+    // Clears any previous progress overlay with it — a superseded render's overlay
+    // must not outlive the container it was mounted in.
+    container.innerHTML = '';
+  }
 
   const plotMode = await logTimed('autoPlotMode', () => autoPlotMode(wafers));
   if (wafers.length === 1) {
@@ -1258,14 +1305,21 @@ async function renderWaferView(wafers: WaferData[]) {
     logWmapWarnings(wafers[0].waferId, waferMap, statsSummary);
     logDefinitionsNotApplying([waferMap]);
     reportSource = { scope: 'wafer', maps: [waferMap] };
-    mainViewController = renderWaferMap(container, waferMap, {
+    if (keptWafer) {
+      keptWafer.setOptions(reticleViewOption());
+      keptWafer.setResult(waferMap);
+      keptWafer.setStatsSummary(statsSummary);
+      return;
+    }
+    mainViewController = waferView = renderWaferMap(container, waferMap, {
       // Right-click a bin's legend entry or chart chip: Change colour… opens the bin definitions at that bin.
       onEditBinColor: (bin, kind) => { void openBinDefinitionsDialog({ type: kind, bin }); },
       statsSummary,
       summaryPanel: { placement: 'right', defaultOpen: true },
       onStatsSummaryChange: (next) => {
         testValuesRequested = true;
-        logWmapWarnings(wafers[0].waferId, waferMap, next);
+        const shown = reportSource?.maps[0];
+        if (shown) logWmapWarnings(session.wafers[0].waferId, shown, next);
         log('info', 'Test-value findings added.');
       },
       // No visible wmap help button — tsmap's own Help menu (openHelpMenu)
@@ -1292,6 +1346,8 @@ async function renderWaferView(wafers: WaferData[]) {
       // without this.
       attributes: wmapAttributes(),
       insights: insightsOpts(),
+      // One menu for everything that can be made of the view: wmap's reports, then tsmap's presentation.
+      reportActions,
     });
   } else {
     container.classList.add('gallery');
@@ -1342,7 +1398,17 @@ async function renderWaferView(wafers: WaferData[]) {
       loadPhase('rendering', `Rendering ${items.length} wafers`, 0, items.length);
     }
     reportSource = { scope: 'lot', maps: items };
-    mainViewController = renderWaferGallery(container, progressive ? items.map(it => () => it) : items, {
+    shownSeq = seq;
+    const cards = progressive ? items.map(it => () => it) : items;
+    if (keptGallery) {
+      keptGallery.setOptions(reticleViewOption());
+      keptGallery.setItems(cards, { lotStatsSummary });
+      await settled;
+      return;
+    }
+    // The wafers this gallery shows are still the ones wanted (a newer render may be on its way).
+    const isShown = () => shownSeq === renderSeq;
+    mainViewController = galleryView = renderWaferGallery(container, cards, {
       // Right-click a bin's legend entry or chart chip: Change colour… opens the bin definitions at that bin.
       onEditBinColor: (bin, kind) => { void openBinDefinitionsDialog({ type: kind, bin }); },
       lotStatsSummary,
@@ -1355,7 +1421,7 @@ async function renderWaferView(wafers: WaferData[]) {
       // instead of static text — static text sitting still for ten seconds is
       // the "is it hung?" failure the progressive mount exists to prevent.
       onItemResolved: (resolved, total) => {
-        if (!isCurrent()) return;
+        if (!isShown()) return;
         if (resolved < total) {
           loadPhaseIfActive('rendering', `Rendering ${total} wafers`, resolved, total);
         } else {
@@ -1368,7 +1434,7 @@ async function renderWaferView(wafers: WaferData[]) {
         }
       },
       onItemsResolved: () => {
-        if (!isCurrent()) return;
+        if (!isShown()) return;
         settleGallery();
       },
       summaryPanel: { placement: 'right', defaultOpen: true },
@@ -1403,6 +1469,8 @@ async function renderWaferView(wafers: WaferData[]) {
       // access now that tsmap's own Charts page has been removed.
       attributes: wmapAttributes(),
       insights: insightsOpts(),
+      // One menu for everything that can be made of the view: wmap's reports, then tsmap's presentation.
+      reportActions,
     });
     // Hold the caller's spinner and busy label until the cards have actually
     // finished appearing. Resolves immediately on the synchronous path, where
@@ -3430,7 +3498,8 @@ document.addEventListener('keydown', (e) => {
   if (isShortcutsKey(e)) { e.preventDefault(); showShortcutsDialog(); }
 });
 lotBtn.addEventListener('click', () => openLotMenu(lotBtn));
-reportBtn.addEventListener('click', () => {
+/** Presentation… in wmap's Reports menu: slides of what is shown, to present, print to PDF or save. */
+function openPresentation(): void {
   const source = reportSource;
   if (!source) { log('warn', 'Presentation…: nothing is shown yet. Load data first.'); return; }
   const meta = (source.maps[0]?.wafer.metadata ?? {}) as Record<string, unknown>;
@@ -3459,7 +3528,7 @@ reportBtn.addEventListener('click', () => {
     save: (html, name) => platform.saveTextFile(html, name, 'exports', 'Save report').then(r => !!r),
     log,
   });
-});
+}
 
 // Replace the native `title` tooltips on tsmap's top-toolbar chrome with the
 // themed, instant tooltip (see tooltip.ts) so they match the wmap map toolbar
@@ -3522,7 +3591,7 @@ function rerenderCurrentLot(verb: string): void {
   const label = session.fileName;
   loadPhase('rendering', `${verb} ${label}`);
   requestAnimationFrame(() => requestAnimationFrame(async () => {
-    await renderWaferView(session.wafers);
+    await renderWaferView(session.wafers, true);
     const dies = session.wafers.reduce((n, w) => n + w.results.count, 0);
     endLoad(`${label} — ${session.wafers.length} wafer${session.wafers.length !== 1 ? 's' : ''}, ${dies} dies`);
   }));

@@ -169,15 +169,15 @@ export const flows: Record<string, () => Promise<void | { endedAt: number }>> = 
   },
 
   /**
-   * The lot Summary panel's "Summary report" button: building the report and
-   * opening its window (the click itself, which runs synchronously).
+   * Reports ▾ → Summary report: building the report and opening its window
+   * (the choice itself, which runs synchronously).
    */
   async report() {
     await need(state.gallerySettled, 'gallery');
-    const button = [...need(state.container, 'gallery').querySelectorAll<HTMLButtonElement>('button')]
-      .find(b => b.textContent?.trim() === 'Summary report');
-    if (!button) throw new Error('profile flow: no "Summary report" button in the lot panel');
-    button.click();
+    need(state.container, 'gallery').querySelector<HTMLButtonElement>('[data-wmap-export-button]')?.click();
+    const row = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(el => el.textContent?.trim() === 'Summary report');
+    if (!row) throw new Error('profile flow: no "Summary report" in the Reports menu');
+    row.click();
   },
 
   /** The report loading and laying out in its window, until painted; then the window is closed. */

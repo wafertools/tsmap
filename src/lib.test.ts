@@ -1,6 +1,6 @@
 import { columnsFromRows, recordOf } from './columns';
 import { describe, it, expect } from 'vitest';
-import { derivedNoneBuilt, definitionsAnchorOf, definitionsAnchorMismatch, webValueBudgetWarning, WEB_VALUE_BUDGET, shouldMountProgressively, GALLERY_PROGRESSIVE_DIE_THRESHOLD, errMsg, errCode, basename, toWmapTestDefs, unionTestDefs, unionBinInfo, autoPlotMode, applyTestSelection, applyTestOverrides, diffTestOverride, makeWaferSource, toWmapWaferMeta, wcrGeometryFrom, mergeBinDefs, mergePassHbins, toWaferData, stableTestNumber, testNumberForColumn, testNumberFromHeader, testNumbersForColumns, deriveFileName, isUrlImportFormat, effectiveFileExtension, checkSameExtension, formatFamily, isTesterExt, isAtdfExt } from './lib';
+import { derivedNoneBuilt, definitionsAnchorOf, definitionsAnchorMismatch, webValueBudgetWarning, WEB_VALUE_BUDGET, shouldMountProgressively, shouldAnalyseInWorker, LOT_WORKER_DIE_THRESHOLD, GALLERY_PROGRESSIVE_DIE_THRESHOLD, errMsg, errCode, basename, toWmapTestDefs, unionTestDefs, unionBinInfo, autoPlotMode, applyTestSelection, applyTestOverrides, diffTestOverride, makeWaferSource, toWmapWaferMeta, wcrGeometryFrom, mergeBinDefs, mergePassHbins, toWaferData, stableTestNumber, testNumberForColumn, testNumberFromHeader, testNumbersForColumns, deriveFileName, isUrlImportFormat, effectiveFileExtension, checkSameExtension, formatFamily, isTesterExt, isAtdfExt } from './lib';
 import type { LotMeta, ParsedFile, TestDef, TestOverride, WaferData, WaferSource } from './types';
 
 // ── basename ──────────────────────────────────────────────────────────────────
@@ -1149,6 +1149,14 @@ describe('webValueBudgetWarning', () => {
     expect(webValueBudgetWarning(266_325, 51)).toBeNull();     // loads
     expect(webValueBudgetWarning(1_000_000, 50)).toBeNull();   // loads
     expect(webValueBudgetWarning(2_000_000, 50)).not.toBeNull(); // parse fails
+  });
+});
+
+describe('shouldAnalyseInWorker', () => {
+  it('counts the whole lot, so many small wafers go to the worker and a small lot stays on the page', () => {
+    expect(shouldAnalyseInWorker([LOT_WORKER_DIE_THRESHOLD - 1])).toBe(false);
+    expect(shouldAnalyseInWorker(new Array(25).fill(500))).toBe(true);
+    expect(shouldAnalyseInWorker([])).toBe(false);
   });
 });
 

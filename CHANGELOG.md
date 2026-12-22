@@ -6,9 +6,22 @@ technical record, including internal changes.
 
 ## [Unreleased]
 
+### Added
+
+- **Analyse one group in Insights.** With **Group by** on and one group picked under **Show**, **Analyse** in the Where section looks for regions, patterns and test sites in that group's wafers alone (wafermap).
+- **Arrange ▾**, in the row above the maps, sorts them by yield or name, groups them by an attribute such as split, or shows the whole lot as small maps (wafermap).
+
 ### Changed
 
+- **A change of setting keeps the view.** After a new diameter, reticle, retest rule, value filter, bin definition, split or setup file, the plot mode, the open Insights tab, Group by, the order of the maps and the filter stay as they were.
+- **Large lots are analysed in the background.** From 10,000 dies the analysis runs in a worker, so the window can be used while the bar moves.
+- **Large lots open sooner.** A lot of 25 wafers, 266,000 dies and 51 tests is ready about 40% sooner on Linux, and the window is no longer held up while the Summary panel is prepared: the panel is drawn when it is opened (wafermap).
+- **Presentation…** is in the **Reports ▾** menu, with the Summary report, the data tables and the gallery image.
 - **The recent files list no longer holds up the window.** Whether each file is still there is looked up beside the window, several files at a time, and the list is drawn at once. A file on a slow network drive that has not answered within two seconds is shown as it was, and opening files still checks every file before reading any of them.
+
+### Fixed
+
+- **Insights, showing one group of a lot,** says when regions, patterns and test sites have not been analysed for that group (wafermap).
 
 ## [0.3.2] — 2026-12-17
 

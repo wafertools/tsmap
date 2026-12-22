@@ -64,7 +64,7 @@ Each card has three buttons: **Edit** changes the chart, **Duplicate** copies it
 ---
 
 <!-- _class: split -->
-<!-- covers: Setup; Reset; Cancel; Maximize (F); Close (Esc) -->
+<!-- covers: Setup; Reset; Cancel; Close (Esc) -->
 
 # The chart editor
 
@@ -116,7 +116,7 @@ Pick the type that matches your question. There are ten, and each takes differen
 ---
 
 <!-- _class: split -->
-<!-- covers: X axis; Y axis; Colour; X axis menu entry; Y axis menu entry; Colour menu entry; Chart editor wafer row -->
+<!-- covers: X axis; Y axis; Colour; X axis menu entry; Y axis menu entry; Colour menu entry -->
 
 # X, Y and Colour
 

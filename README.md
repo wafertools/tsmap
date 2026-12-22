@@ -155,6 +155,7 @@ src/
   main.ts             — app entry: file open, two-pass test selector, renderWafers, chart view
   platform.ts         — platform adapter: Tauri IPC (desktop) or WASM-in-a-Worker (browser)
   parserWorker.ts     — web-only module worker running the WASM parsers off the UI thread
+  lotWorker.ts        — analyses a large lot in wafermap's worker, off the UI thread
   lib.ts              — pure, DOM-free helpers extracted from main.ts for testability
   columns.ts          — reads and edits a wafer's records as columns (bins, positions, test selection, unit scaling)
   types.ts            — shared types: ParsedFile, WaferData, TestDef, LotMeta

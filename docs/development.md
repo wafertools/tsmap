@@ -64,6 +64,7 @@ src/
   main.ts          — app entry: file open, two-pass test selector, renderWafers, map/gallery view
   platform.ts      — platform adapter: Tauri IPC (desktop) or WASM-in-a-Worker (browser)
   parserWorker.ts  — web-only module worker running the WASM parsers off the UI thread
+  lotWorker.ts     — analyses a large lot in wafermap's worker, off the UI thread
   mappingUI.ts     — CSV/JSON/Parquet column mapping overlay
   multiFileUI.ts   — multi-file rename and append confirmation
   testSelectorUI.ts — test selector overlay for large STDF/ATDF files
