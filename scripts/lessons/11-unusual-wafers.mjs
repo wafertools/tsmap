@@ -160,7 +160,7 @@ export const scenario = {
       id: '14-reticle-overlay',
       title: 'View ▾ → Reticle grid hides or shows the grid',
       steps: [['click', OV], ['wait', 400], ['hover', `${menu('View')} ${row('Ring boundaries')}`], ['wait', 500]],
-      checks: [isVisible(menu('View'), 'the View menu is open')],
+      checks: [isVisible(menu('View'), 'the View menu is open'), isVisible(`${menu('View')} [aria-checked="true"]:has-text("Reticle grid")`, 'Reticle grid is ticked')],
       shots: [{ name: 'overlays-reticle', clip: { target: menu('View'), pad: 70 } }],
     },
     {

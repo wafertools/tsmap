@@ -139,6 +139,7 @@ Importance is how much of the lot an item affects. It is **High**, **Medium** or
 
 - An item that costs dies is Medium from 1.5% of all the dies, and High from 4%.
 - A small area that causes most of a good lot's loss is High too.
+- One wafer far below the others is at least Medium: its yield is 10 points or more under the middle wafer's, and that is more than chance gives.
 - An item that moves test values, but costs no dies, is judged by how many dies it moves and by how far.
 
 ---
@@ -326,9 +327,13 @@ In `CLUST-LOT-03` (in the repository's `sample_data` folder) a small group of di
 
 ---
 
+<!-- _class: split -->
+
 # A defect on one wafer
 
-In a lot, a defect on only one wafer is not a lot finding, because a lot finding needs two wafers. tsmap lists it in **Worth a look** by its wafer, such as **W08: Cluster at (−4, 0)** in the picture before this slide. Click it to open that wafer.
+A defect on only one wafer is not a lot finding, because a lot finding needs at least two wafers. tsmap lists it in **Worth a look** by its wafer. In `CLUST-LOT-03`, open **▸ 3 more** to see **W08: Cluster at (-4, 0)**. Click it to open that wafer.
+
+![The rows under 3 more, with the cluster on W08](images/03/one-wafer-defect.png)
 
 ---
 

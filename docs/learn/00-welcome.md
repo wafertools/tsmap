@@ -194,7 +194,7 @@ The lot header shows the lot, part type, program and other fields read from the 
 
 # <span class="badge" role="img" aria-label="callout 3">3</span> The map controls
 
-The controls in the top row decide what the maps show and how they look: **Plot mode**, **Colours**, **View**, then **Summary**. **Filter…** and **Reports** follow the **Maps | Insights** switch. Lesson 02 takes them one by one.
+The controls in the top row decide what the maps show and how they look: **Plot mode**, **Colours**, **View**, **Arrange**, then **Summary**. **Filter…** and **Reports** follow the **Maps | Insights** switch. Lesson 02 takes them one by one, and lesson 04 shows **Arrange**.
 
 ![The map controls](images/00/area-3-controls.png)
 

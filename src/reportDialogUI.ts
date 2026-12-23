@@ -631,7 +631,10 @@ export function openReportDialog(options: ReportDialogOptions): void {
       function renderSummary(): void {
         if (!contents) return;
         const info = new Map(contents.sections.map((x) => [x.id, x]));
-        const on = sectionsNow().filter((x) => x.on && info.get(x.id)?.available && !CHART_ONLY.has(x.id)).length;
+        const ticked = new Set(sectionsNow().filter((x) => x.on && info.get(x.id)?.available && !CHART_ONLY.has(x.id)).map((x) => x.id));
+        // With Worth a look in, what was compared is its closing line, not a section of its own.
+        if (ticked.has('highlights')) ticked.delete('compared');
+        const on = ticked.size;
         const charts = config.charts.filter((id) => sectionOn(sectionOf(id))).length;
         const greyed = config.charts.length - charts;
         const tests = chosenTests().length;

@@ -39,7 +39,7 @@ Yield tells you how many dies passed. The measurements behind it tell you how cl
 
 # The Distributions tab
 
-This tab is about how values spread. It answers "are my tests healthy, or close to failing?" It is in two parts, linked from the line under the tabs. **Test by test** comes first and shows one test in several charts. **All tests** follows, with every test on one chart.
+This tab is about how values spread. It answers "are my tests healthy, or close to failing?" It is in two parts, with a button for each in the row with the tabs. **Test by test** comes first and shows one test in several charts. **All tests** follows, with every test on one chart.
 
 ![The Distributions tab](images/06/distributions.png)
 
@@ -58,13 +58,13 @@ When you open Distributions, **Test by test** shows the test the analysis points
 
 Which wafers behave differently from the rest? Under **All tests**, **Tests by wafer** picks the tests whose wafers differ most and draws them as a grid. Each row is a test and each column is a wafer.
 
-![The Tests by wafer grid, six tests by twenty-five wafers](images/06/tests-by-wafer.png)
+![The Tests by wafer grid, twelve tests by twenty-five wafers](images/06/tests-by-wafer.png)
 
 ---
 
 # Reading the colours of the grid
 
-The colour of a cell shows how far that wafer's mean is from the mean of all the wafers: blue is below, orange is above, and a pale cell is close to average.
+The colour of a cell shows how far that wafer's mean is from the mean of all the wafers: pink is below, green is above, and a pale cell is close to average. Another choice in **Colours** draws them in other colours; the scale above the grid shows which is which.
 
 ---
 
@@ -73,7 +73,7 @@ The colour of a cell shows how far that wafer's mean is from the mean of all the
 Each cell needs a common scale, so that millivolts and megahertz can sit side by side.
 
 - Each test is rescaled on its own, so tests in different units share one colour scale
-- The number in a cell is a [**z-score**](https://wafertools.github.io/tsmap/learn/glossary/#z-score): how many standard deviations the wafer's mean is from the mean of all wafers
+- The value of a cell is a [**z-score**](https://wafertools.github.io/tsmap/learn/glossary/#z-score): how many standard deviations the wafer's mean is from the mean of all wafers
 - A column that is dark in several rows is a wafer that moved several tests together
 
 ---

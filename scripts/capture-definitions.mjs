@@ -303,7 +303,10 @@ export const CAPTURES = [
       ['waitForOverlay', '#tsmap-test-selector-overlay'],
       ['dismissSelector'],
       ['hoverMapCard', 0],
+      // Test value opens a list of the tests; the map changes when one is picked.
       ['selectWmapMode', 'Test value'],
+      ['wait', 300],
+      ['click', '[role="menu"]:visible >> text=/^test_000/ >> nth=0'],
       ['wait', 600],
       ['hoverMapCard', 0],
     ],

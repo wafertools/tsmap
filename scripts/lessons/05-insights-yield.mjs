@@ -104,7 +104,7 @@ export const scenario = {
     {
       id: '06-pass-rate',
       title: 'Parametric pass rate, judged by Test limits, Tester flag or Functional',
-      steps: [['click', radio('bin pareto', 'Hard bins')], top(card('pass rate')), PARK],
+      steps: [['click', radio('bin pareto', 'Hard bins')], ['scrollIntoView', card('pass rate'), 40], PARK],
       checks: [onCard('pass rate')],
       shots: [{
         name: 'pass-rate',
@@ -183,7 +183,7 @@ export const scenario = {
       id: '09-what-divides-yield',
       title: 'What divides yield ranks the wafer fields by how clearly their groups differ',
       // A narrower window wraps the card's wide table, so it reads larger on the slide.
-      steps: [['press', 'Escape'], ['wait', 500], ['click', radio('pass rate', 'Test limits')], ['setViewport', 880, 820], top(card('What divides yield')), PARK],
+      steps: [['press', 'Escape'], ['wait', 500], ['click', radio('pass rate', 'Test limits')], ['setViewport', 880, 820], ['scrollIntoView', card('What divides yield'), 70], PARK],
       checks: [onCard('What divides yield')],
       shots: [{ name: 'what-divides-yield', clip: cardClip('What divides yield') }],
     },

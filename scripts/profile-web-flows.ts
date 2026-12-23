@@ -87,6 +87,7 @@ function container(): HTMLElement {
 
 const firstTest = () => Number(Object.keys(need(state.parsed, 'parse').testDefs)[0]);
 const insights = { enabled: true };
+const REPORT_WINDOW = 'iframe[title="Summary report"]';
 
 /** Untimed setup: fetch the fixture, so `parse` times parsing only. */
 export async function prepare(url: string, name = 'fixture.stdf'): Promise<void> {
@@ -169,8 +170,8 @@ export const flows: Record<string, () => Promise<void | { endedAt: number }>> = 
   },
 
   /**
-   * Reports ▾ → Summary report: building the report and opening its window
-   * (the choice itself, which runs synchronously).
+   * Reports ▾ → Summary report: loading the report's code (the first time),
+   * building the report and opening its window.
    */
   async report() {
     await need(state.gallerySettled, 'gallery');
@@ -178,11 +179,16 @@ export const flows: Record<string, () => Promise<void | { endedAt: number }>> = 
     const row = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(el => el.textContent?.trim() === 'Summary report');
     if (!row) throw new Error('profile flow: no "Summary report" in the Reports menu');
     row.click();
+    const give = performance.now() + 30_000;
+    while (!document.querySelector(REPORT_WINDOW)) {
+      if (performance.now() > give) throw new Error('profile flow: the report window did not open');
+      await new Promise(r => setTimeout(r, 0));
+    }
   },
 
   /** The report loading and laying out in its window, until painted; then the window is closed. */
   async 'report-render'() {
-    const frame = document.querySelector<HTMLIFrameElement>('iframe[title="Summary report"]');
+    const frame = document.querySelector<HTMLIFrameElement>(REPORT_WINDOW);
     if (!frame) throw new Error('profile flow: the report window did not open');
     if (frame.contentDocument?.readyState !== 'complete' || frame.contentDocument.body?.childElementCount === 0) {
       await new Promise(r => frame.addEventListener('load', r, { once: true }));

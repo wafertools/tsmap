@@ -49,7 +49,7 @@ The **Maps | Insights** switch <span class="badge" role="img" aria-label="callou
 
 # The Overview
 
-The Overview is in five sections: **Yield**, **Bins**, **Tests**, **Where** and **Why**. The links on the line under the tabs go to each one, and that line stays on screen while you scroll. Scroll down: every card is a chart you can click.
+The Overview is in five sections: **Yield**, **Bins**, **Tests**, **Where** and **Why**. The buttons in the row with the tabs go to each one, and they stay on screen while you scroll. In a narrow window they are on a line of their own. Scroll down: every card is a chart you can click.
 
 ![Insights Overview on the sample lot](images/05/insights-overview.png)
 
@@ -299,7 +299,7 @@ Charts are not dead ends. Click a mark to go deeper.
 
 # What divides yield
 
-Yield differs between wafers. The **Why** section checks whether it differs along a line you know about: each wafer field, such as the split or the tester, is compared for yield and the top fail bins (four or more wafers). Each field is one row: two bars, the worst and the best group's mean yield, and a sentence giving the gap in points.
+Yield differs between wafers. The **Why** section checks whether it differs along a line you know about: each wafer field, such as the split or the tester, is compared for yield and the top fail bins (four or more wafers). Each field is one row, for the measure (yield or a fail bin) that differs most clearly: two bars, the worst and the best group's mean, and a sentence giving the gap in points.
 
 ![The What divides yield card](images/05/what-divides-yield.png)
 

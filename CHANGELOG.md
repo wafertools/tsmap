@@ -16,11 +16,16 @@ technical record, including internal changes.
 - **A change of setting keeps the view.** After a new diameter, reticle, retest rule, value filter, bin definition, split or setup file, the plot mode, the open Insights tab, Group by, the order of the maps and the filter stay as they were.
 - **Large lots are analysed in the background.** From 10,000 dies the analysis runs in a worker, so the window can be used while the bar moves.
 - **Large lots open sooner.** A lot of 25 wafers, 266,000 dies and 51 tests is ready about 40% sooner on Linux, and the window is no longer held up while the Summary panel is prepared: the panel is drawn when it is opened (wafermap).
+- **Findings allow for chance.** Fewer findings, outlier wafers and strong correlations are shown for a lot with nothing wrong, and a yield is coloured as low only when the drop is more than chance gives for its number of dies. The strength of some findings differs from before (wafermap).
+- **A wafer 10 points or more below the lot's median yield,** by more than chance, is of Medium importance at least in **Worth a look** (wafermap).
+- **In a narrow window the Summary panel sits below the maps** at full width, and beside them when there is room (wafermap).
 - **Presentation…** is in the **Reports ▾** menu, with the Summary report, the data tables and the gallery image.
 - **The recent files list no longer holds up the window.** Whether each file is still there is looked up beside the window, several files at a time, and the list is drawn at once. A file on a slow network drive that has not answered within two seconds is shown as it was, and opening files still checks every file before reading any of them.
 
 ### Fixed
 
+- **The Presentation dialog lists What was compared** for every lot that has been analysed. With **Worth a look** included it is that section's closing line, and is not counted as a section.
+- **A long horizontal bar chart** writes every bar's value whole when it scrolls (wafermap).
 - **Insights, showing one group of a lot,** says when regions, patterns and test sites have not been analysed for that group (wafermap).
 
 ## [0.3.2] — 2026-12-17

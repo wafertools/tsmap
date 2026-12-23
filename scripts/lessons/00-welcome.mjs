@@ -99,7 +99,7 @@ export const scenario = {
       steps: [['press', 'Escape'], ['desktopMode', true]],
       checks: [isVisible('text="Recent"', 'the start screen lists recent files')],
       shots: [
-        { name: 'desktop-start', clip: { target: 'text=Open wafer test data', through: 'text=SWEEP-LOT-06.zip', pad: 30 }, callouts: [['.welcome-sub', { badge: 1, pad: 3 }], ['text="Recent" >> nth=0', { badge: 2, pad: 3 }]] },
+        { name: 'desktop-start', clip: { target: '.welcome-sub', through: 'text=SWEEP-LOT-06.zip', pad: 60 }, callouts: [['.welcome-sub', { badge: 1, pad: 3 }], ['text="Recent" >> nth=0', { badge: 2, pad: 3 }]] },
       ],
     },
   ],

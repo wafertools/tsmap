@@ -91,7 +91,7 @@ export const scenario = {
         { name: 'worth', clip: { target: `${RIGHT} [role="heading"]:has-text("Worth a look")`, closest: 'div', through: itemBox(4), pad: 8 } },
         {
           name: 'worth-row',
-          clip: { target: itemBox(0), pad: 8 },
+          clip: { target: itemBox(0), pad: 22 },
           callouts: [[`${ITEM} >> nth=0`, { badge: 1, pad: 2 }], [`${CHART} >> nth=0`, { badge: 2, pad: 2, badgeAt: 'tr' }]],
         },
       ],
@@ -180,14 +180,14 @@ export const scenario = {
     {
       id: '20-evidence-open',
       title: 'Opened, it lists the findings the item holds, each with its strength',
-      steps: [['click', `${WORTH} button[data-wmap-evidence]:visible >> nth=0`], ['wait', 500], ['scrollIntoView', `${WORTH} > [role="listitem"]:has(button[data-wmap-evidence]) >> nth=0`], PARK],
+      steps: [['click', `${WORTH} button[data-wmap-evidence]:visible >> nth=0`], ['wait', 500], ['scrollTop', 'div.gallery', 0], ['scrollTop', RIGHT, 560], PARK],
       checks: [matchesText(WORTH, /▾ \d+ findings/, 'the findings are open')],
       shots: [{ name: 'evidence-open', clip: { target: `${WORTH} > [role="listitem"]:has(button[data-wmap-evidence]) >> nth=0`, pad: 8, maxHeight: 560 } }],
     },
     {
       id: '20c-same-dies',
       title: 'A finding that names two bins: the same dies counted in both bin types',
-      steps: [['scrollIntoView', `${RIGHT} >> text=/same dies/ >> nth=0`], PARK],
+      steps: [['scrollTop', 'div.gallery', 0], ['scrollTop', RIGHT, 560], PARK],
       checks: [hasText(RIGHT, 'same dies')],
       shots: [{ name: 'same-dies', clip: { target: `${RIGHT} [data-wmap-finding]:has-text("same dies") >> nth=0`, pad: 3 } }],
     },
@@ -204,6 +204,13 @@ export const scenario = {
       steps: [['click', '#reset-btn'], ['wait', 800], ['loadFile', S('CLUST-LOT-03.zip')], ['waitForWafers'], TOP, ['scrollIntoView', `${RIGHT} [role="heading"]:has-text("Worth a look")`], PARK],
       checks: [hasText(RIGHT, 'Lot CLUST-LOT-03'), isVisible(WORTH)],
       shots: [{ name: 'cluster-top-item', clip: { target: WORTH, pad: 8, maxHeight: 560 } }],
+    },
+    {
+      id: '23b-one-wafer',
+      title: 'CLUST-LOT-03: the defect on one wafer, under the line of Low rows',
+      steps: [['click', `${RIGHT} [data-wmap-more="worth"]`], ['wait', 400], ['scrollIntoView', `${RIGHT} [data-wmap-item]:has-text("W08: Cluster")`], PARK],
+      checks: [hasText(`${RIGHT} [data-wmap-item]:has-text("W08: Cluster")`, 'W08: Cluster at (-4, 0)')],
+      shots: [{ name: 'one-wafer-defect', clip: { target: `${RIGHT} [data-wmap-more="worth"]`, through: `${RIGHT} [role="listitem"]:has-text("W08: Cluster")`, pad: 3 }, callouts: [[`${RIGHT} [data-wmap-item]:has-text("W08: Cluster")`, { pad: 2 }]] }],
     },
     {
       id: '24-param-lot',

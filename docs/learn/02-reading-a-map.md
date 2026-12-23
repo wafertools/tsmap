@@ -418,7 +418,7 @@ tsmap tells you when something about a map needs care. A **⚠** or **⛔** butt
 
 # Check your results
 
-3. **SS** reads lowest: its mean `fmax_MHz` is about 1630 MHz, against about 1800 for TT and 1970 for FF. SS is the slow corner.
+3. **SS** reads lowest: its mean `fmax_MHz` is about 1620 MHz, against about 1780 for TT and 1960 for FF. SS is the slow corner.
 
 ---
 

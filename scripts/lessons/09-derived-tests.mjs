@@ -109,7 +109,7 @@ export const scenario = {
       title: 'A derived test is an ordinary test: it is in Plot mode, marked †',
       steps: [['click', `${GT} button:is([aria-label="Plot mode"], [aria-label^="Plot mode:"])`], ['wait', 400], ['hover', `[role="menu"][aria-label="Plot mode"] [role^="menuitem"]:has-text("Test Value")`], ['wait', 500], ['fillInput', 'input[placeholder^="Filter tests"]', 'plateau'], ['wait', 500]],
       checks: [isVisible('[role="menu"][aria-label="Plot mode"]', 'the Plot mode menu is open')],
-      shots: [{ name: 'plot-mode-derived', clip: { rect: { x: 380, y: 40, width: 700, height: 320 } } }],
+      shots: [{ name: 'plot-mode-derived', clip: { rect: { x: 250, y: 40, width: 700, height: 320 } } }],
     },
     {
       id: '06-derived-map',

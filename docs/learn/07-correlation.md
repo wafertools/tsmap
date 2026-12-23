@@ -50,7 +50,7 @@ The matrix on the left shows the correlation between every pair of tests. The sc
 
 # The matrix
 
-Each cell is r for two tests. Blue: they rise together; orange: one falls as the other rises. Stronger colour, stronger link. A link is not a cause, but it tells you where to look. <span class="badge" role="img" aria-label="callout 1">1</span> sets how many tests; <span class="badge" role="img" aria-label="callout 2">2</span> saves a table.
+Each cell is r for two tests. Green: they rise together; pink: one falls as the other rises. Stronger colour, stronger link. A link is not a cause, but it tells you where to look. <span class="badge" role="img" aria-label="callout 1">1</span> sets how many tests; <span class="badge" role="img" aria-label="callout 2">2</span> saves a table.
 
 ![The matrix, with Max tests and Correlation CSV outlined](images/07/matrix.png)
 
@@ -58,7 +58,7 @@ Each cell is r for two tests. Blue: they rise together; orange: one falls as the
 
 # Fewer tests
 
-A matrix of many tests gets hard to read. You can set **Max tests** between 5 and 100 (default 20). The card counts pairs with |r| of 0.7 or more as strong and 0.4 to 0.7 as moderate. With five tests it finds 2 strong and 4 moderate.
+A matrix of many tests gets hard to read. You can set **Max tests** between 5 and 100 (default 20). The card counts pairs with |r| of 0.7 or more as strong and 0.4 to 0.7 as moderate. It keeps the tests that are linked most strongly: here the five `Iddq` tests, which make 10 strong pairs.
 
 ![The matrix limited to five tests](images/07/max-tests.png)
 
