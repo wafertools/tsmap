@@ -53,9 +53,21 @@ A gallery shows each wafer on its own card. This is [`EDGE-LOT-01`](https://wafe
 
 - **Sort by** puts the lowest or the highest yield first, or sorts by name.
 - **Group by** puts wafers with the same value together, such as the same split. Each group has a heading with its yield. Insights uses the same **Group by**.
-- **Small maps** makes the cards small, so a lot of 25 wafers fits on one screen. Click a wafer's name to open it in a larger window.
 
-Try it: sort by **Yield, lowest first** and turn on **Small maps**. The wafers to look at come first.
+Try it: sort by **Yield, lowest first**. The wafers to look at come first.
+
+---
+
+<!-- covers: Arrange › Small maps -->
+
+# Small maps
+
+**Small maps**, in the **Arrange ▾** menu, makes the cards small, so a lot of 25 wafers fits on one screen.
+
+- Press **S** to switch between small maps and full cards. Your place in the lot and the dies you selected are kept.
+- Click a wafer's name to open it in a larger window.
+
+Try it: press **S** with the pointer over the maps, and press it again to go back.
 
 ---
 

@@ -9,7 +9,7 @@ technical record, including internal changes.
 ### Added
 
 - **Analyse one group in Insights.** With **Group by** on and one group picked under **Show**, **Analyse** in the Where section looks for regions, patterns and test sites in that group's wafers alone (wafermap).
-- **Arrange ▾**, in the row above the maps, sorts them by yield or name, groups them by an attribute such as split, or shows the whole lot as small maps (wafermap).
+- **Arrange ▾**, in the row above the maps, sorts them by yield or name, groups them by an attribute such as split, or shows the whole lot as small maps. **S** switches between small maps and full cards (wafermap).
 
 ### Changed
 
