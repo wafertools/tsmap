@@ -6,6 +6,8 @@ technical record, including internal changes.
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-27
+
 ### Added
 
 - **Analyse one group in Insights.** With **Group by** on and one group picked under **Show**, **Analyse** in the Where section looks for regions, patterns and test sites in that group's wafers alone (wafermap).
